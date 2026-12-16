@@ -1,0 +1,1 @@
+<img src="{{URL('public/courriers/note_pharmacie_3.jpg')}}" style="width: 100%; height: 100%;" />

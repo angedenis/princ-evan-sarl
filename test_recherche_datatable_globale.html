@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Recherche DataTable Globale</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 250px; font-weight: bold; }
+        input, select { padding: 8px; width: 300px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        .warning { border-left-color: #ffc107; background: #fff3cd; }
+        .info { border-left-color: #17a2b8; background: #d1ecf1; }
+        .recherche-test { background: #e7f3ff; border: 2px solid #007bff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .recherche-test h3 { color: #007bff; margin-top: 0; }
+        .table-container { margin: 20px 0; overflow-x: auto; }
+        .search-info { background: #fff3cd; padding: 15px; border-radius: 5px; border: 1px solid #ffeaa7; margin: 15px 0; }
+        .pagination-info { background: #d1ecf1; padding: 15px; border-radius: 5px; border: 1px solid #bee5eb; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Test Recherche DataTable Globale</h1>
+
+    <div class="recherche-test">
+        <h3>📋 Test de la recherche sur tous les bons</h3>
+        <p><strong>Objectif :</strong> Vérifier que la recherche dans le champ search de la datatable se fait sur <strong>tous les bons</strong> et non seulement sur la pagination active.</p>
+        <p><strong>Configuration actuelle :</strong></p>
+        <ul>
+            <li>✅ <strong>searching: true</strong> - Recherche activée</li>
+            <li>✅ <strong>smart: false</strong> - Recherche intelligente désactivée (recherche exacte)</li>
+            <li>✅ <strong>caseInsensitive: true</strong> - Insensible à la casse</li>
+            <li>✅ <strong>pageLength: 10</strong> - 10 bons par page</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Configuration du Test</h3>
+        <div class="form-group">
+            <label for="searchInput">Champ de Recherche DataTable:</label>
+            <input type="text" id="searchInput" placeholder="Tapez pour rechercher dans tous les bons...">
+        </div>
+
+        <div class="form-group">
+            <label for="customSearch">Recherche Personnalisée:</label>
+            <input type="text" id="customSearch" placeholder="Recherche personnalisée pour tester">
+            <button onclick="testRecherchePersonnalisee()">🔍 Tester Recherche</button>
+        </div>
+
+        <div class="form-group">
+            <label for="pageLength">Nombre d'éléments par page:</label>
+            <select id="pageLength" onchange="changerPageLength()">
+                <option value="5">5 par page</option>
+                <option value="10" selected>10 par page</option>
+                <option value="25">25 par page</option>
+                <option value="50">50 par page</option>
+                <option value="100">100 par page</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="search-info">
+        <h4>ℹ️ Informations de Recherche</h4>
+        <p><strong>Total des bons :</strong> <span id="totalBons">0</span></p>
+        <p><strong>Bons filtrés :</strong> <span id="bonsFiltres">0</span></p>
+        <p><strong>Page actuelle :</strong> <span id="pageActuelle">1</span></p>
+        <p><strong>Recherche active :</strong> <span id="rechercheActive">Aucune</span></p>
+    </div>
+
+    <div class="pagination-info">
+        <h4>📄 Informations de Pagination</h4>
+        <p><strong>Éléments par page :</strong> <span id="elementsParPage">10</span></p>
+        <p><strong>Pages totales :</strong> <span id="pagesTotales">0</span></p>
+        <p><strong>Affichage :</strong> <span id="affichage">0-0 sur 0</span></p>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Tableau des Bons (DataTable)</h3>
+        <div class="table-container">
+            <table id="tableBons" class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Actions</th>
+                        <th>N° Bon</th>
+                        <th>Date</th>
+                        <th>Assuré</th>
+                        <th>Prestataire</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th>Prélèvement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Les données seront générées dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Tests à Effectuer</h3>
+        <button onclick="testRechercheGlobale()">1️⃣ Test Recherche Globale</button>
+        <button onclick="testRecherchePagination()">2️⃣ Test Recherche + Pagination</button>
+        <button onclick="testRechercheCaseInsensitive()">3️⃣ Test Insensible à la Casse</button>
+        <button onclick="resetTest()">🔄 Reset Test</button>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Résultats des Tests</h3>
+        <div id="result" class="result">Aucun test exécuté</div>
+    </div>
+
+    <script>
+        // Données de test - 50 bons fictifs
+        const bonsTest = [
+            { numbon: 'BON001', date: '2024-01-15', assure: 'Jean Dupont', prestataire: 'Clinique A', montant: 25000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON002', date: '2024-01-16', assure: 'Marie Martin', prestataire: 'Pharmacie B', montant: 15000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON003', date: '2024-01-17', assure: 'Pierre Durand', prestataire: 'Laboratoire C', montant: 30000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON004', date: '2024-01-18', assure: 'Sophie Bernard', prestataire: 'Clinique A', montant: 45000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON005', date: '2024-01-19', assure: 'Lucas Petit', prestataire: 'Pharmacie B', montant: 12000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON006', date: '2024-01-20', assure: 'Emma Roux', prestataire: 'Laboratoire C', montant: 28000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON007', date: '2024-01-21', assure: 'Thomas Moreau', prestataire: 'Clinique A', montant: 35000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON008', date: '2024-01-22', assure: 'Julie Leroy', prestataire: 'Pharmacie B', montant: 18000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON009', date: '2024-01-23', assure: 'Nicolas Girard', prestataire: 'Laboratoire C', montant: 22000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON010', date: '2024-01-24', assure: 'Camille Dubois', prestataire: 'Clinique A', montant: 40000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON011', date: '2024-01-25', assure: 'Alexandre Mercier', prestataire: 'Pharmacie B', montant: 16000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON012', date: '2024-01-26', assure: 'Léa Rousseau', prestataire: 'Laboratoire C', montant: 32000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON013', date: '2024-01-27', assure: 'Hugo Blanc', prestataire: 'Clinique A', montant: 28000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON014', date: '2024-01-28', assure: 'Chloé Henry', prestataire: 'Pharmacie B', montant: 14000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON015', date: '2024-01-29', assure: 'Antoine Gauthier', prestataire: 'Laboratoire C', montant: 36000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON016', date: '2024-01-30', assure: 'Inès Fournier', prestataire: 'Clinique A', montant: 24000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON017', date: '2024-01-31', assure: 'Raphaël Simon', prestataire: 'Pharmacie B', montant: 19000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON018', date: '2024-02-01', assure: 'Manon Michel', prestataire: 'Laboratoire C', montant: 33000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON019', date: '2024-02-02', assure: 'Ethan Garcia', prestataire: 'Clinique A', montant: 27000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON020', date: '2024-02-03', assure: 'Zoé David', prestataire: 'Pharmacie B', montant: 17000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON021', date: '2024-02-04', assure: 'Louis Thomas', prestataire: 'Laboratoire C', montant: 38000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON022', date: '2024-02-05', assure: 'Alice Robert', prestataire: 'Clinique A', montant: 26000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON023', date: '2024-02-06', assure: 'Jules Richard', prestataire: 'Pharmacie B', montant: 15000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON024', date: '2024-02-07', assure: 'Lola Petit', prestataire: 'Laboratoire C', montant: 34000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON025', date: '2024-02-08', assure: 'Adam Martin', prestataire: 'Clinique A', montant: 29000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON026', date: '2024-02-09', assure: 'Eva Bernard', prestataire: 'Pharmacie B', montant: 13000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON027', date: '2024-02-10', assure: 'Liam Durand', prestataire: 'Laboratoire C', montant: 37000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON028', date: '2024-02-11', assure: 'Nora Moreau', prestataire: 'Clinique A', montant: 25000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON029', date: '2024-02-12', assure: 'Milo Leroy', prestataire: 'Pharmacie B', montant: 18000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON030', date: '2024-02-13', assure: 'Luna Girard', prestataire: 'Laboratoire C', montant: 31000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON031', date: '2024-02-14', assure: 'Felix Dubois', prestataire: 'Clinique A', montant: 23000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON032', date: '2024-02-15', assure: 'Maya Mercier', prestataire: 'Pharmacie B', montant: 16000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON033', date: '2024-02-16', assure: 'Oscar Rousseau', prestataire: 'Laboratoire C', montant: 35000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON034', date: '2024-02-17', assure: 'Iris Blanc', prestataire: 'Clinique A', montant: 28000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON035', date: '2024-02-18', assure: 'Theo Henry', prestataire: 'Pharmacie B', montant: 14000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON036', date: '2024-02-19', assure: 'Sofia Gauthier', prestataire: 'Laboratoire C', montant: 39000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON037', date: '2024-02-20', assure: 'Leon Fournier', prestataire: 'Clinique A', montant: 24000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON038', date: '2024-02-21', assure: 'Aria Simon', prestataire: 'Pharmacie B', montant: 17000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON039', date: '2024-02-22', assure: 'Kai Michel', prestataire: 'Laboratoire C', montant: 32000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON040', date: '2024-02-23', assure: 'Nova Garcia', prestataire: 'Clinique A', montant: 26000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON041', date: '2024-02-24', assure: 'Atlas David', prestataire: 'Pharmacie B', montant: 15000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON042', date: '2024-02-25', assure: 'Phoenix Thomas', prestataire: 'Laboratoire C', montant: 34000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON043', date: '2024-02-26', assure: 'River Robert', prestataire: 'Clinique A', montant: 27000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON044', date: '2024-02-27', assure: 'Sky Richard', prestataire: 'Pharmacie B', montant: 16000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON045', date: '2024-02-28', assure: 'Ocean Petit', prestataire: 'Laboratoire C', montant: 36000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON046', date: '2024-02-29', assure: 'Forest Martin', prestataire: 'Clinique A', montant: 25000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON047', date: '2024-03-01', assure: 'Mountain Bernard', prestataire: 'Pharmacie B', montant: 14000, statut: 'En attente', prelevement: 'Non' },
+            { numbon: 'BON048', date: '2024-03-02', assure: 'Valley Durand', prestataire: 'Laboratoire C', montant: 38000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON049', date: '2024-03-03', assure: 'Canyon Moreau', prestataire: 'Clinique A', montant: 29000, statut: 'Validé', prelevement: 'Oui' },
+            { numbon: 'BON050', date: '2024-03-04', assure: 'Ridge Leroy', prestataire: 'Pharmacie B', montant: 18000, statut: 'En attente', prelevement: 'Non' }
+        ];
+
+        let dataTable = null;
+
+        // Initialiser la DataTable
+        function initialiserDataTable() {
+            // Préparer les données pour DataTable
+            const tableData = bonsTest.map(bon => [
+                `<button class="btn btn-sm btn-primary">Action</button>`,
+                bon.numbon,
+                bon.date,
+                bon.assure,
+                bon.prestataire,
+                bon.montant.toLocaleString() + ' FCFA',
+                bon.statut,
+                bon.prelevement === 'Oui' ?
+                    '<span class="badge bg-success">Oui</span>' :
+                    '<span class="badge bg-warning">Non</span>'
+            ]);
+
+            // Détruire l'ancien DataTable s'il existe
+            if (dataTable) {
+                dataTable.destroy();
+            }
+
+            // Créer le nouveau DataTable avec configuration de recherche globale
+            dataTable = $('#tableBons').DataTable({
+                data: tableData,
+                responsive: true,
+                searching: true, // Activer la recherche
+                search: {
+                    smart: false, // Désactiver la recherche intelligente pour une recherche exacte
+                    regex: false, // Désactiver les expressions régulières
+                    caseInsensitive: true // Recherche insensible à la casse
+                },
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json'
+                },
+                pageLength: parseInt($('#pageLength').val()),
+                order: [[1, 'desc']], // Trier par N° Bon décroissant
+                columnDefs: [
+                    { orderable: false, targets: 0 }, // Colonne Actions non triable
+                    { orderable: false, targets: 7 }  // Colonne Prélèvement non triable
+                ],
+                drawCallback: function(settings) {
+                    // Mettre à jour les informations d'affichage
+                    updateInfoAffichage();
+                }
+            });
+
+            console.log('DataTable créé avec', bonsTest.length, 'bons');
+            updateInfoAffichage();
+        }
+
+        // Mettre à jour les informations d'affichage
+        function updateInfoAffichage() {
+            if (!dataTable) return;
+
+            const info = dataTable.page.info();
+            const searchValue = dataTable.search();
+
+            document.getElementById('totalBons').textContent = bonsTest.length;
+            document.getElementById('bonsFiltres').textContent = info.recordsDisplay;
+            document.getElementById('pageActuelle').textContent = info.page + 1;
+            document.getElementById('rechercheActive').textContent = searchValue || 'Aucune';
+            document.getElementById('elementsParPage').textContent = info.length;
+            document.getElementById('pagesTotales').textContent = info.pages;
+            document.getElementById('affichage').textContent = `${info.start + 1}-${info.end} sur ${info.recordsDisplay}`;
+        }
+
+        // Changer le nombre d'éléments par page
+        function changerPageLength() {
+            const newLength = parseInt($('#pageLength').val());
+            if (dataTable) {
+                dataTable.page.len(newLength).draw();
+            }
+        }
+
+        // Test de recherche globale
+        function testRechercheGlobale() {
+            const resultDiv = document.getElementById('result');
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Test de la recherche globale sur tous les bons<br>
+                    - Vérification que la recherche ne se limite pas à la pagination active
+                </div>
+            `;
+
+            // Simuler une recherche
+            setTimeout(() => {
+                if (dataTable) {
+                    // Rechercher "Clinique A" (présent sur plusieurs pages)
+                    dataTable.search('Clinique A').draw();
+
+                    const info = dataTable.page.info();
+                    const totalCliniqueA = bonsTest.filter(bon => bon.prestataire === 'Clinique A').length;
+
+                    if (info.recordsDisplay === totalCliniqueA) {
+                        resultDiv.innerHTML = `
+                            <div class="success">
+                                <strong>✅ Test réussi !</strong><br>
+                                - Recherche effectuée sur <strong>tous les bons</strong> ✅<br>
+                                - Bons trouvés : ${info.recordsDisplay} (sur ${totalCliniqueA} attendus)<br>
+                                - La recherche ne se limite pas à la pagination active<br>
+                                - <strong>Recherche globale fonctionne correctement ✅</strong>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div class="error">
+                                <strong>❌ Test échoué !</strong><br>
+                                - Bons trouvés : ${info.recordsDisplay}<br>
+                                - Bons attendus : ${totalCliniqueA}<br>
+                                - La recherche pourrait être limitée à la pagination active
+                            </div>
+                        `;
+                    }
+                }
+            }, 1000);
+        }
+
+        // Test de recherche + pagination
+        function testRecherchePagination() {
+            const resultDiv = document.getElementById('result');
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Test de la recherche combinée avec la pagination<br>
+                    - Vérification que les résultats sont correctement répartis sur les pages
+                </div>
+            `;
+
+            setTimeout(() => {
+                if (dataTable) {
+                    // Rechercher "Validé" (présent sur plusieurs pages)
+                    dataTable.search('Validé').draw();
+
+                    const info = dataTable.page.info();
+                    const totalValide = bonsTest.filter(bon => bon.statut === 'Validé').length;
+
+                    if (info.recordsDisplay === totalValide && info.pages > 1) {
+                        resultDiv.innerHTML = `
+                            <div class="success">
+                                <strong>✅ Test réussi !</strong><br>
+                                - Recherche "Validé" : ${info.recordsDisplay} bons trouvés<br>
+                                - Répartis sur ${info.pages} pages<br>
+                                - La pagination fonctionne correctement avec la recherche globale<br>
+                                - <strong>Recherche + pagination fonctionnent ✅</strong>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div class="error">
+                                <strong>❌ Test échoué !</strong><br>
+                                - Problème avec la recherche ou la pagination
+                            </div>
+                        `;
+                    }
+                }
+            }, 1000);
+        }
+
+        // Test de recherche insensible à la casse
+        function testRechercheCaseInsensitive() {
+            const resultDiv = document.getElementById('result');
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Test de la recherche insensible à la casse<br>
+                    - Vérification que "CLINIQUE" trouve "Clinique"
+                </div>
+            `;
+
+            setTimeout(() => {
+                if (dataTable) {
+                    // Rechercher en majuscules
+                    dataTable.search('CLINIQUE').draw();
+
+                    const info = dataTable.page.info();
+                    const totalClinique = bonsTest.filter(bon => bon.prestataire.includes('Clinique')).length;
+
+                    if (info.recordsDisplay === totalClinique) {
+                        resultDiv.innerHTML = `
+                            <div class="success">
+                                <strong>✅ Test réussi !</strong><br>
+                                - Recherche "CLINIQUE" : ${info.recordsDisplay} bons trouvés<br>
+                                - La recherche est insensible à la casse ✅<br>
+                                - <strong>Recherche case-insensitive fonctionne ✅</strong>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div class="error">
+                                <strong>❌ Test échoué !</strong><br>
+                                - La recherche case-insensitive ne fonctionne pas correctement
+                            </div>
+                        `;
+                    }
+                }
+            }, 1000);
+        }
+
+        // Test de recherche personnalisée
+        function testRecherchePersonnalisee() {
+            const searchValue = document.getElementById('customSearch').value;
+            if (!searchValue) {
+                document.getElementById('result').innerHTML = `
+                    <div class="error">
+                        <strong>❌ Erreur</strong><br>
+                        - Veuillez saisir un terme de recherche
+                    </div>
+                `;
+                return;
+            }
+
+            if (dataTable) {
+                dataTable.search(searchValue).draw();
+                document.getElementById('result').innerHTML = `
+                    <div class="info">
+                        <strong>🔍 Recherche effectuée</strong><br>
+                        - Terme recherché : "${searchValue}"<br>
+                        - Résultats : ${dataTable.page.info().recordsDisplay} bons trouvés<br>
+                        - Utilisez le champ de recherche DataTable pour tester la recherche globale
+                    </div>
+                `;
+            }
+        }
+
+        // Reset du test
+        function resetTest() {
+            if (dataTable) {
+                dataTable.search('').draw();
+            }
+            document.getElementById('customSearch').value = '';
+            document.getElementById('result').innerHTML = 'Test réinitialisé';
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page de test chargée - Recherche DataTable globale');
+            initialiserDataTable();
+
+            // Lier le champ de recherche personnalisé à la DataTable
+            $('#customSearch').on('keyup', function() {
+                if (dataTable) {
+                    dataTable.search(this.value).draw();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

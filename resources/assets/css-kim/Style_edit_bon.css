@@ -1,0 +1,84 @@
+#haut{
+
+
+
+	} 
+
+
+#bas{
+	width:100%; 
+	height:auto;
+	margin-left:-2%; 
+	padding:2%;
+	margin-bottom:2%; 
+	border: #2CB6E9 solid 2px;
+/*	background-color:#999*/
+	}
+#basmodif{
+	width:100%; 
+	height:auto;
+	margin-left:-2%; 
+	padding:2%;
+	margin-bottom:13%; 
+/*	background-color:#999*/
+	}
+#box1{
+	width:85%;
+	height:50px; 
+	margin-left:2%;
+	}
+
+.box2{
+	width:96%;
+	height:250px;
+	padding:2%; 
+	margin-left:2%;
+	margin-top:2%;
+    margin-right:50%;
+	margin-bottom:8%; 
+	padding-bottom:2%
+	}
+#box2{
+	width:50%;
+	height:250px;
+	padding:2%; 
+	margin-left: -2%;
+	margin-top:2%;
+	margin-bottom:8%;
+	border:dashed;
+	padding-bottom:2%;
+	/* background-color:#09F;*/
+ 
+	}
+	
+#etacontent{
+	width:100%;   
+	 /*border:solid 1px; */
+	 
+	height:auto;
+	margin-top:-2%;
+	margin-bottom:9%;
+	}
+	
+#montan{
+	margin-top:4%;
+	}
+
+#box3{
+	 margin-top:-44%;
+	width:48%;
+	height:auto;
+	/*border:solid; */
+	padding-top:2%;  
+	 margin-bottom:5%;
+	 padding-bottom:2%;
+	margin-left:54% ;
+ 
+	}
+/*	#box4{
+	width:9%;
+	height:auto; 
+	padding:2%;
+	margin-left:89%;
+	margin-top:-30%; 
+	}*/

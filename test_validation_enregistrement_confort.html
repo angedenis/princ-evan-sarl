@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Validation Enregistrement Confort</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 250px; font-weight: bold; }
+        input, select { padding: 8px; width: 300px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        .warning { border-left-color: #ffc107; background: #fff3cd; }
+        .info { border-left-color: #17a2b8; background: #d1ecf1; }
+        .validation-test { background: #e7f3ff; border: 2px solid #007bff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .validation-test h3 { color: #007bff; margin-top: 0; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Validation Enregistrement Confort</h1>
+
+    <div class="validation-test">
+        <h3>📋 Test de la validation lors de l'enregistrement de la vente</h3>
+        <p><strong>Objectif :</strong> Vérifier que lors de l'enregistrement de la vente en pharmacie dans l'onglet "Oui SOGEMAD CONFORT", les validations appropriées s'appliquent.</p>
+        <p><strong>Règles :</strong></p>
+        <ul>
+            <li>❌ <strong>Matricule non lié au confort</strong> → Message d'erreur bloquant</li>
+            <li>❌ <strong>Pas de numéro de bon confort</strong> → Message d'erreur bloquant</li>
+            <li>❌ <strong>Pas de carte confort</strong> → Message d'erreur bloquant</li>
+            <li>✅ <strong>Tous les champs remplis</strong> → Enregistrement autorisé</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Configuration du Test</h3>
+        <div class="form-group">
+            <label for="type_de_complementarite">Type de Complémentarité:</label>
+            <select id="type_de_complementarite" onchange="onTypeComplementariteChange()">
+                <option value="">Aucun</option>
+                <option value="CONFORT" selected>CONFORT</option>
+                <option value="MUGEFCI">MUGEFCI</option>
+                <option value="CMU">CMU</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="matriculeConfort">Matricule Confort:</label>
+            <input type="text" id="matriculeConfort" placeholder="Matricule confort (peut être vide pour tester)">
+        </div>
+
+        <div class="form-group">
+            <label for="numbon_confort">Numéro Bon Confort:</label>
+            <input type="text" id="numbon_confort" placeholder="Numéro bon confort (peut être vide pour tester)">
+        </div>
+
+        <div class="form-group">
+            <label for="carte_confort">Carte Confort:</label>
+            <input type="text" id="carte_confort" placeholder="Carte confort (peut être vide pour tester)">
+        </div>
+
+        <div class="form-group">
+            <label for="matricule">Matricule Principal:</label>
+            <input type="text" id="matricule" value="S00061001724002" readonly>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Tests à Effectuer</h3>
+        <button onclick="testMatriculeNonLieConfort()">1️⃣ Test Matricule Non Lié Confort</button>
+        <button onclick="testPasDeBonConfort()">2️⃣ Test Pas de Bon Confort</button>
+        <button onclick="testPasDeCarteConfort()">3️⃣ Test Pas de Carte Confort</button>
+        <button onclick="testTousChampsRemplis()">4️⃣ Test Tous Champs Remplis</button>
+        <button onclick="resetTest()">🔄 Reset Test</button>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Résultats des Tests</h3>
+        <div id="result" class="result">Aucun test exécuté</div>
+    </div>
+
+    <script>
+        // Simulation de la fonction saveVentePharmacie avec validation CONFORT
+        function saveVentePharmacie() {
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'center-center',
+                showConfirmButton: true,
+                timer: 300000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+
+            var type_de_complementarite = $('#type_de_complementarite').val();
+            var numbon_confort = $('#numbon_confort').val();
+            var carte_confort = $('#carte_confort').val();
+            var matricule = $('#matricule').val();
+            var matriculeConfort = $('#matriculeConfort').val();
+
+            // Validation spécifique pour l'onglet SOGEAMD CONFORT
+            if (type_de_complementarite === 'CONFORT') {
+                // Vérifier que le matricule est lié au confort
+                if (!matriculeConfort || matriculeConfort.replace(/\s+/g, '') == '') {
+                    $('#matriculeConfort').focus();
+                    $('html, body').animate({ scrollTop: $('#matriculeConfort').position().top }, 500);
+                    Toast.fire({
+                        icon: 'error',
+                        title: '<font style="font-size: 10pt; color: #073460">Ce matricule n\'est pas lié au confort. Impossible d\'enregistrer la vente en pharmacie avec l\'onglet SOGEMAD CONFORT.</font>'
+                    });
+                    return false;
+                }
+
+                // Vérifier que le numbon_confort est renseigné
+                if (numbon_confort.replace(/\s+/g, '') == '') {
+                    $('#numbon_confort').focus();
+                    $('html, body').animate({ scrollTop: $('#numbon_confort').position().top }, 500);
+                    Toast.fire({
+                        icon: 'error',
+                        title: '<font style="font-size: 10pt; color: #073460">Le numéro de bon confort pour l\'assuré ne s\'est pas enregistré. Sûrement l\'assuré n\'est pas lié au confort. Veuillez contacter SOGEMAD.</font>'
+                    });
+                    return false;
+                }
+
+                // Vérifier que la carte confort est renseignée
+                if (carte_confort.replace(/\s+/g, '') == '') {
+                    $('#carte_confort').focus();
+                    $('html, body').animate({ scrollTop: $('#carte_confort').position().top }, 500);
+                    Toast.fire({
+                        icon: 'error',
+                        title: '<font style="font-size: 10pt; color: #073460">Veuillez renseigner le numéro de la carte confort svp.</font>'
+                    });
+                    return false;
+                }
+
+                // Si toutes les validations passent, le bon peut être enregistré
+                console.log('Validation CONFORT réussie - Enregistrement autorisé');
+                return true;
+            }
+
+            // Si ce n'est pas CONFORT, validation réussie
+            return true;
+        }
+
+        // Test matricule non lié au confort
+        function testMatriculeNonLieConfort() {
+            const resultDiv = document.getElementById('result');
+
+            // Configurer le test
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('numbon_confort').value = '1234567';
+            document.getElementById('carte_confort').value = '7654321';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: VIDE<br>
+                    - Numéro bon confort: 1234567<br>
+                    - Carte confort: 7654321<br>
+                    - Lancement de la validation...
+                </div>
+            `;
+
+            // Lancer la validation
+            setTimeout(() => {
+                const result = saveVentePharmacie();
+
+                if (result === false) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - La validation a détecté que le matricule n'est pas lié au confort<br>
+                            - Le message d'erreur s'est affiché correctement<br>
+                            - L'enregistrement a été bloqué<br>
+                            - <strong>Message affiché : "Ce matricule n'est pas lié au confort. Impossible d'enregistrer la vente en pharmacie avec l'onglet SOGEMAD CONFORT."</strong>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - La validation aurait dû échouer avec matricule confort vide<br>
+                            - Aucun message d'erreur n'a été affiché
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Test pas de numéro de bon confort
+        function testPasDeBonConfort() {
+            const resultDiv = document.getElementById('result');
+
+            // Configurer le test
+            document.getElementById('matriculeConfort').value = 'S00061001724002';
+            document.getElementById('numbon_confort').value = '';
+            document.getElementById('carte_confort').value = '7654321';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: S00061001724002<br>
+                    - Numéro bon confort: VIDE<br>
+                    - Carte confort: 7654321<br>
+                    - Lancement de la validation...
+                </div>
+            `;
+
+            // Lancer la validation
+            setTimeout(() => {
+                const result = saveVentePharmacie();
+
+                if (result === false) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - La validation a détecté que le numéro de bon confort est vide<br>
+                            - Le message d'erreur s'est affiché correctement<br>
+                            - L'enregistrement a été bloqué<br>
+                            - <strong>Message affiché : "Le numéro de bon confort pour l'assuré ne s'est pas enregistré. Sûrement l'assuré n'est pas lié au confort. Veuillez contacter SOGEMAD."</strong>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - La validation aurait dû échouer avec numéro bon confort vide<br>
+                            - Aucun message d'erreur n'a été affiché
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Test pas de carte confort
+        function testPasDeCarteConfort() {
+            const resultDiv = document.getElementById('result');
+
+            // Configurer le test
+            document.getElementById('matriculeConfort').value = 'S00061001724002';
+            document.getElementById('numbon_confort').value = '1234567';
+            document.getElementById('carte_confort').value = '';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: S00061001724002<br>
+                    - Numéro bon confort: 1234567<br>
+                    - Carte confort: VIDE<br>
+                    - Lancement de la validation...
+                </div>
+            `;
+
+            // Lancer la validation
+            setTimeout(() => {
+                const result = saveVentePharmacie();
+
+                if (result === false) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - La validation a détecté que la carte confort est vide<br>
+                            - Le message d'erreur s'est affiché correctement<br>
+                            - L'enregistrement a été bloqué<br>
+                            - <strong>Message affiché : "Veuillez renseigner le numéro de la carte confort svp."</strong>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - La validation aurait dû échouer avec carte confort vide<br>
+                            - Aucun message d'erreur n'a été affiché
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Test tous les champs remplis
+        function testTousChampsRemplis() {
+            const resultDiv = document.getElementById('result');
+
+            // Configurer le test
+            document.getElementById('matriculeConfort').value = 'S00061001724002';
+            document.getElementById('numbon_confort').value = '1234567';
+            document.getElementById('carte_confort').value = '7654321';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: S00061001724002<br>
+                    - Numéro bon confort: 1234567<br>
+                    - Carte confort: 7654321<br>
+                    - Lancement de la validation...
+                </div>
+            `;
+
+            // Lancer la validation
+            setTimeout(() => {
+                const result = saveVentePharmacie();
+
+                if (result === true) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - Tous les champs sont remplis correctement<br>
+                            - La validation a passé avec succès<br>
+                            - Aucun message d'erreur affiché<br>
+                            - <strong>L'enregistrement est autorisé ✅</strong><br>
+                            - Le bon peut être enregistré en pharmacie
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - La validation aurait dû réussir avec tous les champs remplis<br>
+                            - Un message d'erreur a été affiché par erreur
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Reset du test
+        function resetTest() {
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('numbon_confort').value = '';
+            document.getElementById('carte_confort').value = '';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+            document.getElementById('result').innerHTML = 'Test réinitialisé';
+        }
+
+        // Gestion du changement de type de complémentarité
+        function onTypeComplementariteChange() {
+            const type = document.getElementById('type_de_complementarite').value;
+            const resultDiv = document.getElementById('result');
+
+            if (type === 'CONFORT') {
+                resultDiv.innerHTML = `
+                    <div class="info">
+                        <strong>ℹ️ Onglet CONFORT activé</strong><br>
+                        - Les validations spécifiques au confort sont maintenant actives<br>
+                        - Testez les différents scénarios pour vérifier les validations
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="warning">
+                        <strong>⚠️ Autre type sélectionné</strong><br>
+                        - Type: ${type}<br>
+                        - Les validations spécifiques au confort ne sont pas actives
+                    </div>
+                `;
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page de test chargée - Validation enregistrement confort');
+            console.log('Configuration: type = CONFORT, validations actives');
+        });
+    </script>
+</body>
+</html>

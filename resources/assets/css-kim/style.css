@@ -1,0 +1,36 @@
+@charset "utf-8";
+/* CSS Document */
+#divTitle {
+  float:right;
+	margin-right: 28%;
+	margin-top: -6%;
+    font-size: 18px;
+}
+#divToday {
+  float:right;
+	margin-left: 100%;
+	margin-top: -5%;
+    font-size: 11px;
+}
+
+h3 {
+ border:1px solid black;
+ }
+
+img {
+	width: 150px;
+	margin-top: -1%;
+}
+
+table {
+    border-collapse: collapse;
+	margin-top: -2%;
+}
+
+table, th, td {
+    border: 1px solid grey;
+}
+
+.photo img{width:120px; height:150px;border-radius:12px;margin-top:0px; border:5px }
+.photo1 img{width:120px; height:150px;border-radius:12px;margin-top:0px; border:5px }
+ 

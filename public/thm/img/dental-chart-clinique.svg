@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="625" height="595" viewBox="0 0 625 595" fill="none">
+  <defs>
+    <linearGradient id="canvas" x1="30" y1="20" x2="590" y2="580" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFAFA"/>
+      <stop offset="1" stop-color="#FFF1F1"/>
+    </linearGradient>
+    <linearGradient id="tooth-fill" x1="0" y1="-16" x2="0" y2="16" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FFF4F4"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#A90F16" flood-opacity=".12"/>
+    </filter>
+    <g id="tooth" filter="url(#soft-shadow)">
+      <path d="M-10-8C-12-14-6-17 0-12C6-17 12-14 10-8C8-3 8 1 6 7C5 12 2 15 0 8C-2 15-5 12-6 7C-8 1-8-3-10-8Z" fill="url(#tooth-fill)" stroke="#D71920" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M-4-7C-2-9 2-9 4-7" stroke="#E7A5A8" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="623" height="593" rx="22" fill="url(#canvas)" stroke="#F0D7D8" stroke-width="2"/>
+  <ellipse cx="188" cy="306" rx="146" ry="272" stroke="#F0D7D8" stroke-width="1.5" stroke-dasharray="4 7"/>
+  <ellipse cx="512" cy="306" rx="88" ry="151" stroke="#F0D7D8" stroke-width="1.5" stroke-dasharray="4 7"/>
+  <rect x="45" y="17" width="112" height="27" rx="13.5" fill="#FFF1F1"/>
+  <text x="101" y="35" text-anchor="middle" fill="#A90F16" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1">DENTITION ADULTE</text>
+  <rect x="431" y="17" width="100" height="27" rx="13.5" fill="#FFF1F1"/>
+  <text x="481" y="35" text-anchor="middle" fill="#A90F16" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1">DENTITION ENFANT</text>
+  <path d="M61 291C55 215 85 105 188 52C291 105 321 215 315 291" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M61 321C55 397 85 507 188 560C291 507 321 397 315 321" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M442 291C438 249 452 194 512 164C572 194 586 249 582 291" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M442 321C438 363 452 418 512 448C572 418 586 363 582 321" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
+  <g transform="translate(206 44) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(238 62) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(268 78) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(282 108) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(297 140) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(169 45) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(138 61) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(108 78) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(92 108) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(77 140) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(66 180) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(61 223) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(60 268) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(306 179) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(311 222) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(316 268) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(252 528)"><use href="#tooth"/></g>
+  <g transform="translate(272 501)"><use href="#tooth"/></g>
+  <g transform="translate(286 472)"><use href="#tooth"/></g>
+  <g transform="translate(301 436)"><use href="#tooth"/></g>
+  <g transform="translate(309 387)"><use href="#tooth"/></g>
+  <g transform="translate(315 343)"><use href="#tooth"/></g>
+  <g transform="translate(228 542)"><use href="#tooth"/></g>
+  <g transform="translate(204 555)"><use href="#tooth"/></g>
+  <g transform="translate(173 554)"><use href="#tooth"/></g>
+  <g transform="translate(147 542)"><use href="#tooth"/></g>
+  <g transform="translate(123 527)"><use href="#tooth"/></g>
+  <g transform="translate(102 501)"><use href="#tooth"/></g>
+  <g transform="translate(86 472)"><use href="#tooth"/></g>
+  <g transform="translate(73 436)"><use href="#tooth"/></g>
+  <g transform="translate(58 343)"><use href="#tooth"/></g>
+  <g transform="translate(65 387)"><use href="#tooth"/></g>
+  <g transform="translate(537 411)"><use href="#tooth"/></g>
+  <g transform="translate(551 396)"><use href="#tooth"/></g>
+  <g transform="translate(564 375)"><use href="#tooth"/></g>
+  <g transform="translate(521 420)"><use href="#tooth"/></g>
+  <g transform="translate(503 420)"><use href="#tooth"/></g>
+  <g transform="translate(487 410)"><use href="#tooth"/></g>
+  <g transform="translate(471 397)"><use href="#tooth"/></g>
+  <g transform="translate(446 353)"><use href="#tooth"/></g>
+  <g transform="translate(522 175) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(538 181) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(552 199) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(565 225) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(502 175) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(485 181) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(468 199) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(457 224) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(446 255) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(576 352)"><use href="#tooth"/></g>
+  <g transform="translate(574 256) rotate(180)"><use href="#tooth"/></g>
+  <g transform="translate(459 376)"><use href="#tooth"/></g>
+  <circle cx="188" cy="306" r="23" fill="#FFFFFF" stroke="#F0D7D8" stroke-width="2"/>
+  <text x="188" y="313" text-anchor="middle" fill="#D71920" font-family="Arial,sans-serif" font-size="22" font-weight="500">↻</text>
+  <circle cx="512" cy="306" r="23" fill="#FFFFFF" stroke="#F0D7D8" stroke-width="2"/>
+  <text x="512" y="313" text-anchor="middle" fill="#D71920" font-family="Arial,sans-serif" font-size="22" font-weight="500">↻</text>
+</svg>

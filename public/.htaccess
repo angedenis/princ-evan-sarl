@@ -1,0 +1,31 @@
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+Header always set X-XSS-Protection "1; mode=block"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Assure que la base du projet est la racine du domaine
+    RewriteBase /sogemadsante/
+
+    # Redirige toutes les requêtes vers public/index.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+
+
+# Sécurisation : empêcher l'accès à certains fichiers sensibles
+<FilesMatch "\.(env|env\.example|gitignore|gitattributes|log|sql|conf|env\.backup)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Sécurisation supplémentaire : empêcher l'accès à la racine Laravel (juste au cas où)
+RewriteRule ^sogemad(/.*)?$ - [F,L]

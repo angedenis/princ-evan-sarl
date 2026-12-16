@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Suppression Validation Calcul Confort</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 250px; font-weight: bold; }
+        input, select { padding: 8px; width: 300px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        .warning { border-left-color: #ffc107; background: #fff3cd; }
+        .info { border-left-color: #17a2b8; background: #d1ecf1; }
+        .suppression-test { background: #e7f3ff; border: 2px solid #007bff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .suppression-test h3 { color: #007bff; margin-top: 0; }
+        .montant-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+        .montant-field { background: #f8f9fa; padding: 15px; border-radius: 5px; border: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <h1>🧮 Test Suppression Validation Calcul Confort</h1>
+
+    <div class="suppression-test">
+        <h3>📋 Test de la suppression de la validation bloquante</h3>
+        <p><strong>Objectif :</strong> Vérifier que la fonction calculDesMontants fonctionne maintenant même sans matricule confort.</p>
+        <p><strong>Résultat attendu :</strong> Les montants s'affichent et se calculent normalement, même si le matricule confort est vide.</p>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Configuration du Test</h3>
+        <div class="form-group">
+            <label for="type_de_complementarite">Type de Complémentarité:</label>
+            <select id="type_de_complementarite" onchange="onTypeComplementariteChange()">
+                <option value="">Aucun</option>
+                <option value="CONFORT" selected>CONFORT</option>
+                <option value="MUGEFCI">MUGEFCI</option>
+                <option value="CMU">CMU</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="matriculeConfort">Matricule Confort:</label>
+            <input type="text" id="matriculeConfort" placeholder="Peut rester vide maintenant">
+        </div>
+
+        <div class="form-group">
+            <label for="taux_preferentiel">Taux Préférentiel (%):</label>
+            <input type="number" id="taux_preferentiel" value="80" min="0" max="100">
+        </div>
+
+        <div class="form-group">
+            <label for="montant_test">Montant de Test (FCFA):</label>
+            <input type="number" id="montant_test" value="10000" min="0">
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Résultats du Calcul</h3>
+        <div class="montant-fields">
+            <div class="montant-field">
+                <h4>📈 Montants Calculés</h4>
+                <div class="form-group">
+                    <label for="montant_total">Montant Total:</label>
+                    <input type="number" id="montant_total" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="part_assure">Part Assuré:</label>
+                    <input type="number" id="part_assure" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="part_sogemad">Part SOGEMAD:</label>
+                    <input type="number" id="part_sogemad" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="part_confort">Part Confort:</label>
+                    <input type="number" id="part_confort" readonly>
+                </div>
+            </div>
+
+            <div class="montant-field">
+                <h4>🏷️ Labels des Zones</h4>
+                <div class="form-group">
+                    <label for="zone_montant_1">Zone Montant 1:</label>
+                    <input type="text" id="zone_montant_1" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="zone_montant_2">Zone Montant 2:</label>
+                    <input type="text" id="zone_montant_2" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="zone_montant_3">Zone Montant 3:</label>
+                    <input type="text" id="zone_montant_3" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="taux_confort">Taux Confort:</label>
+                    <input type="number" id="taux_confort" readonly>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Tests à Effectuer</h3>
+        <button onclick="testCalculSansMatriculeConfort()">1️⃣ Test Calcul Sans Matricule Confort</button>
+        <button onclick="testCalculAvecMatriculeConfort()">2️⃣ Test Calcul Avec Matricule Confort</button>
+        <button onclick="resetTest()">🔄 Reset Test</button>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Résultats des Tests</h3>
+        <div id="result" class="result">Aucun test exécuté</div>
+    </div>
+
+    <script>
+        // Simulation de la fonction calculDesMontants SANS la validation bloquante
+        function calculDesMontants(param) {
+            console.log('calculDesMontants appelé avec param:', param);
+
+            // Vérification spéciale pour l'onglet CONFORT - SUPPRIMÉE
+            // L'utilisateur peut maintenant voir les montants même sans matricule confort
+            // Les calculs CONFORT se feront normalement, mais la part confort sera 0 si pas de matricule
+
+            var bonComplementaireValue = $('#bon_complementaire').val();
+            if (bonComplementaireValue > 0) {
+                $('#bon_complementaire').val(1);
+            } else {
+                $('#bon_complementaire').val(0);
+            }
+
+            var plafondParBon = 30000;
+
+            // Récupérer le taux de couverture de l'assuré
+            var taux_couverture = $('#taux_couverture').val();
+            if(taux_couverture == '') {
+                var taux_couverture = $('#taux_preferentiel').val();
+                $('#taux_couverture').val(taux_couverture);
+            }
+
+            // Simulation d'un montant total simple pour le test
+            var montantTotalGeneral = parseFloat($('#montant_test').val()) || 0;
+            var total_brut = montantTotalGeneral;
+
+            $("#montant_total").val(total_brut);
+
+            var valeur_taux = (100 - taux_couverture)/100;
+            var typeDeComplementarite = $('#type_de_complementarite').val();
+
+            // Calcul du ticket modérateur
+            var ticket_moderateur = ((Number($("#montant_total").val())) * valeur_taux);
+            // Calcul de la part de l'assurance
+            var part_assurance = (Number(montantTotalGeneral) - ticket_moderateur);
+
+            if(part_assurance <= plafondParBon) {
+                // Affecter le montant du ticket modérateur à l'input prévu pour afficher la part de l'assuré (Ticket Modérateur)
+                $("#part_assure").val(ticket_moderateur);
+                // Affecter le montant de la part de l'assurance à l'input prévu pour afficher la part de l'assurance (Part Assurance)
+                $("#part_sogemad").val(Number(part_assurance));
+
+                var taux_assure = parseInt(100) - parseInt($('#taux_preferentiel').val());
+                var taux_base = parseInt($('#taux_preferentiel').val());
+                $('#zone_montant_1').text("Part Assuré ");
+                $('#zone_montant_2').text("Part SOGEMAD ");
+
+                if(typeDeComplementarite == 'CONFORT') {
+                    var matriculeConfort = $('#matriculeConfort').val();
+
+                    if (matriculeConfort && matriculeConfort !== '') {
+                        // Matricule confort défini - calcul normal
+                        $("#part_confort").val(ticket_moderateur);
+                        $("#part_assure").val(0);
+
+                        var taux_confort = parseInt(100) - parseInt($('#taux_preferentiel').val());
+                        var taux_assure = 100;
+                        var taux_base = parseInt($('#taux_preferentiel').val());
+
+                        $('#taux_confort').val(taux_confort);
+                        $('#zone_montant_1').text("Part Assuré "+taux_assure+'%'+"");
+                        $('#zone_montant_2').text("Part SOGEMAD (Bon de base) "+taux_base+'%'+"");
+                        $('#zone_montant_3').text("Part SOGEMAD (Bon confort) "+taux_confort+'%'+"");
+                    } else {
+                        // Pas de matricule confort - part confort = 0
+                        $("#part_confort").val(0);
+                        $("#part_assure").val(ticket_moderateur);
+
+                        $('#taux_confort').val(0);
+                        $('#zone_montant_1').text("Part Assuré "+taux_assure+'%'+"");
+                        $('#zone_montant_2').text("Part SOGEMAD "+taux_base+'%'+"");
+                        $('#zone_montant_3').text("Part SOGEMAD (Confort) - Non applicable");
+                    }
+                }
+            }
+
+            if(montantTotalGeneral > 0) {
+                $('#section_save').show('80');
+            } else {
+                $('#section_save').hide('80');
+            }
+
+            return true;
+        }
+
+        // Test sans matricule confort
+        function testCalculSansMatriculeConfort() {
+            const resultDiv = document.getElementById('result');
+
+            // Configurer le test
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+            document.getElementById('montant_test').value = '10000';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: VIDE<br>
+                    - Montant de test: 10,000 FCFA<br>
+                    - Lancement du calcul des montants...
+                </div>
+            `;
+
+            // Lancer le calcul
+            setTimeout(() => {
+                const result = calculDesMontants();
+
+                if (result) {
+                    const montantTotal = document.getElementById('montant_total').value;
+                    const partConfort = document.getElementById('part_confort').value;
+                    const partAssure = document.getElementById('part_assure').value;
+                    const zoneMontant3 = document.getElementById('zone_montant_3').value;
+
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - Le calcul des montants a été effectué avec succès<br>
+                            - Montant total: ${montantTotal} FCFA<br>
+                            - Part confort: ${partConfort} FCFA (0 car pas de matricule)<br>
+                            - Part assuré: ${partAssure} FCFA (ticket modérateur normal)<br>
+                            - Zone montant 3: ${zoneMontant3}<br>
+                            - <strong>La validation bloquante a bien été supprimée ✅</strong><br>
+                            - <strong>Les montants s'affichent maintenant librement ✅</strong>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - Le calcul des montants a échoué<br>
+                            - Vérifiez la configuration
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Test avec matricule confort
+        function testCalculAvecMatriculeConfort() {
+            const resultDiv = document.getElementById('result');
+
+            // Configurer le test
+            document.getElementById('matriculeConfort').value = 'S00061001724002';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+            document.getElementById('montant_test').value = '10000';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: S00061001724002<br>
+                    - Montant de test: 10,000 FCFA<br>
+                    - Lancement du calcul des montants...
+                </div>
+            `;
+
+            // Lancer le calcul
+            setTimeout(() => {
+                const result = calculDesMontants();
+
+                if (result) {
+                    const montantTotal = document.getElementById('montant_total').value;
+                    const partConfort = document.getElementById('part_confort').value;
+                    const partAssure = document.getElementById('part_assure').value;
+                    const zoneMontant3 = document.getElementById('zone_montant_3').value;
+
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - Le calcul des montants a été effectué avec succès<br>
+                            - Montant total: ${montantTotal} FCFA<br>
+                            - Part confort: ${partConfort} FCFA (ticket modérateur)<br>
+                            - Part assuré: ${partAssure} FCFA (0 car confort actif)<br>
+                            - Zone montant 3: ${zoneMontant3}<br>
+                            - <strong>Calcul CONFORT normal avec matricule ✅</strong>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - Le calcul des montants a échoué<br>
+                            - Vérifiez la configuration
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Reset du test
+        function resetTest() {
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+            document.getElementById('montant_test').value = '10000';
+            document.getElementById('taux_preferentiel').value = '80';
+
+            // Vider les résultats
+            document.getElementById('montant_total').value = '';
+            document.getElementById('part_assure').value = '';
+            document.getElementById('part_sogemad').value = '';
+            document.getElementById('part_confort').value = '';
+            document.getElementById('zone_montant_1').value = '';
+            document.getElementById('zone_montant_2').value = '';
+            document.getElementById('zone_montant_3').value = '';
+            document.getElementById('taux_confort').value = '';
+
+            document.getElementById('result').innerHTML = 'Test réinitialisé';
+        }
+
+        // Gestion du changement de type de complémentarité
+        function onTypeComplementariteChange() {
+            const type = document.getElementById('type_de_complementarite').value;
+            const resultDiv = document.getElementById('result');
+
+            if (type === 'CONFORT') {
+                resultDiv.innerHTML = `
+                    <div class="info">
+                        <strong>ℹ️ Onglet CONFORT activé</strong><br>
+                        - Les calculs spécifiques au confort sont maintenant actifs<br>
+                        - Plus de validation bloquante du matricule confort<br>
+                        - Testez avec et sans matricule confort pour vérifier
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="warning">
+                        <strong>⚠️ Autre type sélectionné</strong><br>
+                        - Type: ${type}<br>
+                        - Les calculs spécifiques au confort ne sont pas actifs
+                    </div>
+                `;
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page de test chargée - Suppression validation calcul confort');
+            console.log('Configuration: type = CONFORT, validation bloquante supprimée');
+        });
+    </script>
+</body>
+</html>

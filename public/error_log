@@ -1,0 +1,25 @@
+[01-Nov-2025 21:55:32 America/Chicago] PHP Warning:  require(/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php): Failed to open stream: No such file or directory in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 21:55:32 America/Chicago] PHP Fatal error:  Uncaught Error: Failed opening required '/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home1/caresoge/public_html/sogemadsante_anc/index.php:34
+Stack trace:
+#0 {main}
+  thrown in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 21:56:14 America/Chicago] PHP Warning:  require(/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php): Failed to open stream: No such file or directory in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 21:56:14 America/Chicago] PHP Fatal error:  Uncaught Error: Failed opening required '/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home1/caresoge/public_html/sogemadsante_anc/index.php:34
+Stack trace:
+#0 {main}
+  thrown in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 21:57:37 America/Chicago] PHP Warning:  require(/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php): Failed to open stream: No such file or directory in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 21:57:37 America/Chicago] PHP Fatal error:  Uncaught Error: Failed opening required '/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home1/caresoge/public_html/sogemadsante_anc/index.php:34
+Stack trace:
+#0 {main}
+  thrown in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 22:01:40 America/Chicago] PHP Warning:  require(/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php): Failed to open stream: No such file or directory in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 22:01:40 America/Chicago] PHP Fatal error:  Uncaught Error: Failed opening required '/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home1/caresoge/public_html/sogemadsante_anc/index.php:34
+Stack trace:
+#0 {main}
+  thrown in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 22:04:00 America/Chicago] PHP Warning:  require(/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php): Failed to open stream: No such file or directory in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34
+[01-Nov-2025 22:04:00 America/Chicago] PHP Fatal error:  Uncaught Error: Failed opening required '/home1/caresoge/public_html/sogemadsante_anc/../sogemad/vendor/autoload.php' (include_path='.:/opt/cpanel/ea-php83/root/usr/share/pear') in /home1/caresoge/public_html/sogemadsante_anc/index.php:34
+Stack trace:
+#0 {main}
+  thrown in /home1/caresoge/public_html/sogemadsante_anc/index.php on line 34

@@ -1,0 +1,11 @@
+{
+    "pages": [
+        {
+            "name": "Liste des Médecins",
+            "url": "liste_medecins.html",
+            "icon": "ti-user"
+        }
+    ],
+    "files": [],
+    "members": []
+}

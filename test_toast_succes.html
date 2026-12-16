@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Toast de Succès</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background-color: #073460;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .test-button:hover {
+            background-color: #052a4a;
+        }
+        .info {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Test du Toast de Succès</h1>
+
+        <div class="info">
+            <h3>Modification apportée :</h3>
+            <p>L'alerte SweetAlert qui demandait l'impression du bon a été remplacée par un toast de succès automatique.</p>
+            <ul>
+                <li>✅ Plus d'alerte intrusive</li>
+                <li>✅ Toast de succès élégant</li>
+                <li>✅ Redirection automatique après 3 secondes</li>
+                <li>✅ Nettoyage automatique des champs</li>
+            </ul>
+        </div>
+
+        <h3>Test du nouveau comportement :</h3>
+        <button class="test-button" onclick="testToastSucces()">Simuler l'enregistrement réussi</button>
+        <button class="test-button" onclick="testRedirection()">Simuler la redirection</button>
+
+        <div id="log" style="margin-top: 20px; padding: 10px; background-color: #f9f9f9; border-radius: 5px;">
+            <h4>Log des actions :</h4>
+            <div id="log-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration du Toast (identique à celle du projet)
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'center-center',
+            showConfirmButton: true,
+            timer: 300000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+
+        function log(message) {
+            const logContent = document.getElementById('log-content');
+            const timestamp = new Date().toLocaleTimeString();
+            logContent.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+        }
+
+        function testToastSucces() {
+            log('Simulation de l\'enregistrement réussi...');
+
+            // Simulation du nouveau comportement
+            Toast.fire({
+                icon: 'success',
+                title: '<font style="font-size: 10pt; color: #073460">Bon enregistré avec succès !</font>',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+
+            log('Toast de succès affiché (disparaîtra dans 3 secondes)');
+
+            // Simulation de la redirection automatique
+            setTimeout(function() {
+                log('Redirection automatique vers la page de service de bon...');
+                log('Nettoyage des champs matricule et numbon...');
+            }, 3000);
+        }
+
+        function testRedirection() {
+            log('Test de redirection...');
+
+            // Simulation de la fonction appelle_page
+            setTimeout(function() {
+                log('Page "servir_bon" chargée');
+                log('Champs matricule et numbon vidés');
+            }, 1000);
+        }
+
+        // Test automatique au chargement
+        window.onload = function() {
+            log('Page de test chargée');
+            log('Configuration Toast initialisée');
+        };
+    </script>
+</body>
+</html>

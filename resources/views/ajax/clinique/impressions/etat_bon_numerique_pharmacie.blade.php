@@ -1,0 +1,195 @@
+@php
+    use App\Models\All_model; $all_model = new All_model();
+@endphp
+
+<style>
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f7f9fa;
+        color: #222;
+        margin: 0;
+        padding: 0;
+    }
+    .bon-container {
+        background: #fff;
+        max-width: 900px;
+        margin: 10px auto 5px auto;
+        border-radius: 10px;
+        padding: 12px 10px 10px 10px;
+    }
+    .bon-header {
+        display: flex;
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+    }
+    .bon-header img {
+        width: 90px;
+        height: 34px;
+        border-radius: 4px;
+    }
+    .bon-title {
+        text-align: center;
+        color: #0a3d62;
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-align:center;
+        background: #dfe6f3;
+        letter-spacing: 0.5px;
+        margin: 0 0 10px 0;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+    }
+    th, td {
+        padding: 3px 3px;
+        font-size: 0.78rem;
+    }
+    th {
+        background: #eaf0fa;
+        color: #0a3d62;
+        font-weight: bold;
+        border: 1px solid #bfc9d1;
+    }
+    td {
+        border: 1px solid #e0e0e0;
+    }
+    .highlight {
+        background: #f1f8e9;
+        font-weight: bold;
+    }
+    .bon-numero {
+        color: #e74c3c;
+        font-size: 2rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    .section-title {
+        font-size: 0.9rem;
+        color: #0a3d62;
+        font-weight: 600;
+        margin-top: 10px;
+        margin-bottom: 4px;
+        background: #dfe6f3;
+        padding-left: 5px;
+        text-align: center;
+    }
+    .signature-img {
+        width: 55px;
+        height: 36px;
+        border-radius: 4px;
+        border: 1px solid #bfc9d1;
+        margin-top: 4px;
+    }
+    .note {
+        font-size: 0.78rem;
+        background: #fffbe6;
+        border-left: 3px solid #f1c40f;
+        padding: 5px 8px;
+        margin-top: 10px;
+        border-radius: 4px;
+    }
+    @media (max-width: 700px) {
+        .bon-container {
+            padding: 4px 1vw;
+        }
+        .bon-title {
+            font-size: 0.95rem;
+        }
+        th, td {
+            font-size: 0.7rem;
+            padding: 2px 1px;
+        }
+    }
+</style>
+
+
+@if(!empty($infos_bon))
+    <title>Bon pharmacie numerique : {{$infos_bon->numbon}}</title>
+    <div class="bon-container">
+        <div class="bon-header">
+            <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+            <div></div>
+        </div>
+        <div class="bon-title">BON PHARMACIE NUMERIQUE</div>
+
+        <table>
+            <tr>
+                <td class="highlight" style="width: 22%">Bon Enregistre le</td>
+                <td style="width: 60%">{{date_fr($datebon)}}</td>
+                <td rowspan="4" style="width: 18%; text-align:center; vertical-align:middle; background:#f9f9f9; border:2px solid #e74c3c; border-radius:8px;">
+                    <div style="font-size:1.1rem; color:#0a3d62; font-weight:600;">N° DE BON</div>
+                    <div class="bon-numero">{{$infos_bon->numbon}}</div>
+                </td>
+            </tr>
+            <tr>
+                <td class="highlight">Bon Imprime le</td>
+                <td>{{date_fr(dateheure(3))}}</td>
+            </tr>
+            <tr>
+                <td class="highlight">Bon Imprime par</td>
+                <td>{{$user_connecte ?? ""}}</td>
+            </tr>
+            <tr>
+                <td class="highlight">Executant</td>
+                <td>{{$infos_bon->nompresta ?? ""}}</td>
+            </tr>
+        </table>
+
+        <div class="section-title">Informations Patient</div>
+        <table>
+            <tr>
+                <td class="highlight" style="width: 22%">Adherent</td>
+                <td style="width: 58%">{{$assuPrincipal ?? ""}}</td>
+
+            </tr>
+            <tr>
+                <td class="highlight">Patient</td>
+                <td>{{$infos_assure_bon[0]->nomassure ?? ""}}</td>
+            </tr>
+            <tr>
+                <td class="highlight">Matricule</td>
+                <td>{{$infos_bon->matricule ?? ""}}</td>
+            </tr>
+            <tr>
+                <td class="highlight">Ne(e) le</td>
+                <td>{{date_fr($infos_assure_bon[0]->datenais ?? "0000-00-00")}}</td>
+            </tr>
+            <tr>
+                <td class="highlight">Societe</td>
+                <td>{{$infos_assure_bon[0]->nomcli ?? ""}}</td>
+            </tr>
+        </table>
+
+
+
+        <div class="section-title">Montants</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 30%">Montant Brut</th>
+                    <th style="width: 35%">Ticket moderateur</th>
+                    <th style="width: 35%">Tiers payeur</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="font-size:1.15rem; font-weight:600; text-align:center;">{{ $infos_bon->montant }}</td>
+                    <td style="font-size:1.15rem; font-weight:600; text-align:center;">{{ ($infos_bon->montant) - ($infos_bon->partsog) }}</td>
+                    <td style="font-size:1.15rem; font-weight:600; text-align:center;">{{ $infos_bon->partsog }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            <strong><u>NB</u></strong> : Apres la delivrance, le numero de ce bon numerique doit etre retranscrit sur l'ordonnance.
+        </div>
+    </div>
+@else
+    <div class="bon-container" style="text-align:center;">
+        <img src="{{config('app.url')}}public/thm/img/logoweb.png" style="width: 130px; height: 50px; border-radius: 5px; margin-bottom: 18px;">
+        <div style="font-size:1.2rem; color:#e74c3c; margin: 18px 0;">Ce bon est inexistant.</div>
+    </div>
+@endif

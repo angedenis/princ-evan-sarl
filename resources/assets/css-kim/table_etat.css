@@ -1,0 +1,17 @@
+.order table table-bordered table-condensed {
+ border-width:1px; 
+ border-style:solid; 
+ border-color:black;
+ width:100%;
+ }
+.td { 
+ border-width:1px;
+ border-style:solid ;
+ border-color:black;
+ }
+.thead {
+ border-width:1px;
+ border:1px solid black; 
+ background-color:silver;
+ }
+

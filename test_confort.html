@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Logique Confort</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 200px; }
+        input, select { padding: 5px; width: 200px; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>Test de la Logique Confort</h1>
+
+    <div class="test-section">
+        <h3>Simulation des Champs</h3>
+        <div class="form-group">
+            <label for="confort_externe">Confort Externe:</label>
+            <select id="confort_externe" title="Sélectionner le statut confort externe">
+                <option value="">Aucun</option>
+                <option value="non">Non</option>
+                <option value="oui">Oui</option>
+                <option value="1">1</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Matricule Confort:</label>
+            <input type="text" id="matriculeConfort" placeholder="Matricule confort">
+        </div>
+
+        <div class="form-group">
+            <label>Numéro Bon Confort:</label>
+            <input type="text" id="numbon_confort" placeholder="Numéro bon confort">
+        </div>
+
+        <div class="form-group">
+            <label>Carte Confort:</label>
+            <input type="text" id="carte_confort" placeholder="Carte confort">
+        </div>
+
+                <div class="form-group">
+            <label for="type_de_complementarite">Type de Complémentarité:</label>
+            <input type="text" id="type_de_complementarite" readonly title="Type de complémentarité automatiquement défini">
+        </div>
+
+        <div class="form-group">
+            <label for="type_bon">Type Bon:</label>
+            <input type="text" id="type_bon" readonly title="Type de bon automatiquement défini">
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>Tests</h3>
+        <button onclick="testConfortAutomatique()">Test Activation Automatique</button>
+        <button onclick="testValidationConfort()">Test Validation Confort</button>
+        <button onclick="resetForm()">Reset Form</button>
+    </div>
+
+    <div class="test-section">
+        <h3>Résultats</h3>
+        <div id="result" class="result">Aucun test exécuté</div>
+    </div>
+
+    <script>
+        // Simulation de la fonction verifierConfortAutomatiquement
+        function verifierConfortAutomatiquement() {
+            const resultDiv = document.getElementById('result');
+            const hasConfort = document.getElementById('confort_externe').value === 'oui' || document.getElementById('confort_externe').value === '1';
+
+            if (hasConfort) {
+                console.log('Confort détecté pour l\'assuré, activation automatique de l\'onglet CONFORT');
+
+                // Définir le type de complémentarité
+                document.getElementById('type_de_complementarite').value = 'CONFORT';
+                document.getElementById('type_bon').value = '2';
+
+                resultDiv.innerHTML = `
+                    <strong>✅ Confort détecté et activé automatiquement!</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Type bon: 2<br>
+                    - Onglet CONFORT activé automatiquement
+                `;
+
+                // Simuler l'affichage d'un toast
+                Swal.fire({
+                    icon: 'info',
+                    title: 'L\'assuré a le confort. L\'onglet SOGEAMD CONFORT a été activé automatiquement.',
+                    toast: true,
+                    position: 'center-center',
+                    timer: 5000,
+                    timerProgressBar: true
+                });
+            } else {
+                resultDiv.innerHTML = `
+                    <strong>❌ Aucun confort détecté</strong><br>
+                    - Confort externe: ${document.getElementById('confort_externe').value || 'Non défini'}<br>
+                    - Aucune activation automatique
+                `;
+            }
+        }
+
+        // Test de la validation confort
+        function testValidationConfort() {
+            const resultDiv = document.getElementById('result');
+            const typeComplementarite = document.getElementById('type_de_complementarite').value;
+            const matriculeConfort = document.getElementById('matriculeConfort').value;
+            const numbonConfort = document.getElementById('numbon_confort').value;
+            const carteConfort = document.getElementById('carte_confort').value;
+
+            if (typeComplementarite === 'CONFORT') {
+                let errors = [];
+
+                if (!matriculeConfort || matriculeConfort.trim() === '') {
+                    errors.push('Matricule confort manquant');
+                }
+
+                if (!numbonConfort || numbonConfort.trim() === '') {
+                    errors.push('Numéro bon confort manquant');
+                }
+
+                if (!carteConfort || carteConfort.trim() === '') {
+                    errors.push('Carte confort manquante');
+                }
+
+                if (errors.length > 0) {
+                    resultDiv.innerHTML = `
+                        <strong>❌ Validation échouée pour l'onglet CONFORT:</strong><br>
+                        ${errors.map(error => `- ${error}`).join('<br>')}
+                    `;
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validation échouée',
+                        text: errors.join(', '),
+                        toast: true,
+                        position: 'center-center',
+                        timer: 5000
+                    });
+                } else {
+                    resultDiv.innerHTML = `
+                        <strong>✅ Validation réussie pour l'onglet CONFORT!</strong><br>
+                        - Tous les champs requis sont remplis
+                    `;
+                }
+            } else {
+                resultDiv.innerHTML = `
+                    <strong>ℹ️ Pas d'onglet CONFORT actif</strong><br>
+                    - Type de complémentarité: ${typeComplementarite || 'Non défini'}
+                `;
+            }
+        }
+
+        // Test de l'activation automatique
+        function testConfortAutomatique() {
+            verifierConfortAutomatiquement();
+        }
+
+        // Reset du formulaire
+        function resetForm() {
+            document.getElementById('confort_externe').value = '';
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('numbon_confort').value = '';
+            document.getElementById('carte_confort').value = '';
+            document.getElementById('type_de_complementarite').value = '';
+            document.getElementById('type_bon').value = '';
+            document.getElementById('result').innerHTML = 'Formulaire réinitialisé';
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page de test chargée');
+        });
+    </script>
+</body>
+</html>

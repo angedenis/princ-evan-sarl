@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Toast Unique</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background-color: #073460;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .test-button:hover {
+            background-color: #052a4a;
+        }
+        .info {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .success {
+            background-color: #e8f5e8;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Test du Toast Unique</h1>
+
+        <div class="info">
+            <h3>Problème identifié :</h3>
+            <p>Il y avait <strong>deux toasts</strong> qui s'affichaient après l'enregistrement :</p>
+            <ul>
+                <li>❌ Premier toast : Message du serveur (ancien)</li>
+                <li>❌ Deuxième toast : "Bon enregistré avec succès" (nouveau)</li>
+            </ul>
+        </div>
+
+        <div class="success">
+            <h3>Solution appliquée :</h3>
+            <p>Suppression du premier toast pour ne garder que le toast de succès unique :</p>
+            <ul>
+                <li>✅ Un seul toast : "Bon enregistré avec succès"</li>
+                <li>✅ Plus de doublon d'alertes</li>
+                <li>✅ Expérience utilisateur fluide</li>
+            </ul>
+        </div>
+
+        <h3>Test du nouveau comportement :</h3>
+        <button class="test-button" onclick="testToastUnique()">Simuler l'enregistrement (Toast unique)</button>
+        <button class="test-button" onclick="testToastDouble()">Simuler l'ancien comportement (Double toast)</button>
+
+        <div id="log" style="margin-top: 20px; padding: 10px; background-color: #f9f9f9; border-radius: 5px;">
+            <h4>Log des actions :</h4>
+            <div id="log-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration du Toast (identique à celle du projet)
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'center-center',
+            showConfirmButton: true,
+            timer: 300000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+
+        function log(message) {
+            const logContent = document.getElementById('log-content');
+            const timestamp = new Date().toLocaleTimeString();
+            logContent.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+        }
+
+        function testToastUnique() {
+            log('Simulation du NOUVEAU comportement (Toast unique)...');
+
+            // Simulation du nouveau comportement (un seul toast)
+            Toast.fire({
+                icon: 'success',
+                title: '<font style="font-size: 10pt; color: #073460">Bon enregistré avec succès !</font>',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+
+            log('✅ Un seul toast affiché : "Bon enregistré avec succès !"');
+            log('✅ Redirection automatique dans 3 secondes...');
+        }
+
+        function testToastDouble() {
+            log('Simulation de l\'ANCIEN comportement (Double toast)...');
+
+            // Simulation de l'ancien comportement (deux toasts)
+            Toast.fire({
+                icon: 'success',
+                title: '<font style="font-size: 10pt; color: #073460">Message du serveur</font>'
+            });
+
+            setTimeout(() => {
+                Toast.fire({
+                    icon: 'success',
+                    title: '<font style="font-size: 10pt; color: #073460">Bon enregistré avec succès !</font>',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true
+                });
+            }, 500);
+
+            log('❌ Premier toast affiché : "Message du serveur"');
+            log('❌ Deuxième toast affiché : "Bon enregistré avec succès !"');
+            log('❌ Double alerte intrusive !');
+        }
+
+        // Test automatique au chargement
+        window.onload = function() {
+            log('Page de test chargée');
+            log('Configuration Toast initialisée');
+        };
+    </script>
+</body>
+</html>

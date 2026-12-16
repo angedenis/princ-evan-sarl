@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Graphique Pathologies Assurés Principaux</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin: 20px 0;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .info {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Graphique Pathologies Assurés Principaux</h1>
+
+        <div class="info">
+            <h3>Fonctionnalités du graphique :</h3>
+            <ul>
+                <li><strong>Type de graphique :</strong> Graphique en barres avec double axe Y</li>
+                <li><strong>Axe Y gauche (bleu) :</strong> Nombre d'assurés principaux</li>
+                <li><strong>Axe Y droit (rouge) :</strong> Nombre de pathologies</li>
+                <li><strong>Axe X :</strong> Types de pathologies</li>
+                <li><strong>Interactivité :</strong> Hover avec informations détaillées</li>
+                <li><strong>Responsive :</strong> S'adapte à la taille de l'écran</li>
+            </ul>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="chartPathologiesAssuresPrincipaux"></canvas>
+        </div>
+
+        <div class="info">
+            <h3>Données de test utilisées :</h3>
+            <p>Les données sont simulées pour démontrer le fonctionnement du graphique. Dans l'application réelle, elles proviennent de la fonction <code>getPathologiesAssuresPrincipaux()</code> du contrôleur.</p>
+        </div>
+    </div>
+
+    <script>
+        // Données de test simulées (similaires à celles retournées par getPathologiesAssuresPrincipaux)
+        const testData = [
+            {
+                libtypat: 'Cardiovasculaire',
+                nombre_assures: 45,
+                nombre_pathologies: 67
+            },
+            {
+                libtypat: 'Respiratoire',
+                nombre_assures: 32,
+                nombre_pathologies: 48
+            },
+            {
+                libtypat: 'Digestif',
+                nombre_assures: 28,
+                nombre_pathologies: 35
+            },
+            {
+                libtypat: 'Neurologique',
+                nombre_assures: 15,
+                nombre_pathologies: 22
+            },
+            {
+                libtypat: 'Endocrinien',
+                nombre_assures: 38,
+                nombre_pathologies: 52
+            },
+            {
+                libtypat: 'Dermatologique',
+                nombre_assures: 25,
+                nombre_pathologies: 31
+            }
+        ];
+
+        // Création du graphique
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('chartPathologiesAssuresPrincipaux');
+            if (!canvas) return;
+
+            const labels = testData.map(item => item.libtypat);
+            const valuesAssures = testData.map(item => item.nombre_assures);
+            const valuesPathologies = testData.map(item => item.nombre_pathologies);
+
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Nombre d\'assurés',
+                            data: valuesAssures,
+                            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Nombre de pathologies',
+                            data: valuesPathologies,
+                            backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 2,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Pathologies des assurés principaux par type'
+                        },
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const value = context.parsed.y;
+                                    if (context.datasetIndex === 0) {
+                                        return `${label}: ${value} assurés`;
+                                    } else {
+                                        return `${label}: ${value} pathologies`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Types de pathologies'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Nombre d\'assurés'
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                drawOnChartArea: true,
+                            },
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Nombre de pathologies'
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

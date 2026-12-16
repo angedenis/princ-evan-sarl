@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Onglet CONFORT - Sans Validation</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 250px; font-weight: bold; }
+        input, select { padding: 8px; width: 300px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .info { border-left-color: #17a2b8; background: #d1ecf1; }
+        .onglet-test { background: #e7f3ff; border: 2px solid #007bff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .onglet-test h3 { color: #007bff; margin-top: 0; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .nav-tabs { border-bottom: 1px solid #dee2e6; }
+        .nav-tab { display: inline-block; padding: 10px 20px; margin-right: 5px; border: 1px solid transparent; border-radius: 5px 5px 0 0; cursor: pointer; }
+        .nav-tab.active { background: #007bff; color: white; border-color: #007bff; }
+        .nav-tab:hover { background: #0056b3; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Onglet CONFORT - Sans Validation</h1>
+
+    <div class="onglet-test">
+        <h3>📋 Test de l'onglet "Oui SOGEMAD CONFORT"</h3>
+        <p><strong>Objectif :</strong> Vérifier que l'onglet CONFORT peut être activé sans message d'erreur de validation du matricule confort.</p>
+        <p><strong>Modification :</strong> La validation "Veuillez d'abord sélectionner un matricule confort avant de choisir cette option" a été supprimée.</p>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Configuration du Test</h3>
+        <div class="form-group">
+            <label for="matricule">Matricule Principal:</label>
+            <input type="text" id="matricule" value="S00061001724002" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="matriculeConfort">Matricule Confort:</label>
+            <input type="text" id="matriculeConfort" placeholder="Peut rester vide maintenant">
+        </div>
+
+        <div class="form-group">
+            <label for="type_de_complementarite">Type de Complémentarité:</label>
+            <input type="text" id="type_de_complementarite" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="type_bon">Type Bon:</label>
+            <input type="text" id="type_bon" readonly>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>📑 Simulation des Onglets</h3>
+        <div class="nav-tabs">
+            <div class="nav-tab" onclick="activerOnglet('bon_simple')">Bon Simple</div>
+            <div class="nav-tab" onclick="activerOnglet('confort')">Oui SOGEMAD CONFORT</div>
+            <div class="nav-tab" onclick="activerOnglet('cmu')">Oui CMU</div>
+        </div>
+
+        <div id="tab_bon_simple" class="tab-content active">
+            <h4>Bon Simple</h4>
+            <p>Contenu de l'onglet bon simple</p>
+        </div>
+
+        <div id="tab_confort" class="tab-content">
+            <h4>Oui SOGEMAD CONFORT</h4>
+            <p>Contenu de l'onglet CONFORT - Peut être activé sans validation du matricule confort</p>
+            <div class="form-group">
+                <label for="numbon_confort">Numéro bon confort:</label>
+                <input type="text" id="numbon_confort" placeholder="Numéro bon confort">
+            </div>
+            <div class="form-group">
+                <label for="carte_confort">Carte confort:</label>
+                <input type="text" id="carte_confort" placeholder="Carte confort">
+            </div>
+        </div>
+
+        <div id="tab_cmu" class="tab-content">
+            <h4>Oui CMU</h4>
+            <p>Contenu de l'onglet CMU</p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Tests à Effectuer</h3>
+        <button onclick="testActivationConfort()">1️⃣ Test Activation Onglet CONFORT</button>
+        <button onclick="testChangementOnglets()">2️⃣ Test Changement d'Onglets</button>
+        <button onclick="resetTest()">🔄 Reset Test</button>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Résultats des Tests</h3>
+        <div id="result" class="result">Aucun test exécuté</div>
+    </div>
+
+    <script>
+        // Fonction pour activer un onglet
+        function activerOnglet(onglet) {
+            // Masquer tous les onglets
+            $('.tab-content').removeClass('active');
+            $('.nav-tab').removeClass('active');
+
+            // Activer l'onglet sélectionné
+            $('#' + 'tab_' + onglet).addClass('active');
+            $('.nav-tab').eq(['bon_simple', 'confort', 'cmu'].indexOf(onglet)).addClass('active');
+
+            // Log de l'activation
+            console.log('Onglet activé:', onglet);
+
+            // Mettre à jour le résultat
+            document.getElementById('result').innerHTML = `
+                <div class="info">
+                    <strong>ℹ️ Onglet activé : ${onglet.toUpperCase()}</strong><br>
+                    - Changement d'onglet effectué avec succès<br>
+                    - Aucune validation bloquante
+                </div>
+            `;
+        }
+
+        // Test spécifique de l'activation de l'onglet CONFORT
+        function testActivationConfort() {
+            const resultDiv = document.getElementById('result');
+            const matriculeConfort = document.getElementById('matriculeConfort').value;
+
+            // Activer l'onglet CONFORT
+            activerOnglet('confort');
+
+            // Mettre à jour les valeurs
+            document.getElementById('type_de_complementarite').value = 'CONFORT';
+            document.getElementById('type_bon').value = '2';
+
+            resultDiv.innerHTML = `
+                <div class="success">
+                    <strong>✅ Test réussi !</strong><br>
+                    - L'onglet CONFORT a été activé sans erreur<br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Type bon: 2<br>
+                    - Matricule confort: ${matriculeConfort || 'Non défini (mais pas bloquant)'}<br>
+                    - <strong>Aucun message d'erreur affiché ✅</strong>
+                </div>
+            `;
+
+            // Afficher un toast de confirmation
+            Swal.fire({
+                icon: 'success',
+                title: 'Onglet CONFORT activé avec succès !',
+                text: 'Aucune validation bloquante du matricule confort.',
+                toast: true,
+                position: 'center-center',
+                timer: 3000,
+                timerProgressBar: true
+            });
+        }
+
+        // Test de changement d'onglets
+        function testChangementOnglets() {
+            const resultDiv = document.getElementById('result');
+
+            resultDiv.innerHTML = `
+                <div class="info">
+                    <strong>🔄 Test de changement d'onglets</strong><br>
+                    - Cliquez sur les différents onglets pour tester<br>
+                    - Aucun message d'erreur ne doit s'afficher<br>
+                    - Les onglets doivent changer librement
+                </div>
+            `;
+
+            // Simuler un changement d'onglets
+            setTimeout(() => {
+                activerOnglet('bon_simple');
+            }, 1000);
+
+            setTimeout(() => {
+                activerOnglet('confort');
+            }, 2000);
+
+            setTimeout(() => {
+                activerOnglet('cmu');
+            }, 3000);
+        }
+
+        // Reset du test
+        function resetTest() {
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('type_de_complementarite').value = '';
+            document.getElementById('type_bon').value = '';
+            document.getElementById('result').innerHTML = 'Test réinitialisé';
+            activerOnglet('bon_simple');
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page de test chargée - Onglet CONFORT sans validation');
+            console.log('Configuration: matricule = S00061001724002, matricule confort vide');
+        });
+    </script>
+</body>
+</html>

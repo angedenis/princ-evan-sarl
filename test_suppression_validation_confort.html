@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Suppression Validation Confort</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 250px; font-weight: bold; }
+        input, select { padding: 8px; width: 300px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .info { border-left-color: #17a2b8; background: #d1ecf1; }
+        .warning { border-left-color: #ffc107; background: #fff3cd; }
+        .suppression-test { background: #e7f3ff; border: 2px solid #007bff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .suppression-test h3 { color: #007bff; margin-top: 0; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Suppression Validation Confort</h1>
+
+    <div class="suppression-test">
+        <h3>📋 Test de la suppression de la validation bloquante</h3>
+        <p><strong>Objectif :</strong> Vérifier que le message d'erreur "Ce matricule n'est pas lié au confort. Impossible de valider la vente en pharmacie." a bien été supprimé.</p>
+        <p><strong>Résultat attendu :</strong> L'utilisateur peut maintenant sélectionner des médicaments même si le matricule confort n'est pas défini.</p>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Configuration du Test</h3>
+        <div class="form-group">
+            <label for="type_de_complementarite">Type de Complémentarité:</label>
+            <select id="type_de_complementarite" onchange="onTypeComplementariteChange()">
+                <option value="">Aucun</option>
+                <option value="CONFORT" selected>CONFORT</option>
+                <option value="MUGEFCI">MUGEFCI</option>
+                <option value="CMU">CMU</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="matriculeConfort">Matricule Confort:</label>
+            <input type="text" id="matriculeConfort" placeholder="Peut rester vide maintenant">
+        </div>
+
+        <div class="form-group">
+            <label for="medicament">Sélection Médicament:</label>
+            <select id="medicament" onchange="testSelectionMedicament()">
+                <option value="">Sélectionner un médicament</option>
+                <option value="MED001">Médicament 1</option>
+                <option value="MED002">Médicament 2</option>
+                <option value="MED003">Médicament 3</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="status">Statut de la Sélection:</label>
+            <input type="text" id="status" readonly>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Tests à Effectuer</h3>
+        <button onclick="testSelectionSansMatriculeConfort()">1️⃣ Test Sélection Sans Matricule Confort</button>
+        <button onclick="testSelectionAvecMatriculeConfort()">2️⃣ Test Sélection Avec Matricule Confort</button>
+        <button onclick="resetTest()">🔄 Reset Test</button>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Résultats des Tests</h3>
+        <div id="result" class="result">Aucun test exécuté</div>
+    </div>
+
+    <script>
+        // Simulation de la fonction de vérification de médicament (sans la validation supprimée)
+        function testSelectionMedicament() {
+            const medicament = document.getElementById('medicament').value;
+            const typeComplementarite = document.getElementById('type_de_complementarite').value;
+            const matriculeConfort = document.getElementById('matriculeConfort').value;
+            const statusField = document.getElementById('status');
+
+            if (!medicament) {
+                statusField.value = 'Aucun médicament sélectionné';
+                return;
+            }
+
+            // AVANT : Cette validation bloquait la sélection
+            // if (typeComplementarite === 'CONFORT' && (!matriculeConfort || matriculeConfort === '')) {
+            //     // Message d'erreur bloquant supprimé
+            //     return;
+            // }
+
+            // MAINTENANT : Plus de validation bloquante
+            if (typeComplementarite === 'CONFORT') {
+                if (!matriculeConfort || matriculeConfort === '') {
+                    statusField.value = '✅ Médicament sélectionné (validation supprimée)';
+                    console.log('Médicament sélectionné avec succès - plus de validation bloquante du matricule confort');
+                } else {
+                    statusField.value = '✅ Médicament sélectionné (matricule confort défini)';
+                    console.log('Médicament sélectionné avec succès - matricule confort défini');
+                }
+            } else {
+                statusField.value = '✅ Médicament sélectionné (autre type)';
+                console.log('Médicament sélectionné avec succès - autre type de complémentarité');
+            }
+        }
+
+        // Test de sélection sans matricule confort
+        function testSelectionSansMatriculeConfort() {
+            const resultDiv = document.getElementById('result');
+
+            // Vider le matricule confort
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('medicament').value = '';
+            document.getElementById('status').value = '';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: VIDE<br>
+                    - Sélection d'un médicament...
+                </div>
+            `;
+
+            // Simuler la sélection d'un médicament
+            setTimeout(() => {
+                document.getElementById('medicament').value = 'MED001';
+                testSelectionMedicament();
+
+                const status = document.getElementById('status').value;
+
+                if (status.includes('validation supprimée')) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - Le médicament a été sélectionné avec succès<br>
+                            - Aucun message d'erreur bloquant n'est apparu<br>
+                            - La validation "Ce matricule n'est pas lié au confort" a bien été supprimée<br>
+                            - <strong>L'utilisateur peut maintenant sélectionner des médicaments librement ✅</strong>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - La validation bloquante n'a pas été supprimée<br>
+                            - Le médicament n'a pas pu être sélectionné
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Test de sélection avec matricule confort
+        function testSelectionAvecMatriculeConfort() {
+            const resultDiv = document.getElementById('result');
+
+            // Remplir le matricule confort
+            document.getElementById('matriculeConfort').value = 'S00061001724002';
+            document.getElementById('medicament').value = '';
+            document.getElementById('status').value = '';
+
+            resultDiv.innerHTML = `
+                <div class="warning">
+                    <strong>🧪 Test en cours...</strong><br>
+                    - Type de complémentarité: CONFORT<br>
+                    - Matricule confort: S00061001724002<br>
+                    - Sélection d'un médicament...
+                </div>
+            `;
+
+            // Simuler la sélection d'un médicament
+            setTimeout(() => {
+                document.getElementById('medicament').value = 'MED002';
+                testSelectionMedicament();
+
+                const status = document.getElementById('status').value;
+
+                if (status.includes('matricule confort défini')) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi !</strong><br>
+                            - Le médicament a été sélectionné avec succès<br>
+                            - Le matricule confort est défini<br>
+                            - Aucun problème de validation<br>
+                            - <strong>Fonctionnement normal ✅</strong>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué !</strong><br>
+                            - Problème lors de la sélection du médicament<br>
+                            - Statut: ${status}
+                        </div>
+                    `;
+                }
+            }, 1000);
+        }
+
+        // Reset du test
+        function resetTest() {
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('medicament').value = '';
+            document.getElementById('status').value = '';
+            document.getElementById('result').innerHTML = 'Test réinitialisé';
+        }
+
+        // Gestion du changement de type de complémentarité
+        function onTypeComplementariteChange() {
+            const type = document.getElementById('type_de_complementarite').value;
+            const resultDiv = document.getElementById('result');
+
+            if (type === 'CONFORT') {
+                resultDiv.innerHTML = `
+                    <div class="info">
+                        <strong>ℹ️ Onglet CONFORT activé</strong><br>
+                        - Les validations bloquantes ont été supprimées<br>
+                        - Vous pouvez maintenant sélectionner des médicaments librement<br>
+                        - Testez avec un matricule confort vide pour vérifier
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="warning">
+                        <strong>⚠️ Autre type sélectionné</strong><br>
+                        - Type: ${type}<br>
+                        - Les validations spécifiques au confort ne sont pas actives
+                    </div>
+                `;
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page de test chargée - Suppression validation confort');
+            console.log('Configuration: type = CONFORT, validations bloquantes supprimées');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Matricule Confort S00061001724002</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: inline-block; width: 250px; font-weight: bold; }
+        input, select { padding: 8px; width: 300px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 12px 24px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 15px 0; padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #007bff; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .warning { border-left-color: #ffc107; background: #fff3cd; }
+        .matricule-test { background: #e7f3ff; border: 2px solid #007bff; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .matricule-test h3 { color: #007bff; margin-top: 0; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Matricule Confort S00061001724002</h1>
+
+    <div class="matricule-test">
+        <h3>📋 Cas de test : Matricule S00061001724002</h3>
+        <p><strong>Problème identifié :</strong> Ce matricule a le confort = 1 dans la table adherent, mais le message "Veuillez d'abord sélectionner un matricule confort avant de choisir cette option" s'affichait.</p>
+        <p><strong>Solution :</strong> Le matricule confort est maintenant automatiquement défini au matricule principal quand l'assuré a le confort.</p>
+    </div>
+
+    <div class="test-section">
+        <h3>🔧 Configuration du Test</h3>
+        <div class="form-group">
+            <label for="matricule">Matricule Principal:</label>
+            <input type="text" id="matricule" value="S00061001724002" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="confort_externe">Confort Externe:</label>
+            <select id="confort_externe">
+                <option value="">Aucun</option>
+                <option value="non">Non</option>
+                <option value="oui" selected>Oui</option>
+                <option value="1">1</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="matriculeConfort">Matricule Confort:</label>
+            <input type="text" id="matriculeConfort" placeholder="Sera défini automatiquement">
+        </div>
+
+        <div class="form-group">
+            <label for="type_de_complementarite">Type de Complémentarité:</label>
+            <input type="text" id="type_de_complementarite" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="type_bon">Type Bon:</label>
+            <input type="text" id="type_bon" readonly>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🧪 Tests à Effectuer</h3>
+        <button onclick="testActivationAutomatique()">1️⃣ Test Activation Automatique</button>
+        <button onclick="testValidationConfort()">2️⃣ Test Validation Confort</button>
+        <button onclick="testMatriculeConfortAuto()">3️⃣ Test Matricule Confort Auto</button>
+        <button onclick="resetForm()">🔄 Reset Form</button>
+    </div>
+
+    <div class="test-section">
+        <h3>📊 Résultats des Tests</h3>
+        <div id="result" class="result">Aucun test exécuté</div>
+    </div>
+
+    <div class="test-section">
+        <h3>📝 Logs Console</h3>
+        <div id="console-log" style="background: #000; color: #0f0; padding: 15px; border-radius: 5px; font-family: monospace; max-height: 200px; overflow-y: auto;">
+            Console vide...
+        </div>
+    </div>
+
+    <script>
+        // Fonction pour logger dans la console et dans l'interface
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+
+            // Log dans la console du navigateur
+            console.log(logEntry);
+
+            // Log dans l'interface
+            const consoleDiv = document.getElementById('console-log');
+            const logLine = document.createElement('div');
+            logLine.textContent = logEntry;
+            logLine.style.color = type === 'error' ? '#ff6b6b' : type === 'warning' ? '#ffd93d' : '#0f0';
+            consoleDiv.appendChild(logLine);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+        // Simulation de la fonction verifierConfortAutomatiquement
+        function verifierConfortAutomatiquement() {
+            const resultDiv = document.getElementById('result');
+            const hasConfort = document.getElementById('confort_externe').value === 'oui' || document.getElementById('confort_externe').value === '1';
+
+            log('Vérification automatique du confort...', 'info');
+
+            if (hasConfort) {
+                log('✅ Confort détecté pour l\'assuré, activation automatique de l\'onglet CONFORT', 'success');
+
+                // Définir le type de complémentarité
+                document.getElementById('type_de_complementarite').value = 'CONFORT';
+                document.getElementById('type_bon').value = '2';
+
+                // Si l'assuré principal a le confort, définir automatiquement le matricule confort
+                const matriculePrincipal = document.getElementById('matricule').value;
+                if (matriculePrincipal && !document.getElementById('matriculeConfort').value) {
+                    document.getElementById('matriculeConfort').value = matriculePrincipal;
+                    log(`🔄 Matricule confort automatiquement défini à celui de l'assuré principal: ${matriculePrincipal}`, 'warning');
+                }
+
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ Confort détecté et activé automatiquement!</strong><br>
+                        - Type de complémentarité: CONFORT<br>
+                        - Type bon: 2<br>
+                        - Matricule confort: ${document.getElementById('matriculeConfort').value}<br>
+                        - Onglet CONFORT activé automatiquement
+                    </div>
+                `;
+
+                // Simuler l'affichage d'un toast
+                Swal.fire({
+                    icon: 'info',
+                    title: 'L\'assuré a le confort. L\'onglet SOGEAMD CONFORT a été activé automatiquement. Le matricule confort a été défini automatiquement.',
+                    toast: true,
+                    position: 'center-center',
+                    timer: 5000,
+                    timerProgressBar: true
+                });
+            } else {
+                log('❌ Aucun confort détecté', 'error');
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ Aucun confort détecté</strong><br>
+                        - Confort externe: ${document.getElementById('confort_externe').value || 'Non défini'}<br>
+                        - Aucune activation automatique
+                    </div>
+                `;
+            }
+        }
+
+        // Test de la validation confort
+        function testValidationConfort() {
+            const resultDiv = document.getElementById('result');
+            const typeComplementarite = document.getElementById('type_de_complementarite').value;
+            const matriculeConfort = document.getElementById('matriculeConfort').value;
+            const numbonConfort = document.getElementById('numbon_confort') ? document.getElementById('numbon_confort').value : '';
+            const carteConfort = document.getElementById('carte_confort') ? document.getElementById('carte_confort').value : '';
+
+            log('Test de validation confort...', 'info');
+
+            if (typeComplementarite === 'CONFORT') {
+                let errors = [];
+
+                if (!matriculeConfort || matriculeConfort.trim() === '') {
+                    errors.push('Matricule confort manquant');
+                    log('❌ Matricule confort manquant', 'error');
+                } else {
+                    log(`✅ Matricule confort: ${matriculeConfort}`, 'success');
+                }
+
+                if (!numbonConfort || numbonConfort.trim() === '') {
+                    errors.push('Numéro bon confort manquant');
+                    log('❌ Numéro bon confort manquant', 'error');
+                } else {
+                    log(`✅ Numéro bon confort: ${numbonConfort}`, 'success');
+                }
+
+                if (!carteConfort || carteConfort.trim() === '') {
+                    errors.push('Carte confort manquante');
+                    log('❌ Carte confort manquante', 'error');
+                } else {
+                    log(`✅ Carte confort: ${carteConfort}`, 'success');
+                }
+
+                if (errors.length > 0) {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Validation échouée pour l'onglet CONFORT:</strong><br>
+                            ${errors.map(error => `- ${error}`).join('<br>')}
+                        </div>
+                    `;
+
+                    log(`❌ Validation échouée: ${errors.join(', ')}`, 'error');
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validation échouée',
+                        text: errors.join(', '),
+                        toast: true,
+                        position: 'center-center',
+                        timer: 5000
+                    });
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Validation réussie pour l'onglet CONFORT!</strong><br>
+                            - Tous les champs requis sont remplis<br>
+                            - Matricule confort: ${matriculeConfort}<br>
+                            - Numéro bon confort: ${numbonConfort}<br>
+                            - Carte confort: ${carteConfort}
+                        </div>
+                    `;
+
+                    log('✅ Validation réussie pour l\'onglet CONFORT', 'success');
+                }
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="warning">
+                        <strong>ℹ️ Pas d'onglet CONFORT actif</strong><br>
+                        - Type de complémentarité: ${typeComplementarite || 'Non défini'}
+                    </div>
+                `;
+
+                log(`ℹ️ Pas d'onglet CONFORT actif: ${typeComplementarite}`, 'warning');
+            }
+        }
+
+        // Test spécifique du matricule confort automatique
+        function testMatriculeConfortAuto() {
+            const resultDiv = document.getElementById('result');
+            const matriculePrincipal = document.getElementById('matricule').value;
+            const matriculeConfort = document.getElementById('matriculeConfort').value;
+            const hasConfort = document.getElementById('confort_externe').value === 'oui' || document.getElementById('confort_externe').value === '1';
+
+            log('Test du matricule confort automatique...', 'info');
+
+            if (hasConfort) {
+                if (matriculeConfort === matriculePrincipal) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Test réussi!</strong><br>
+                            - L'assuré principal a le confort<br>
+                            - Le matricule confort a été automatiquement défini au matricule principal<br>
+                            - Matricule principal: ${matriculePrincipal}<br>
+                            - Matricule confort: ${matriculeConfort}<br>
+                            - Les deux sont identiques ✅
+                        </div>
+                    `;
+
+                    log(`✅ Matricule confort automatiquement défini: ${matriculeConfort}`, 'success');
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Test échoué!</strong><br>
+                            - L'assuré principal a le confort<br>
+                            - Mais le matricule confort n'a pas été défini automatiquement<br>
+                            - Matricule principal: ${matriculePrincipal}<br>
+                            - Matricule confort: ${matriculeConfort || 'Non défini'}
+                        </div>
+                    `;
+
+                    log(`❌ Matricule confort non défini automatiquement`, 'error');
+                }
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="warning">
+                        <strong>ℹ️ Test non applicable</strong><br>
+                        - L'assuré principal n'a pas le confort<br>
+                        - Le matricule confort doit être défini manuellement
+                    </div>
+                `;
+
+                log('ℹ️ Test non applicable - pas de confort', 'warning');
+            }
+        }
+
+        // Test de l'activation automatique
+        function testActivationAutomatique() {
+            log('Démarrage du test d\'activation automatique...', 'info');
+            verifierConfortAutomatiquement();
+        }
+
+        // Reset du formulaire
+        function resetForm() {
+            document.getElementById('confort_externe').value = 'oui';
+            document.getElementById('matriculeConfort').value = '';
+            document.getElementById('type_de_complementarite').value = '';
+            document.getElementById('type_bon').value = '';
+            document.getElementById('result').innerHTML = 'Formulaire réinitialisé';
+            document.getElementById('console-log').innerHTML = 'Console vide...';
+            log('Formulaire réinitialisé', 'info');
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Page de test chargée pour le matricule S00061001724002', 'info');
+            log('Configuration initiale: confort = oui, matricule = S00061001724002', 'info');
+        });
+    </script>
+</body>
+</html>

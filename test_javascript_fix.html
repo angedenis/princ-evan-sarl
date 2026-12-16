@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test JavaScript Fix</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <h1>Test de la Correction JavaScript</h1>
+
+    <div style="margin: 20px 0;">
+        <h3>Simulation du contexte</h3>
+        <button onclick="simulerContexte()">Simuler un aperçu généré</button>
+        <button onclick="testerFonction()">Tester la fonction PNG</button>
+        <button onclick="testerSansContexte()">Tester sans contexte (doit afficher erreur)</button>
+    </div>
+
+    <div id="status" style="margin: 20px 0; padding: 10px; border: 1px solid #ccc;">
+        <strong>Statut :</strong> <span id="statusText">En attente...</span>
+    </div>
+
+    <div id="contexte" style="margin: 20px 0; padding: 10px; background: #f0f0f0;">
+        <h4>Contexte actuel :</h4>
+        <pre id="contexteText">Aucun contexte</pre>
+    </div>
+
+    <script>
+        // Simulation du contexte de la page principale
+        let contexteCourant = { clientId: null, annee: null, dateDebut: null, dateFin: null };
+
+        function simulerContexte() {
+            contexteCourant = {
+                clientId: '12345',
+                annee: '2024',
+                dateDebut: '2024-01-01',
+                dateFin: '2024-12-31'
+            };
+            updateStatus('Contexte simulé avec succès', 'success');
+            updateContexte();
+        }
+
+        function updateStatus(message, type = 'info') {
+            const statusText = document.getElementById('statusText');
+            statusText.textContent = message;
+            statusText.style.color = type === 'success' ? 'green' : type === 'error' ? 'red' : 'blue';
+        }
+
+        function updateContexte() {
+            const contexteText = document.getElementById('contexteText');
+            contexteText.textContent = JSON.stringify(contexteCourant, null, 2);
+        }
+
+        // Fonction corrigée (copie de la page principale)
+        function genererPDFAvecImagesPNG() {
+            if (!contexteCourant.clientId || !contexteCourant.dateDebut || !contexteCourant.dateFin) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Attention',
+                        text: 'Veuillez d\'abord générer un aperçu.'
+                    });
+                } else {
+                    alert('Veuillez d\'abord générer un aperçu.');
+                }
+                return;
+            }
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Génération en cours...',
+                    text: 'Création du rapport avec images PNG...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            } else {
+                alert('Génération du rapport avec images PNG en cours...');
+            }
+
+            // Simulation de remplissage du formulaire
+            updateStatus('Formulaire rempli avec les valeurs du contexte', 'success');
+
+            // Simulation de soumission
+            setTimeout(() => {
+                if (typeof Swal !== 'undefined') {
+                    Swal.close();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Succès !',
+                        text: 'Fonction exécutée sans erreur JavaScript'
+                    });
+                } else {
+                    alert('Fonction exécutée sans erreur JavaScript');
+                }
+                updateStatus('Fonction exécutée avec succès !', 'success');
+            }, 2000);
+        }
+
+        function testerFonction() {
+            if (!contexteCourant.clientId) {
+                updateStatus('Erreur : Aucun contexte défini', 'error');
+                return;
+            }
+
+            updateStatus('Test de la fonction en cours...', 'info');
+            try {
+                genererPDFAvecImagesPNG();
+                updateStatus('Fonction appelée sans erreur', 'success');
+            } catch (error) {
+                updateStatus('Erreur : ' + error.message, 'error');
+            }
+        }
+
+        function testerSansContexte() {
+            // Réinitialiser le contexte
+            contexteCourant = { clientId: null, annee: null, dateDebut: null, dateFin: null };
+            updateContexte();
+
+            updateStatus('Test sans contexte en cours...', 'info');
+            try {
+                genererPDFAvecImagesPNG();
+            } catch (error) {
+                updateStatus('Erreur : ' + error.message, 'error');
+            }
+        }
+
+        // Initialisation
+        updateContexte();
+    </script>
+
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { margin: 5px; padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #status { border-radius: 5px; }
+        #contexte { border-radius: 5px; }
+        pre { margin: 0; white-space: pre-wrap; }
+    </style>
+</body>
+</html>
