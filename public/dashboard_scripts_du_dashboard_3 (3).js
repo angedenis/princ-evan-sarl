@@ -16609,9 +16609,7 @@ function recherche_informations_remise_cheque() {
 function recherche_factures_systeme() {
     $("#div_lien_imprime").hide();
     var numregle = $("#numregle").val();
-    var mois = $("#mois").val();
-    var annee = $("#annee").val();
-    var codpresta = $("#prestataire").val();
+
     const Toast = Swal.mixin({
         toast: true,
         position: 'center-center',
@@ -16624,11 +16622,12 @@ function recherche_factures_systeme() {
         }
     })
 
-    if ($.trim(mois) == '' || $.trim(annee) == '' || $.trim(codpresta) == '') {
+    if ($.trim(numregle) == '') {
         Toast.fire({
             icon: 'error',
-            title: '<font style="font-size: 10pt; color: #073460">Veuillez remplir tous les champs obligatoires.</font>'
+            title: '<font style="font-size: 10pt; color: #073460">Saisissez le numéro de règlement svp.</font>'
         })
+        $("#numregle").focus();
         return;
     }
 
@@ -16639,14 +16638,7 @@ function recherche_factures_systeme() {
     $.ajax({
         url: url,
         data: {
-            'mois': mois,
-            'annee': annee,
-            'codpresta': codpresta
-        },
-        type: 'post',
-        success: function(response) {
-            $("#div_retour").html(response);
-
+            'numregle': numregle
         },
         type: 'post',
         success: function(response) {
@@ -16655,7 +16647,7 @@ function recherche_factures_systeme() {
 
             if (response == 'erreur') {
                 $("#div_retour").html('');
-                //$("#numregle").focus();
+                $("#numregle").focus();
                 Toast.fire({
                     icon: 'warning',
                     title: '<font style="font-size: 10pt; color: #073460">Le numéro saisie ne correspond pas à celui d\'une facture générée par un prestataire. Veuillez réessayer svp.</font>'
@@ -16666,7 +16658,7 @@ function recherche_factures_systeme() {
 
             if (response == 'traite') {
                 $("#div_retour").html('');
-                //$("#numregle").focus();
+                $("#numregle").focus();
                 Toast.fire({
                     icon: 'warning',
                     title: '<font style="font-size: 10pt; color: #073460">Facture déjà traitée.</font>'
@@ -16851,9 +16843,7 @@ function traiter_reception_facture_systeme() {
     var datedep = $("#datedep").val();
     var typefact = $("#typefact").val();
     var recep_form = $("#recep_form").serialize();
-    var mois = $("#mois").val();
-    var annee = $("#annee").val();
-    var codpresta = $("#prestataire").val();
+
     const Toast = Swal.mixin({
         toast: true,
         position: 'center-center',
@@ -16912,7 +16902,7 @@ function traiter_reception_facture_systeme() {
 
     $.ajax({
         url: url,
-        data: recep_form + "&numregle=" + numregle + "&codpresta=" + codpresta + "&codmed=" + codmed + "&datedep=" + datedep + "&mois=" + mois + "&annee=" + annee,
+        data: recep_form + "&numregle=" + numregle + "&codpresta=" + codpresta + "&codmed=" + codmed + "&datedep=" + datedep,
         type: 'post',
         success: function(response) {
             $("#div_retour").html('');
@@ -16935,7 +16925,7 @@ function traiter_reception_facture_systeme() {
 
                 // OUVERTURE DU LIEN D'IMPRESSION
                 $("#div_lien_imprime").show();
-                //window.open($("#url_de_base").val() + 'imprimer_bordereau_reception/' + numregle, '_blank');
+                window.open($("#url_de_base").val() + 'imprimer_bordereau_reception/' + numregle, '_blank');
             }
 
             $('.boutons').show();

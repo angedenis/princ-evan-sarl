@@ -3,8 +3,8 @@
     .modern-card-result {
         background: #fff;
         border-radius: 12px;
-        box-shadow: 0 4px 24px rgba(91,204,246,0.10), 0 1.5px 6px rgba(0,0,0,0.08);
-        border: 2px solid #5bccf6;
+        box-shadow: 0 4px 24px rgba(25,28,34,0.05), 0 1.5px 6px rgba(0,0,0,0.08);
+        border: 1px solid #e5e7eb;
         padding: 2rem 1rem 1.5rem 1rem;
         margin-bottom: 1.5rem;
     }
@@ -13,10 +13,10 @@
         font-size: 1rem;
     }
     .modern-table-result thead th {
-        background: #f8fafc;
-        color: #073460;
+        background: #fafafb;
+        color: #20232a;
         font-weight: 700;
-        border-bottom: 2px solid #5bccf6;
+        border-bottom: 1px solid #e5e7eb;
     }
     .modern-table-result .badge {
         font-size: 1em;
@@ -79,9 +79,17 @@
                             @endphp
                         <tr>
                             <td>
-                                <button onclick="supprime_facture_societe_privee('{{$value->numfacture}}');" title="Supprimer la facture" type="button" class="btn btn-icon rounded-pill btn-youtube shadow-sm">
-                                    <i class="tf-icons ti ti-trash"></i>
-                                </button>
+                                @if((int) $value->regle === 1 || (int) $value->montant_regle > 0)
+                                    <span title="Facture réglée, en totalité ou en partie : suppression impossible">
+                                        <button type="button" class="btn btn-icon rounded-pill btn-label-secondary" disabled aria-label="Facture réglée, suppression impossible">
+                                            <i class="tf-icons ti ti-lock"></i>
+                                        </button>
+                                    </span>
+                                @elseif((string) (session()->get('userdata')['user_profil'] ?? '') === '7')
+                                    <button onclick="supprime_facture_societe_privee('{{$value->numfacture}}');" title="Supprimer la facture" type="button" class="btn btn-icon rounded-pill btn-youtube shadow-sm">
+                                        <i class="tf-icons ti ti-trash"></i>
+                                    </button>
+                                @endif
                                 @if($value->datefact <= '2025-01-07')
                                     <a href="{{config('app.url')}}impression_facture_client_ancien/{{$value->numfacture}}" target="_blank">
                                         <button title="Imprimer la facture" type="button" class="btn btn-icon rounded-pill btn-info shadow-sm">
@@ -123,7 +131,6 @@
 
 <input type="hidden" id="action_supprime_facture_societe_privee" value="{{('supprime_facture_societe_privee')}}">
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
 <script>
     $('#contact_patient').focus();
     $(document).ready(function() {
@@ -159,7 +166,7 @@
 
                 Toast.fire({
                     icon: 'info',
-                    title: '<font style="font-size: 10pt; color: #073460">Suppression en cours...</font>'
+                    title: '<font style="font-size: 10pt; color: #20232a">Suppression en cours...</font>'
                 })
 
                 $.ajax({
@@ -182,7 +189,7 @@
 
                         Toast.fire({
                             icon: 'success',
-                            title: '<font style="font-size: 10pt; color: #073460">Suppression effectuée avec succès.</font>'
+                            title: '<font style="font-size: 10pt; color: #20232a">Suppression effectuée avec succès.</font>'
                         })
 
                         recherche_facture_societe();
@@ -201,10 +208,12 @@
                         }
                     },
                     error: function(x, xs, xt) {
+                        // Refus du serveur (profil non autorisé, facture réglée...) : on affiche son message
+                        var refus = [403, 409, 422].indexOf(x.status) !== -1 && x.responseJSON && x.responseJSON.message;
                         Swal.fire({
                             position: 'top-center',
-                            icon: 'error',
-                            title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
+                            icon: refus ? 'warning' : 'error',
+                            title: '<font style="font-size: 13pt;"><center>' + (refus ? $('<i>').text(refus).html() : 'Erreur serveur, actualisez la page svp.') + '</center></font>',
                             showConfirmButton: true,
 
                             timer: 15000,

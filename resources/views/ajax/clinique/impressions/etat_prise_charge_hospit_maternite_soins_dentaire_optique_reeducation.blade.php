@@ -238,7 +238,7 @@
     @if($donnees[0]->natpch == '1')
     <!-- PRISE EN CHARGE D'HOSPITALISATION -->
     <div class="bon-header">
-        <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+        <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
         <div></div>
     </div>
     <div class="bon-title">PRISE EN CHARGE D'HOSPITALISATION ({{$type_hospit}})</div>
@@ -470,7 +470,7 @@
     <table width="100%" border="0" align="center">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
             <td align="right"></td>
@@ -668,7 +668,7 @@
     <table width="100%" border="0" align="center">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
             <td align="right"></td>
@@ -834,7 +834,7 @@
     <table width="100%" border="0" align="center">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
             <td align="right"></td>
@@ -1035,7 +1035,7 @@
     <table width="100%" border="0" align="center">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
             <td align="right"></td>
@@ -1208,7 +1208,7 @@
     <table width="100%" border="0" align="center">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
             <td align="right"></td>
@@ -1346,7 +1346,7 @@
     <table width="100%" border="0" align="center">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
             <td align="right"></td>
@@ -1556,7 +1556,7 @@
     <table width="100%" border="0" align="center">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
             <td align="right"></td>
@@ -1764,7 +1764,7 @@
 @else
     <div class="bon-container">
         <div class="bon-header">
-            <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+            <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
             <div></div>
         </div>
         <div class="bon-title">ATTESTATION DE PRISE EN CHARGE</div>

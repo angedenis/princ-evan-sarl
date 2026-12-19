@@ -1,121 +1,140 @@
-<?php
-use App\Models\All_model;
-$all_model = new All_model();
-?>
+@include('ajax._siege.partials.style_reglement')
+
 <style>
-    .fm-page {
-        background: radial-gradient(120% 120% at 0% 0%, #f8fafc 0%, #eef2ff 35%, #ffffff 100%);
-        border-radius: 18px;
-        padding: 12px;
-    }
-    .fm-breadcrumb {
-        font-size: 15pt;
-        color: #0f172a;
-        font-weight: 700;
-    }
-    .fm-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        box-shadow: 0 12px 28px rgba(2, 8, 23, 0.08);
-        background: #ffffff;
-    }
-    .fm-title {
-        font-size: 12.5pt;
-        font-weight: 700;
-        color: #0f172a;
-        letter-spacing: 0.2px;
-    }
-    .fm-btn {
-        width: 100%;
-        border-radius: 999px;
-        font-weight: 700;
-        box-shadow: 0 10px 20px rgba(2, 8, 23, 0.12);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .fm-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 14px 26px rgba(2, 8, 23, 0.18);
-    }
-    .fm-print {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 999px;
-        background: #e0f2fe;
-        color: #0369a1;
-        border: 1px solid #bae6fd;
-        box-shadow: 0 10px 20px rgba(2, 8, 23, 0.10);
-    }
-    .fm-print:hover {
-        background: #bae6fd;
-        color: #0c4a6e;
+    /* ---------- Réception des factures manuelles (propre à cette page) ---------- */
+    .factures-manuelles .rg-col-5 { grid-column: span 5; }
+    .factures-manuelles .rg-col-7 { grid-column: span 7; }
+    .factures-manuelles .rg-col-8 { grid-column: span 8; }
+    .factures-manuelles .rg-col-9 { grid-column: span 9; }
+    .factures-manuelles .fmr-lien-imprime { margin-top: 12px; color: var(--rg-muted); font-size: .78rem; }
+    .factures-manuelles .fmr-lien-imprime a { margin: 0 4px; color: var(--rg-red); font-weight: 800; }
+    @media (max-width: 991.98px) {
+        .factures-manuelles .rg-col-5, .factures-manuelles .rg-col-7, .factures-manuelles .rg-col-8, .factures-manuelles .rg-col-9 { grid-column: span 12; }
     }
 </style>
-<div class="container-xxl flex-grow-1 container-p-y">
-    <div class="row fm-page">
-        <div class="col-md-6 mb-4 fm-breadcrumb">
-            <span class="text-muted fw-light">
-                <a onclick="appelle_page('accueil')" style="cursor: pointer; font-weight: bold;">
-                    Accueil
-                </a> /
-            </span>
-            <i class='menu-icon tf-icons ti ti-plus'></i> {{@$bandeau}}
+
+<div class="container-xxl flex-grow-1 container-p-y reglement-factures factures-manuelles">
+    @include('ajax._siege.partials.entete_factures', [
+        'page' => 'saisie_des_factures_manuelles',
+        'titre' => $bandeau ?? 'Réception des factures manuelles',
+        'sous_titre' => 'Choisissez le prestataire, saisissez l\'entête et les lignes de la facture papier, puis imprimez le bordereau.',
+        'icone' => 'file-import',
+        'etapes' => ['Prestataire', 'Facture et lignes', 'Bordereau'],
+        'etapes_id' => 'fmr_etapes',
+    ])
+
+    <!-- Étape 1 : prestataire -->
+    <div class="rg-card">
+        <div class="rg-card-head">
+            <div class="rg-icone"><i class="ti ti-building-hospital"></i></div>
+            <div>
+                <h2>1. Choisir le prestataire</h2>
+                <span>Le formulaire de la facture s'ouvre dès que le prestataire est choisi.</span>
+            </div>
         </div>
-    </div>
-    <div class="col-12">
-        <div class="card mb-4 fm-card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="mb-3 row">
-                        <div class="col-md-5" style="margin-bottom: 6px;">
-                            <label for="numregle" class="form-label fm-title">
-                                <strong>VEUILLEZ SELECTIONNER LE PRESTATAIRE :</strong>
-                            </label>
-                        </div>
-                        <div class="col-md-4" style="margin-bottom: 8px;">
-                            <select onchange="vide_ancien_resultat();" id="prestataire" class="select2 form-select form-select-lg">
-                                <option value="0">Prestataire</option>
+        <div class="rg-card-body">
+            <div class="rg-panel">
+                <form onsubmit="event.preventDefault(); commencer_saisie_manuelle_facture();">
+                    <div class="rg-grid">
+                        <div class="rg-field rg-col-7">
+                            <label for="prestataire" class="form-label">Prestataire <span class="required">*</span></label>
+                            <select id="prestataire" class="select2 form-select">
+                                <option value="0">Sélectionnez le prestataire</option>
                                 @foreach($presta as $value)
-                                <option value="{{$value->codpresta}}">{{$value->codpresta}} - {{$value->nompresta}}</option>
+                                    <option value="{{ $value->codpresta }}">{{ $value->codpresta }} - {{ $value->nompresta }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-3 boutons" style="margin-bottom: 8px;">
-                            <center>
-                                <button type="button" onclick="commencer_saisie_manuelle_facture();" class="btn btn-success waves-effect waves-light fm-btn">
-                                    <i class='menu-icon tf-icons ti ti-search'></i> Saisie des factures
-                                </button>
-                            </center>
+                        <div class="rg-field rg-col-3 boutons">
+                            <button type="submit" class="rg-btn rg-btn--bloc"><i class="ti ti-file-plus"></i> Nouvelle facture</button>
+                        </div>
+                        <div class="rg-field rg-col-2">
+                            <button type="button" class="rg-btn rg-btn--clair rg-btn--bloc" onclick="fmr_rechercher_facture_existante();"
+                                    title="Retrouver une facture déjà enregistrée">
+                                <i class="ti ti-search"></i> Retrouver
+                            </button>
                         </div>
                     </div>
-                    <div id="div_lien_imprime" class="col-md-12 col-form-label">
-                        Si le bordereau n'est pas affiché, cliquez ici
-                        <a id="lien_imprime" onclick="rwt(this)" target="_blank" href="{{URL('imprimer_bordereau_reception')}}" data-wpurl="{{URL('imprimer_bordereau_reception')}}" type="button" class="btn btn-icon rounded-pill waves-effect fm-print">
-                            <i class="tf-icons ti ti-printer"></i>
-                        </a>
-                        pour l'afficher.
-                    </div>
+                </form>
+                <div id="div_lien_imprime" class="fmr-lien-imprime">
+                    Si le bordereau ne s'est pas affiché, cliquez
+                    <a id="lien_imprime" onclick="rwt(this)" target="_blank" href="{{ URL('imprimer_bordereau_reception') }}"
+                       data-wpurl="{{ URL('imprimer_bordereau_reception') }}"><i class="ti ti-printer"></i> ici</a>
+                    pour l'afficher.
                 </div>
             </div>
         </div>
     </div>
-    <div id="div_retour" class="col-12"></div>
+
+    <div id="div_retour"></div>
 </div>
 
-<input type="hidden" id="numero_reglement_cache" value="{{URL('')}}">
-<a id="declenche_offcanvas_universel" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_universel" aria-controls="offcanvasEnd">
-<div id="div_retour_verif" class="col-12"></div>
+<input type="hidden" id="numero_reglement_cache" value="{{ URL('') }}">
+<a id="declenche_offcanvas_universel" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_universel" aria-controls="offcanvasEnd"></a>
+<div id="div_retour_verif"></div>
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
+<script src="{{ config('app.url') }}public/thm/assets/js/forms-selects.js"></script>
 <script>
+    // Propre à cette page : réception des factures manuelles.
     $("#div_lien_imprime").hide();
-    $('#div_matricule').hide();
-    $('#div_codpresta').hide();
+
+    // Le choix du prestataire ouvre directement le formulaire de la facture
+    $('#prestataire').on('change', function () {
+        vide_ancien_resultat();
+        if ($(this).val() && $(this).val() != '0') {
+            commencer_saisie_manuelle_facture();
+        }
+    });
 
     function vide_ancien_resultat()
     {
         $("#div_retour").html('');
+        fmr_etape(1);
+    }
+
+    function fmr_etape(n)
+    {
+        fx_etape('fmr_etapes', n);
+    }
+
+    // Après l'enregistrement par le JS global (traiter_reception_factures_manuelles) : écran de confirmation
+    $(document).off('ajaxSuccess.facturesManuelles').on('ajaxSuccess.facturesManuelles', function (e, xhr, reglages) {
+        if (!$('.factures-manuelles').length) { $(document).off('ajaxSuccess.facturesManuelles'); return; }
+        if (String(reglages.url || '').indexOf('traiter_reception_factures_manuelles') === -1) { return; }
+        var numregle = $.trim(xhr.responseText || '');
+        if (!/^[A-Za-z0-9\-\/]+$/.test(numregle)) { return; }   // réponse d'erreur (champs cachés status/message)
+
+        var presta = window.fmr_dernier_presta || '0';
+        var resume = window.fmr_dernier_total || { nb: 0, total: 0 };
+        var lien = $('#lien_imprime').data('wpurl') + '/' + encodeURIComponent(numregle);
+        $('#prestataire').val('0').trigger('change.select2');
+        fmr_etape(3);
+        $('#div_retour').html(
+            '<div class="rg-succes">'
+            + '<i class="ti ti-check"></i>'
+            + '<h3>Facture réceptionnée</h3>'
+            + '<p>Règlement <span class="rg-code">' + $('<div>').text(numregle).html() + '</span> · ' + resume.nb + ' sinistre(s) · '
+            + (Math.round(resume.total)).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, '.') + ' F</p>'
+            + '<div class="rg-succes-actions">'
+            + '<a class="rg-btn rg-btn--clair" target="_blank" href="' + lien + '"><i class="ti ti-printer"></i> Imprimer le bordereau</a>'
+            + '<button type="button" class="rg-btn" id="fmr_meme_presta"><i class="ti ti-file-plus"></i> Autre facture du même prestataire</button>'
+            + '<button type="button" class="rg-btn rg-btn--vert" onclick="appelle_page(\'saisie_des_bons\');"><i class="ti ti-pencil"></i> Saisir les bons</button>'
+            + '</div></div>'
+        );
+        $('#fmr_meme_presta').on('click', function () { $('#prestataire').val(presta).trigger('change'); });
+        $('html, body').animate({ scrollTop: 0 }, 250);
+    });
+
+    // La recherche d'une facture existante (parmi celles du prestataire) se fait dans le panneau latéral
+    function fmr_rechercher_facture_existante()
+    {
+        if (!$('#prestataire').val() || $('#prestataire').val() == '0') {
+            Swal.mixin({ toast: true, position: 'center', showConfirmButton: false, timer: 4000 })
+                .fire({ icon: 'error', title: '<span style="font-size: 10pt;">Sélectionnez d\'abord le prestataire.</span>' });
+            $('#prestataire').select2('open');
+            return;
+        }
+        offcanvas_universel('rechercher_facture_existante');
+        $('#declenche_offcanvas_universel')[0].click();
     }
 </script>

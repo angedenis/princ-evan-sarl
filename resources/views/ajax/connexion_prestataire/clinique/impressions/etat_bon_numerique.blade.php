@@ -118,7 +118,7 @@
     <title>Bon de consultation : {{$infos_bon->numbon}}</title>
     <div class="bon-container">
         <div class="bon-header">
-            <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+            <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
             <div></div>
         </div>
         <div class="bon-title">BON DE CONSULTATION NUMÉRIQUE</div>
@@ -263,7 +263,7 @@
     </div>
 @else
     <div class="bon-container" style="text-align:center;">
-        <img src="{{config('app.url')}}public/thm/img/logoweb.png" style="width: 130px; height: 50px; border-radius: 5px; margin-bottom: 18px;">
+        <img src="{{ asset('thm/img/logoweb.png') }}" style="width: 130px; height: 50px; border-radius: 5px; margin-bottom: 18px;">
         <div style="font-size:1.2rem; color:#e74c3c; margin: 18px 0;">Ce bon est inexistant.</div>
     </div>
 @endif

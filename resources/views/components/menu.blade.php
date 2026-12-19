@@ -30,6 +30,23 @@
     Session::forget('solde_orange');
     Session::forget('date_exp');
 @endphp
+@php
+    $menuProfileId = (int) (session()->get('userdata.user_profil') ?? 0);
+    $menuProfileTheme = 'siege';
+    if ($menuProfileId === 12) {
+        $menuProfileTheme = 'pharmacie';
+    } elseif ($menuProfileId === 13) {
+        $menuProfileTheme = 'clinique';
+    } elseif ($menuProfileId === 14) {
+        $menuProfileTheme = 'chu';
+    } elseif ($menuProfileId === 16) {
+        $menuProfileTheme = 'optique';
+    } elseif ($menuProfileId === 17) {
+        $menuProfileTheme = 'dentaire';
+    } elseif ($menuProfileId === 18) {
+        $menuProfileTheme = 'site';
+    }
+@endphp
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 <style>
 
@@ -234,6 +251,8 @@
     #layout-menu.layout-menu {
         --menu-accent: #d71920;
         --menu-accent-soft: #fff1f1;
+        --menu-hover: #fff7f7;
+        --menu-border: #edf0f4;
         --menu-text: #182230;
         --menu-muted: #7d8797;
         width: 280px;
@@ -253,6 +272,48 @@
         font-family: 'Public Sans', 'Segoe UI', Arial, sans-serif;
     }
 
+    #layout-menu.layout-menu.profile-theme-pharmacie {
+        --menu-accent: #168455;
+        --menu-accent-soft: #e9f7f0;
+        --menu-hover: #f2faf5;
+        --menu-border: #dcefe4;
+    }
+
+    #layout-menu.layout-menu.profile-theme-clinique {
+        --menu-accent: #2563eb;
+        --menu-accent-soft: #eff6ff;
+        --menu-hover: #f5f8ff;
+        --menu-border: #dfe9fb;
+    }
+
+    #layout-menu.layout-menu.profile-theme-chu {
+        --menu-accent: #7c3aed;
+        --menu-accent-soft: #f3edff;
+        --menu-hover: #f8f5ff;
+        --menu-border: #e9defb;
+    }
+
+    #layout-menu.layout-menu.profile-theme-optique {
+        --menu-accent: #0891b2;
+        --menu-accent-soft: #e6f8fc;
+        --menu-hover: #f2fbfd;
+        --menu-border: #d7eff4;
+    }
+
+    #layout-menu.layout-menu.profile-theme-dentaire {
+        --menu-accent: #0f766e;
+        --menu-accent-soft: #e6f6f4;
+        --menu-hover: #f2faf9;
+        --menu-border: #d7eeeb;
+    }
+
+    #layout-menu.layout-menu.profile-theme-site {
+        --menu-accent: #475569;
+        --menu-accent-soft: #f1f5f9;
+        --menu-hover: #f7f9fb;
+        --menu-border: #e5eaf0;
+    }
+
     #layout-menu.layout-menu::-webkit-scrollbar { width: 5px; }
     #layout-menu.layout-menu::-webkit-scrollbar-thumb { background: #dfe5ec; border-radius: 10px; }
 
@@ -264,7 +325,7 @@
         margin: 0 -14px 10px;
         padding: 18px 18px 14px 24px;
         border: 0;
-        border-bottom: 1px solid #edf0f4;
+        border-bottom: 1px solid var(--menu-border);
         border-radius: 0;
         background: rgba(255, 255, 255, 0.96);
         box-shadow: none;
@@ -367,7 +428,7 @@
     #layout-menu .menu-link:hover,
     #layout-menu .menu-link:focus,
     #layout-menu .menu-item.open > .menu-link {
-        background: #fff7f7;
+        background: var(--menu-hover);
         color: var(--menu-accent) !important;
         transform: translateX(2px);
     }
@@ -403,7 +464,7 @@
     #layout-menu .menu-sub {
         margin: 2px 0 4px 20px;
         padding: 0 0 0 10px;
-        border-left: 1px solid #edf0f4;
+        border-left: 1px solid var(--menu-border);
     }
 
     #layout-menu .menu-sub .menu-link {
@@ -426,9 +487,9 @@
         margin-left: auto;
         padding: 0 8px;
         border-radius: 999px;
-        background: #edf3fb;
+        background: var(--menu-accent-soft);
         box-shadow: none;
-        color: #1677ff;
+        color: var(--menu-accent);
         font-size: 0.72rem;
         font-weight: 700;
         justify-content: center;
@@ -454,8 +515,8 @@
     #layout-menu .solde-badge.orange,
     #layout-menu .solde-badge.mondial,
     #layout-menu .solde-badge.blue {
-        background: #edf3fb;
-        color: #1677ff;
+        background: var(--menu-accent-soft);
+        color: var(--menu-accent);
     }
 
     #layout-menu .menu-item.mb-4 {
@@ -503,10 +564,11 @@
             width: 100%;
             max-width: 100%;
             min-width: 0;
-            height: auto;
+            flex: 0 0 60px;
+            height: 60px;
             min-height: 60px;
             margin: 0;
-            padding: 0 16px;
+            padding: 0 32px 0 16px;
             overflow: visible;
             border-right: 0;
             border-bottom: 1px solid #edf0f4;
@@ -540,7 +602,7 @@
         #layout-menu.menu-horizontal .menu-inner {
             min-width: 0;
             align-items: center;
-            gap: 3px;
+            gap: 0;
             padding: 0 !important;
         }
 
@@ -554,6 +616,13 @@
         #layout-menu.menu-horizontal .menu-inner > .menu-item {
             flex: 0 0 auto;
             margin: 0 !important;
+            /* Espacement en padding et non en gap : le défilement du menu (menu.js)
+               ne compte que la largeur des éléments, un gap couperait le dernier lien. */
+            padding-right: 3px;
+        }
+
+        #layout-menu.menu-horizontal .menu-inner > .menu-item:last-child {
+            padding-right: 32px;
         }
 
         #layout-menu.menu-horizontal .menu-link,
@@ -579,7 +648,7 @@
     <i class="bi bi-arrow-up" aria-hidden="true"></i>
 </button>
 
-    <aside id="layout-menu" class="layout-menu menu-horizontal menu bg-menu-theme">
+    <aside id="layout-menu" class="layout-menu menu-horizontal menu bg-menu-theme profile-theme-{{ $menuProfileTheme }}">
         <div class="menu-layout-container">
         <!-- Barre de recherche du menu -->
         {{-- <div class="menu-search-bar" style="width:100%;margin-bottom:10px;display:flex;align-items:center;background:#f7fafd;border-radius:10px;padding:0.3em 0.8em;border:1px solid #e0e7ff;">
@@ -735,6 +804,29 @@
                     <div data-i18n="Tableau de bord principal">Tableau de bord principal</div>
                 </a>
             </li>
+            @if(session()->get('userdata')['user_profil'] == '7')
+            <li id="menu_souscriptions_familles" class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon bi bi-people-fill"></i>
+                <div data-i18n="Souscriptions et familles">Souscriptions et familles</div>
+                </a>
+                <ul class="menu-sub">
+                            <li id="menu_procedure_souscription" class="menu-item">
+                                <a onclick="appelle_page('procedure_souscription', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Créer un nouveau client, créer une police, créer un produit, faire des incorporations familiales">
+                                    <i class="menu-icon bi bi-file-earmark-text-fill"></i>
+                                    <div data-i18n="Procédure souscription">Procédure souscription</div>
+                                </a>
+                            </li>
+                            <li id="menu_gestion_familles" class="menu-item">
+
+                                <a onclick="appelle_page('gestion_familles', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Gestion des familles">
+                                    <i class="menu-icon bi bi-folder"></i>
+                                    <div data-i18n="Gérer les dossiers famille">Gérer les dossiers famille</div>
+                                </a>
+                            </li>
+                </ul>
+            </li>
+            @endif
             {{-- @if(session()->get('userdata')['user_profil'] == '7')
             @php
                 $nbFichiersMedecins = \Illuminate\Support\Facades\DB::table('medecins_fichiers')->count();
@@ -799,38 +891,6 @@
                 </a>
             </li>
             @endunless
-            @unless($hideRattraperBon)
-            <li id="menu_rattraper_bon" class="menu-item">
-                <a onclick="appelle_page('rattrapage_bon', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rattraper un bon non saisi">
-                    <i class="bi bi-arrow-repeat menu-icon"></i>
-                    <div data-i18n="Compléter une saisie">Compléter une saisie</div>
-                </a>
-            </li>
-            @endunless
-            <li id="menu_modifier_bon" class="menu-item">
-                <a onclick="appelle_page('modifier_bon', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Modifier un bon dÃ©jÃ  saisi">
-                    <i class="bi bi-pencil-fill menu-icon"></i>
-                    <div data-i18n="Corriger une prise en charge">Corriger une prise en charge</div>
-                </a>
-            </li>
-            <!--<li id="menu_historique_pharmacie" class="menu-item">-->
-            <!--    <a onclick="appelle_page('historique_pharmacie', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Historique des pharmacies">-->
-            <!--        <i class="bi bi-cart-check-fill menu-icon"></i>-->
-            <!--        <div data-i18n="Historique de la pharmacie">Historique pharmacie</div>-->
-            <!--    </a>-->
-            <!--</li>-->
-            <li id="menu_supprimer_bon" class="menu-item">
-                <a onclick="appelle_page('supprimer_bon_pharmacie')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Supprimer un bon de pharmacie">
-                    <i class="bi bi-x-octagon-fill menu-icon"></i>
-                    <div data-i18n="Retirer une prise en charge">Retirer une prise en charge</div>
-                </a>
-            </li>
-            <li id="menu_voir_bons_supprimes" class="menu-item">
-                <a onclick="appelle_page('voir_bon_supprime_pharmacie')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Voir la liste des bons supprimÃ©s de pharmacie">
-                    <i class="bi bi-clock-history menu-icon"></i>
-                    <div data-i18n="Journal des retraits">Journal des retraits</div>
-                </a>
-            </li>
             @endif
 
             @if((session()->get('userdata')['user_profil'] == '13')||(session()->get('userdata')['user_profil'] == '14'))
@@ -838,6 +898,12 @@
             <li class="menu-header small text-uppercase">
                 <span style="{{$style_menu_entete_menu}}" class="menu-header-text">ESPACE SOINS</span>
             </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-heart-pulse-fill"></i>
+                    <div data-i18n="Demandes de soins">Demandes de soins</div>
+                </a>
+                <ul class="menu-sub">
             @if(session()->get('userdata')['agent_sogemad_connecte'] == 'non')
                 @if($bon_numerique == 0)
                 <li id="menu_consultation_clinique" class="menu-item">
@@ -874,6 +940,14 @@
                     <div data-i18n="Traitements bucco-dentaires">Traitements bucco-dentaires</div>
                 </a>
             </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-clipboard2-check-fill"></i>
+                    <div data-i18n="Suivi des prises en charge">Suivi des prises en charge</div>
+                </a>
+                <ul class="menu-sub">
             <li id="menu_code_affection" class="menu-item">
                 <a onclick="appelle_page('code_affection', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Renseigner les codes d'affection d'un bon">
                     <i class="menu-icon bi bi-clipboard2-check-fill"></i>
@@ -892,17 +966,19 @@
                     <div data-i18n="Editer la prise en charge">Editer la prise en charge</div>
                 </a>
             </li>
-            <li id="menu_annuler_bon" class="menu-item">
+            {{-- <li id="menu_annuler_bon" class="menu-item">
                 <a onclick="appelle_page('annuler_bon', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Annuler un bon déjà enregistré">
                     <i class="menu-icon bi bi-x-octagon-fill"></i>
                     <div data-i18n="Annuler la prise en charge">Annuler la prise en charge</div>
                 </a>
-            </li>
+            </li> --}}
             <li id="menu_visualisation" class="menu-item">
                 <a onclick="appelle_page('visualisation', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Vérifier l'état d'une prise en charge / Imprimer une prise en charge">
                     <i class="bi bi-search-heart-fill menu-icon"></i>
                     <div data-i18n="Consulter l'état">Consulter l'état</div>
                 </a>
+            </li>
+                </ul>
             </li>
             @endif
 
@@ -924,6 +1000,12 @@
             <li class="menu-header small text-uppercase">
                 <span style="{{$style_menu_entete_menu}}" class="menu-header-text">ESPACE SOINS</span>
             </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-emoji-smile-fill"></i>
+                    <div data-i18n="Soins bucco-dentaires">Soins bucco-dentaires</div>
+                </a>
+                <ul class="menu-sub">
             <li id="menu_consultation_clinique" class="menu-item">
                 <a onclick="appelle_page('{{$lien_consultation}}')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Editer un bon de consultation">
                     <i class="menu-icon bi bi-person-vcard-fill"></i>
@@ -948,17 +1030,19 @@
                     <div data-i18n="Éditer la prise en charge">Éditer la prise en charge</div>
                 </a>
             </li>
-            <li id="menu_annuler_bon" class="menu-item">
+            {{-- <li id="menu_annuler_bon" class="menu-item">
                 <a onclick="appelle_page('annuler_bon', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Annuler un bon dÃ©jÃ  enregistrÃ©">
                     <i class="menu-icon bi bi-x-octagon-fill"></i>
                     <div data-i18n="Annuler la prise en charge">Annuler la prise en charge</div>
                 </a>
-            </li>
+            </li> --}}
             <li id="menu_visualisation" class="menu-item">
                 <a onclick="appelle_page('visualisation', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="VÃ©rifier l'Ã©at d'une prise en charge / Imprimer une prise en charge">
                     <i class="menu-icon tf-icons bi-search-heart-fill"></i>
                     <div data-i18n="Consulter l'état">Consulter l'état</div>
                 </a>
+            </li>
+                </ul>
             </li>
             @endif
 
@@ -1013,12 +1097,12 @@
                             <div data-i18n="Éditer la prise en charge">Éditer la prise en charge</div>
                         </a>
                     </li>
-                    <li id="menu_annuler_bon" class="menu-item">
+                    {{-- <li id="menu_annuler_bon" class="menu-item">
                         <a onclick="appelle_page('annuler_bon', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Annuler un bon dÃ©jÃ  enregistrÃ©">
                             <i class="menu-icon bi bi-x-octagon-fill"></i>
                             <div data-i18n="Annuler la prise en charge">Annuler la prise en charge</div>
                         </a>
-                    </li>
+                    </li> --}}
                 </ul>
             </li>
             <li id="menu_suivi_controles" class="menu-item">
@@ -1071,7 +1155,6 @@
             </li>
                 </ul>
             </li>
-            @endif
             {{-- <li id="menu_gestion_electronique" class="menu-item">
                         <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
                             <i class="menu-icon bi bi-cloud-arrow-up-fill"></i>
@@ -1121,53 +1204,55 @@
             @endif
 
             <!-- SIEGE (ACCUEIL) -->
-            @if((session()->get('userdata')['user_profil'] == '7')||(session()->get('userdata')['user_profil'] == '3'))
-            <li class="menu-item">
-                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
-                    <i class="menu-icon bi bi-upc-scan"></i>
-                    <div data-i18n="Gestion des factures">Gestion des factures</div>
-                </a>
-                <ul class="menu-sub">
-                    <li id="menu_reception_factures_systeme" class="menu-item">
-                        <a onclick="appelle_page('reception_factures_systeme', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Réception et saisie automatique des factures générées dans le système">
-                            <i class="menu-icon bi bi-upc-scan"></i>
-                            <div data-i18n="Factures imprimées">Réception des factures</div>
-                        </a>
-                    </li>
-                    <li id="menu_validation_factures" class="menu-item">
-                        <a onclick="appelle_page('validation_factures', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Validation ou modification des factures dÃ©jÃ  saisies">
-                            <i class="menu-icon bi bi-shield-check"></i>
-                            <div data-i18n="Contrôler les factures">Valider les factures</div>
-                        </a>
-                    </li>
-                    <li id="menu_annuler_validation_facture" class="menu-item">
-                        <a onclick="appelle_page('annuler_validation_facture', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Annuler des factures dÃ©jÃ  validÃ©es">
-                            <i class="menu-icon bi bi-x-octagon-fill"></i>
-                            <div data-i18n="Annuler un contrôle">Annuler une validation</div>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            <li id="menu_saisie_des_bons" class="menu-item">
-                <a onclick="appelle_page('saisie_des_bons', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Saisie et modification des bons">
-                    <i class="menu-icon bi bi-pencil-square"></i>
-                    <div data-i18n="Saisir des supports">Saisir des supports</div>
-                </a>
-            </li>
             
-            <li id="menu_edition_quittance" class="menu-item">
-                <a onclick="appelle_page('edition_quittance', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Edition de quittance pour rÃ¨glement">
-                    <i class="menu-icon bi bi-receipt-cutoff"></i>
-                    <div data-i18n="Créer une quittance">Créer une quittance</div>
+            {{-- Factures et remboursement : le profil 1 les retrouve dans les menus Pôle contentieux et Pôle finances --}}
+            @if(session()->get('userdata')['user_profil'] == '7' || (session()->get('userdata')['user_profil'] == '3'))
+            <li id="menu_facturation" class="menu-item">
+                <a onclick="appelle_page('reception_factures_systeme', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Réception, contrôle, règlement et quittance des factures des prestataires">
+                    <i class="menu-icon bi bi-receipt"></i>
+                    <div data-i18n="Factures prestataires">Factures prestataires</div>
                 </a>
             </li>
+            {{-- Pages ouvertes depuis la barre latérale de « Factures prestataires » : entrées masquées, gardées pour que le menu reste actif sur chaque onglet --}}
+            <li id="menu_reception_factures_systeme" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_saisie_des_factures_manuelles" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_saisie_des_bons" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_validation_factures" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_annuler_validation_facture" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_edition_quittance" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_encaissements" class="menu-item">
+                <a onclick="appelle_page('encaissements', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Encaisser des recettes et suivre le journal de caisse">
+                    <i class="menu-icon bi bi-cash-coin"></i>
+                    <div data-i18n="Caisse">Caisse</div>
+                </a>
+            </li>
+            <li class="menu-item menu_remboursement_individuel">
+                <a onclick="appelle_page('remboursement_individuel', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Dépôt mensuel et remboursement des frais payés par l'assuré">
+                    <i class="menu-icon bi bi-person-check"></i>
+                    <div data-i18n="Remboursement individuel">Remboursement individuel</div>
+                </a>
+            </li>
+            @if(session()->get('userdata')['user_profil'] == '7')
+            <li id="menu_factures_societes" class="menu-item">
+                <a onclick="appelle_page('facture_societe_privee', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Créer et trouver les factures des sociétés (onglets)">
+                    <i class="menu-icon bi bi-building"></i>
+                    <div data-i18n="Factures société">Factures société</div>
+                </a>
+            </li>
+            {{-- Pages ouvertes en onglets depuis « Factures des sociétés » : entrées masquées, pour que le menu reste actif sur chaque onglet --}}
+            <li id="menu_facture_societe_privee" class="menu-item d-none" data-factures-societes aria-hidden="true"></li>
+            <li id="menu_recherche_facture" class="menu-item d-none" data-factures-societes aria-hidden="true"></li>
+            <li id="menu_liste_sous_societes" class="menu-item d-none" data-factures-societes aria-hidden="true"></li>
+            @endif
+            @endif
             {{-- <li id="menu_gestion_familles" class="menu-item">
                 <a onclick="appelle_page('gestion_familles', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Gestion des familles">
                     <i class="menu-icon bi bi-person"></i>
                     <div data-i18n="Gérer les dossiers famille">Gérer les dossiers famille</div>
                 </a>
             </li> --}}
-            {{-- @endif --}}
+            @endif
+            @if((session()->get('userdata')['user_profil'] == '1')||(session()->get('userdata')['user_profil'] == '3'))
             @endif
             <!-- <li id="menu_valider_visite_patient" class="menu-item">
                 <a onclick="appelle_page('valider_visite_patient', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Valider une visite d'un patient hospitalisÃƒÂ©">
@@ -1177,7 +1262,7 @@
             </li> -->
             @if(session()->get('userdata')['user_codpresta'] != 1)
             <li id="menu_tableau_bord" class="menu-item">
-                <a onclick="appelle_page('tableau_bord', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Faire un recaputilatif pÃ©riodique des bons saisis">
+                <a onclick="appelle_page('tableau_bord', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Faire un recaputilatif périodique des bons saisis">
                     <i class="menu-icon bi bi-speedometer2"></i>
                     <div data-i18n="Vue synthétique">Vue synthétique</div>
                 </a>
@@ -1222,31 +1307,9 @@
             </a>
         </li> --}}
         @endif
+
             <!-- MENU SIEGE (PROFIL INFORMATICIEN) -->
             @if(session()->get('userdata')['user_profil'] == '7')
-            <li class="menu-header small text-uppercase">
-                <span style="{{$style_menu_entete_menu}}" class="menu-header-text">CONSOLE TECHNIQUE</span>
-            </li>
-            <li id="menu_souscriptions_familles" class="menu-item">
-                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon bi bi-people-fill"></i>
-                <div data-i18n="Souscriptions et familles">Souscriptions et familles</div>
-                </a>
-                <ul class="menu-sub">
-                            <li id="menu_procedure_souscription" class="menu-item">
-                                <a onclick="appelle_page('procedure_souscription', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Créer un nouveau client, créer une police, créer un produit, faire des incorporations familiales">
-                                    <i class="menu-icon bi bi-file-earmark-text-fill"></i>
-                                    <div data-i18n="Procédure souscription">Procédure souscription</div>
-                                </a>
-                            </li>
-                            <li id="menu_gestion_familles" class="menu-item">
-
-                                <a onclick="appelle_page('gestion_familles', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Gestion des familles">
-                                    <i class="menu-icon bi bi-folder"></i>
-                                    <div data-i18n="Gérer les dossiers famille">Gérer les dossiers famille</div>
-                                </a>
-                            </li>
-                </ul>
                             {{-- <li id="menu_collage_photo" class="menu-item">
                                 <a onclick="appelle_page('collage_photo', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Coller ou remplacer la photo d'un assurÃ©">
                                     <div data-i18n="Associer une photo">Associer une photo</div>
@@ -1483,7 +1546,12 @@
                     </li>
                     <li id="menu_saisie_des_bons" class="menu-item">
                         <a onclick="appelle_page('saisie_des_bons', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Saisie et modification des bons">
-                            <div data-i18n="Saisir des supports">Saisir des supports</div>
+                            <div data-i18n="Saisie des bons">Saisie des bons</div>
+                        </a>
+                    </li>
+                    <li class="menu-item menu_remboursement_individuel">
+                        <a onclick="appelle_page('remboursement_individuel', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Dépôt mensuel et remboursement des frais payés par l'assuré">
+                            <div data-i18n="Remboursement individuel">Remboursement individuel</div>
                         </a>
                     </li>
                     <li id="menu_validation_factures" class="menu-item">
@@ -1553,8 +1621,6 @@
                             <div data-i18n="Situation des supports">Situation des supports</div>
                         </a>
                     </li> -->
-                </ul>
-            </li>
             {{-- <li class="menu-item active">
                 <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class='menu-icon bi bi-folder-fill'></i>
@@ -1716,6 +1782,7 @@
                     </li>
                 </ul>
             </li>
+            {{-- Factures des sociétés : menu masqué pour tous les profils
             <li class="menu-item">
                 <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class='menu-icon bi bi-upc-scan'></i>
@@ -1738,7 +1805,7 @@
                         </a>
                     </li>
                 </ul>
-            </li>
+            </li> --}}
             <li id="menu_situation_prelevements" class="menu-item">
                 <a onclick="appelle_page('situation_prelevements', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Voir la situation de prÃ©lÃ¨vement d'un assurÃ©">
                 <div data-i18n="Situation/PrÃ©lÃ¨vements">Situation/PrÃ©lÃ¨vements</div>
@@ -1878,68 +1945,47 @@
 
             @endif
 
-            <!-- SIEGE (COMPTABILITE) -->
-            @if(session()->get('userdata')['user_profil'] == '6')
+            <!-- SIEGE (COMPTABILITE) : comptabilité et administrateur -->
+            @if((session()->get('userdata')['user_profil'] == '6')||(session()->get('userdata')['user_profil'] == '1')||(session()->get('userdata')['user_profil'] == '1'))
             <li class="menu-header small text-uppercase">
-                <span style="{{$style_menu_entete_menu}}" class="menu-header-text">POLE FINANCES</span>
+                <span style="{{$style_menu_entete_menu}}" class="menu-header-text">CAISSE</span>
             </li>
             <li class="menu-item">
                 <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class='menu-icon bi bi-calculator-fill'></i>
-                    <div data-i18n="OpÃƒÂ©rations de caisse">OpÃƒÂ©rations de caisse</div>
+                    <div data-i18n="Opérations de caisse">Opérations de caisse</div>
                 </a>
                 <ul class="menu-sub">
                     <li id="menu_encaissements" class="menu-item">
-                        <a onclick="appelle_page('encaissements', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Effectuer une opÃƒÂ©ration de caisse">
+                        <a onclick="appelle_page('encaissements', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Effectuer une opération de caisse">
                             <div data-i18n="Encaisser des recettes">Encaisser des recettes</div>
                         </a>
                     </li>
-                    <li id="menu_reglement_facture" class="menu-item">
-                        <a onclick="appelle_page('reglement_facture', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Effectuer un remboursement individuel">
+                    <li class="menu-item menu_remboursement_individuel">
+                        <a onclick="appelle_page('remboursement_individuel', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Payer les remboursements individuels validés">
                             <div data-i18n="Remboursements Indiv.">Remboursements Indiv.</div>
                         </a>
                     </li>
-                    <li id="menu_edition_etats_comptabilite" class="menu-item">
-                        <a onclick="appelle_page('edition_etats_comptabilite', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Editer des Ã©tats de la comptabilitÃ©">
-                            <div data-i18n="Edition des Ã©tats">Edition des Ã©tats</div>
-                        </a>
-                    </li>
+                    
                 </ul>
-            </li>
-            <li class="menu-item">
-                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
-                    <i class='menu-icon bi bi-database-fill'></i>
-                    <div data-i18n="Pilotage des commissions">Pilotage des commissions</div>
-                </a>
-                <ul class="menu-sub">
-                    <li id="menu_validation_commissions" class="menu-item">
-                        <a onclick="appelle_page('validation_commissions', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Validation des commissions">
-                            <div data-i18n="Valider les commissions">Valider les commissions</div>
-                        </a>
-                    </li>
-                    <li id="menu_paiement_commissions" class="menu-item">
-                        <a onclick="appelle_page('paiement_commissions', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Paiement des commissions">
-                            <div data-i18n="Verser les commissions">Verser les commissions</div>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-            <li id="menu_situation_prelevements" class="menu-item">
-                <a onclick="appelle_page('situation_prelevements', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Voir la situation de prÃ©lÃ¨vement d'un assurÃ©">
-                    <div data-i18n="Situation/PrÃ©lÃ¨vements">Situation/PrÃ©lÃ¨vements</div>
-                </a>
             </li>
             @endif
 
-            <!-- SIEGE (SINISTRE) -->
-            @if(session()->get('userdata')['user_profil'] == '4')
+            <!-- SIEGE (SINISTRE) : sinistre et administrateur -->
+            @if((session()->get('userdata')['user_profil'] == '4')||(session()->get('userdata')['user_profil'] == '1'))
             <li class="menu-header small text-uppercase">
                 <span style="{{$style_menu_entete_menu}}" class="menu-header-text">POLE CONTENTIEUX</span>
             </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-receipt"></i>
+                    <div data-i18n="Réception et contrôle">Réception et contrôle</div>
+                </a>
+                <ul class="menu-sub">
             <li id="menu_reception_factures_box" class="menu-item">
-                <a onclick="appelle_page('reception_factures_box', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="RÃ©ceptionner les factures au rez-de-chaussÃ©e">
+                <a onclick="appelle_page('reception_factures_box', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Réceptionner les factures au rez-de-chaussée">
                     <i class="menu-icon bi bi-eye-fill"></i>
-                    <div data-i18n="VÃ©rification factures box">VÃ©rification factures box</div>
+                    <div data-i18n="Vérification factures box">Vérification factures box</div>
                 </a>
             </li>
             @if(session()->get('userdata')['user_profil'] < '10')
@@ -1950,98 +1996,95 @@
                 </a>
             </li>
             @endif
-            <li class="menu-item">
-                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
-                    <i class="menu-icon bi bi-upc-scan"></i>
-                    <div data-i18n="RÃ©ception des factures">Gestion des factures</div>
+            <li id="menu_facturation" class="menu-item">
+                <a onclick="appelle_page('reception_factures_systeme', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Réception, contrôle, règlement et quittance des factures des prestataires">
+                    <i class="menu-icon bi bi-receipt"></i>
+                    <div data-i18n="Factures prestataires">Factures prestataires</div>
                 </a>
-                <ul class="menu-sub">
-                    <li id="menu_reception_factures_systeme" class="menu-item">
-                        <a onclick="appelle_page('reception_factures_systeme', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="RÃ©ception et saisie automatique des factures gÃ©nÃ©rÃ©es dans le systÃ¨me">
-                            <div data-i18n="Factures imprimÃ©es">Réception factures</div>
-                        </a>
-                    </li>
-                    <li id="menu_reception_factures_systeme" class="menu-item">
-                            <a onclick="appelle_page('validation_factures', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Validation ou modification des factures dÃƒÂ©jÃƒÂ  saisies">
-                                <i class="menu-icon bi bi-check-circle-fill"></i>
-                                <div data-i18n="Contrôler les factures">Contrôler les factures</div>
-                            </a>
-                        </li>
-                    <li id="menu_reception_factures_systeme" class="menu-item">
-                        <a onclick="appelle_page('edition_quittance', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Edition de quittance pour rÃƒÂ¨glement">
-                            <i class="menu-icon bi bi-file-earmark-text-fill"></i>
-                            <div data-i18n="Créer une quittance">Créer une quittance</div>
-
-                        </a>
-                    </li>
-                    <li id="menu_rechercher_factures" class="menu-item">
-                        <a onclick="appelle_page('rechercher_factures', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher une facture dÃ©posÃ©e par un prestataire">
-                            <i class="menu-icon bi bi-search"></i>
-                            <div data-i18n="Chercher une facture">Chercher une facture</div>
-                        </a>
-                    </li>
-                    {{-- <li id="menu_saisie_des_factures_manuelles" class="menu-item">
-                        <a onclick="appelle_page('saisie_des_factures_manuelles', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="RÃ©ception et saisie des factures manuelles">
-                            <div data-i18n="Factures saisies">Factures saisies</div>
-                        </a>
-                    </li> --}}
+            </li>
+            {{-- Pages ouvertes depuis la barre latérale de « Factures prestataires » : entrées masquées, gardées pour que le menu reste actif sur chaque onglet --}}
+            <li id="menu_reception_factures_systeme" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_saisie_des_factures_manuelles" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_saisie_des_bons" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_validation_factures" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_annuler_validation_facture" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            <li id="menu_edition_quittance" class="menu-item d-none" data-facturation aria-hidden="true"></li>
+            {{-- Le profil 1 a déjà la caisse dans la section CAISSE --}}
+            @if(session()->get('userdata')['user_profil'] == '4')
+            <li id="menu_encaissements" class="menu-item">
+                <a onclick="appelle_page('encaissements', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Encaisser des recettes et suivre le journal de caisse">
+                    <i class="menu-icon bi bi-cash-coin"></i>
+                    <div data-i18n="Caisse">Caisse</div>
+                </a>
+            </li>
+            @endif
                 </ul>
             </li>
-            {{-- <li id="menu_saisie_des_bons" class="menu-item">
-                <a onclick="appelle_page('saisie_des_bons', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Saisie et modification des bons">
-                    <i class="menu-icon bi bi-pencil-fill"></i>
-                    <div data-i18n="Saisir des supports">Saisir des supports</div>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-search"></i>
+                    <div data-i18n="Recherches et partenaires">Recherches et partenaires</div>
                 </a>
-            </li> --}}
-            
-            {{-- <li id="menu_annuler_validation_facture" class="menu-item">
-                <a onclick="appelle_page('annuler_validation_facture', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Annuler des factures dÃƒÂ©jÃƒÂ  validÃƒÂ©es">
-                    <i class="menu-icon bi bi-x-circle-fill"></i>
-                    <div data-i18n="Annuler un contrôle">Annuler un contrôle</div>
+                <ul class="menu-sub">
+            <li id="menu_rechercher_factures" class="menu-item">
+                <a onclick="appelle_page('rechercher_factures', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher une facture déposée par un prestataire">
+                    <i class="menu-icon bi bi-search"></i>
+                    <div data-i18n="Chercher une facture">Chercher une facture</div>
                 </a>
-            </li> --}}
-            
-            {{-- <li id="menu_rechercher_assure" class="menu-item">
-                <a onclick="appelle_page('rechercher_assure', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher un assurÃ©">
+            </li>
+            <li id="menu_rechercher_assure" class="menu-item">
+                <a onclick="appelle_page('rechercher_assure', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher un assuré">
                     <i class="menu-icon bi bi-person-fill"></i>
-                    <div data-i18n="Rechercher un assurÃ©">Rechercher un assurÃ©</div>
+                    <div data-i18n="Rechercher un assuré">Rechercher un assuré</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_edition_convention" class="menu-item">
-                <a onclick="appelle_page('edition_de_convetion');"  style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Ãƒâ€°dition de conventions prestataires">
+            </li>
+            <li id="menu_edition_convention" class="menu-item">
+                <a onclick="appelle_page('edition_de_convetion');"  style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Édition de conventions prestataires">
                     <i class="menu-icon bi bi-file-earmark-text-fill"></i>
-                    <div data-i18n="Ã‰dition convention">Ã‰dition convention</div>
+                    <div data-i18n="Édition convention">Édition convention</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_user_validation_sinistre" class="menu-item">
-                <a onclick="appelle_page('user_validation_sinistre', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Voir les validations effectuÃƒÂ©es par les agents du sinistre">
-                    <i class="menu-icon bi bi-check-circle-fill"></i>
-                    <div data-i18n="Historique des validations">Historique des validations</div>
-                </a>
-            </li> --}}
-            {{-- <li id="menu_rechercher_prestataire" class="menu-item">
-                <a onclick="appelle_page('rechercher_prestataire', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher des prestataires dans une localitÃ©"><i class="menu-icon bi bi-building"></i>
+            </li>
+            <li id="menu_rechercher_prestataire" class="menu-item">
+                <a onclick="appelle_page('rechercher_prestataire', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher des prestataires dans une localité"><i class="menu-icon bi bi-building"></i>
                     <div data-i18n="Trouver un partenaire">Trouver un partenaire</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_verifier_prescription" class="menu-item">
-                <a onclick="appelle_page('verifier_prescription', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="VÃ©rifier les mÃ©dicaments prescrits sur un bon de pharmacie">
-                    <i class="menu-icon bi bi-file-earmark-text-fill"></i>
-                    <div data-i18n="VÃ©rifier prescription">VÃ©rifier prescription</div>
-                </a>
-            </li> --}}
-            {{-- <li id="menu_bordereau_de_paie" class="menu-item">
+            </li>
+            <li id="menu_bordereau_de_paie" class="menu-item">
                         <a onclick="appelle_page('enregistrer_tarif_prestataire', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Afficher les tarifs des prestataires ou des clients"><i class="menu-icon bi bi-file-earmark-text-fill"></i>
                             <div data-i18n="Tarifs partenaires">Tarifs partenaires</div>
                         </a>
-            </li> --}}
-            @if(session()->get('userdata')['user_acces'] == 0)
+            </li>
+            @if(session()->get('userdata')['user_acces'] == 4)
             <li id="menu_bordereau_de_paie" class="menu-item">
                 <a onclick="appelle_page('bordereau_de_paie', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Imprimer le bordeareau de paie">
                     <div data-i18n="Synthèse rémunérations">Synthèse rémunérations</div>
                 </a>
             </li>
             @endif
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-clipboard2-check"></i>
+                    <div data-i18n="Historique et ordonnances">Historique et ordonnances</div>
+                </a>
+                <ul class="menu-sub">
+            <li id="menu_user_validation_sinistre" class="menu-item">
+                <a onclick="appelle_page('user_validation_sinistre', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Voir les validations effectuées par les agents du sinistre">
+                    <i class="menu-icon bi bi-check-circle-fill"></i>
+                    <div data-i18n="Historique des validations">Historique des validations</div>
+                </a>
+            </li>
+            @if(session()->get('userdata')['user_profil'] == '4')
+            <li id="menu_verifier_prescription" class="menu-item">
+                <a onclick="appelle_page('verifier_prescription', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Vérifier les médicaments prescrits sur un bon de pharmacie">
+                    <i class="menu-icon bi bi-file-earmark-text-fill"></i>
+                    <div data-i18n="Vérifier prescription">Vérifier prescription</div>
+                </a>
+            </li>
+            @endif
+                </ul>
+            </li>
             <!--<li id="menu_afficher_tarif_prestataire" class="menu-item">-->
             <!--    <a onclick="appelle_page('afficher_tarif_prestataire', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Afficher les tarifs des prestataires ou des clients">-->
             <!--        <div data-i18n="Tarifs partenaires">Tarifs partenaires</div>-->
@@ -2049,13 +2092,13 @@
             <!--</li>-->
             <!--
             <li id="menu_medic_pathologie" class="menu-item">
-                <a onclick="appelle_page('medic_pathologie', '', 'oui','sinistre.jpg','Gestion des mÃƒÂ©dicaments et pathologies lourdes')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Gestion des mÃƒÂ©dicaments et pathologies lourdes">
-                    <div data-i18n="MÃƒÂ©dic. & pathologies">MÃƒÂ©dic. & pathologies</div>
+                <a onclick="appelle_page('medic_pathologie', '', 'oui','sinistre.jpg','Gestion des médicaments et pathologies lourdes')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Gestion des médicaments et pathologies lourdes">
+                    <div data-i18n="Médic. & pathologies">Médic. & pathologies</div>
                     <i class="menu-icon bi bi-arrow-right-circle-fill"></i>
                 </a>
             </li>
             <li id="menu_situation_de_bon" class="menu-item">
-                <a onclick="appelle_page('situation_de_bon', '', 'oui','sinistre.jpg','Situation des bons ÃƒÂ©mis')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Situation des bons ÃƒÂ©mis">
+                <a onclick="appelle_page('situation_de_bon', '', 'oui','sinistre.jpg','Situation des bons émis')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Situation des bons émis">
                     <div data-i18n="Situation des supports">Situation des supports</div>
                     <i class="menu-icon bi bi-arrow-right-circle-fill"></i>
                 </a>
@@ -2063,70 +2106,94 @@
             @endif
 
             <!-- SIEGE (REGLEMENT) -->
-            @if(session()->get('userdata')['user_profil'] == 0)
+            @if(session()->get('userdata')['user_profil'] == '5')
             <li class="menu-header small text-uppercase">
                 <span style="{{$style_menu_entete_menu}}" class="menu-header-text">POLE PAIEMENTS</span>
             </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-cash-stack"></i>
+                    <div data-i18n="Règlements prestataires">Règlements prestataires</div>
+                </a>
+                <ul class="menu-sub">
             <li id="menu_reglement_facture" class="menu-item">
-                <a onclick="appelle_page('reglement_facture', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Effectuer un rÃƒÂ¨glement de factures d'un prestataire">
+                <a onclick="appelle_page('reglement_facture', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Effectuer un règlement de factures d'un prestataire">
                     <i class="menu-icon bi bi-upc-scan"></i>
-                    <div data-i18n="RÃ¨glement factures">RÃ¨glement factures</div>
+                    <div data-i18n="Règlement factures">Règlement factures</div>
                 </a>
             </li>
             <!-- <li id="menu_reglement_factures" class="menu-item">
-                <a onclick="appelle_page('reglement_factures', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="RÃƒÂ¨glement des factures.">
+                <a onclick="appelle_page('reglement_factures', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Règlement des factures.">
                     <i class="menu-icon bi bi-cart-fill"></i>
-                    <div data-i18n="RÃƒÂ¨glement des factures">RÃƒÂ¨glement des factures</div>
+                    <div data-i18n="Règlement des factures">Règlement des factures</div>
                 </a>
             </li> -->
-            {{-- <li id="menu_remise_cheque" class="menu-item">
-                <a onclick="appelle_page('remise_cheque', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Effectuer ou modifier une remise de chÃƒÂ¨que">
+            <li id="menu_remise_cheque" class="menu-item">
+                <a onclick="appelle_page('remise_cheque', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Effectuer ou modifier une remise de chèque">
                     <i class="menu-icon bi bi-file-earmark-text-fill"></i>
                     <div data-i18n="Vue détaillée">Vue détaillée</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_edition_cheque" class="menu-item">
-                <a onclick="appelle_page('edition_cheque', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Editer simplement un chÃ¨que pour un prestataire">
+            </li>
+            <li id="menu_edition_cheque" class="menu-item">
+                <a onclick="appelle_page('edition_cheque', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Editer simplement un chèque pour un prestataire">
                     <i class="menu-icon bi bi-credit-card-fill"></i>
-                    <div data-i18n="Edition de chÃ¨que">Edition de chÃ¨que</div>
+                    <div data-i18n="Edition de chèque">Edition de chèque</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_cheques_reedites" class="menu-item">
-                <a onclick="appelle_page('cheques_reedites', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher un chÃ¨que qui a Ã©tÃ© rÃ©Ã©ditÃ© ou rÃ©Ã©diter un chÃ¨que">
+            </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-check2-square"></i>
+                    <div data-i18n="Suivi des chèques">Suivi des chèques</div>
+                </a>
+                <ul class="menu-sub">
+            <li id="menu_cheques_reedites" class="menu-item">
+                <a onclick="appelle_page('cheques_reedites', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher un chèque qui a été réédité ou rééditer un chèque">
                     <i class="menu-icon bi bi-arrow-repeat"></i>
-                    <div data-i18n="ChÃ¨ques rÃ©Ã©ditÃ©s">ChÃ¨ques rÃ©Ã©ditÃ©s</div>
+                    <div data-i18n="Chèques réédités">Chèques réédités</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_cheques_en_instance" class="menu-item">
-                <a onclick="appelle_page('cheques_en_instance', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="VÃ©rifier si un prestataire a un chÃ¨que en instance">
+            </li>
+            <li id="menu_cheques_en_instance" class="menu-item">
+                <a onclick="appelle_page('cheques_en_instance', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Vérifier si un prestataire a un chèque en instance">
                     <i class="menu-icon bi bi-check-circle-fill"></i>
-                    <div data-i18n="ChÃ¨ques en instance">ChÃ¨ques en instance</div>
+                    <div data-i18n="Chèques en instance">Chèques en instance</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_alerter_prestataire_cheque_disponible" class="menu-item">
-                <a onclick="appelle_page('alerter_prestataire_cheque_disponible', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Alerter un prestataire pour la disponibilitÃ© d'un chÃ¨que">
+            </li>
+            <li id="menu_alerter_prestataire_cheque_disponible" class="menu-item">
+                <a onclick="appelle_page('alerter_prestataire_cheque_disponible', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Alerter un prestataire pour la disponibilité d'un chèque">
                     <i class="menu-icon bi bi-star-fill"></i>
-                    <div data-i18n="DisponibilitÃ© de chÃ¨ques">DisponibilitÃ© de chÃ¨ques</div>
+                    <div data-i18n="Disponibilité de chèques">Disponibilité de chèques</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_procuration" class="menu-item">
+            </li>
+            <li id="menu_points_global_des_cheques" class="menu-item">
+                <a onclick="appelle_page('points_global_des_cheques', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Point global des chèques">
+                    <i class="menu-icon bi bi-check-circle-fill"></i>
+                    <div data-i18n="Point glob. chèques">Point glob. chèques</div>
+                </a>
+            </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-folder2-open"></i>
+                    <div data-i18n="Mandats et documents">Mandats et documents</div>
+                </a>
+                <ul class="menu-sub">
+            <li id="menu_procuration" class="menu-item">
                 <a onclick="appelle_page('procuration', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Gestion des procurations">
-                    <i class="menu-icon bi bi-person-fills"></i>
+                    <i class="menu-icon bi bi-people-fill"></i>
                     <div data-i18n="Mandats autorisés">Mandats autorisés</div>
                 </a>
-            </li> --}}
-            {{-- <li id="menu_points_global_des_cheques" class="menu-item">
-                <a onclick="appelle_page('points_global_des_cheques', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Point global des chÃƒÂ¨ques">
-                    <i class="menu-icon bi bi-check-circle-fill"></i>
-                    <div data-i18n="Point glob. chÃ¨ques">Point glob. chÃ¨ques</div>
-                </a>
-            </li> --}}
-            {{-- <li id="menu_archiver_document" class="menu-item">
+            </li>
+            <li id="menu_archiver_document" class="menu-item">
                 <a onclick="appelle_page('archiver_document', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Archiver un document">
                     <i class="menu-icon bi bi-square-fill"></i>
                     <div data-i18n="Classer un document">Classer un document</div>
                 </a>
-            </li> --}}
+            </li>
+                </ul>
+            </li>
             <!-- <li id="menu_type_rangement" class="menu-item">
                 <a onclick="appelle_page('type_rangement', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Scanner ou imprimer une attestation de non redevance">
                     <div data-i18n="Attestation de dispense">Attestation de dispense</div>
@@ -2148,10 +2215,16 @@
             @endif
 
             <!-- SIEGE (COMMERCIAUX) -->
-            @if(session()->get('userdata')['user_profil'] == 0)
+            @if(session()->get('userdata')['user_profil'] == '8')
             <li class="menu-header small text-uppercase">
                 <span style="{{$style_menu_entete_menu}}" class="menu-header-text">POLE COMMERCIAL</span>
             </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-people-fill"></i>
+                    <div data-i18n="Suivi commercial">Suivi commercial</div>
+                </a>
+                <ul class="menu-sub">
             <li id="menu_situation_prelevements" class="menu-item">
                 <a onclick="appelle_page('situation_prelevements', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Voir la situation de prÃ©lÃ¨vement d'un assurÃ©">
                     <div data-i18n="Situation/PrÃ©lÃ¨vements">Situation/PrÃ©lÃ¨vements</div>
@@ -2163,6 +2236,8 @@
                     <div data-i18n="Rechercher un assurÃ©">Rechercher un assurÃ©</div>
                 </a>
             </li>
+                </ul>
+            </li>
             @endif
 
             <!-- SIEGE (ARCHIVE) -->
@@ -2170,6 +2245,12 @@
             <li class="menu-header small text-uppercase">
                 <span style="{{$style_menu_entete_menu}}" class="menu-header-text">CENTRE DOCUMENTAIRE</span>
             </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-archive-fill"></i>
+                    <div data-i18n="Gestion documentaire">Gestion documentaire</div>
+                </a>
+                <ul class="menu-sub">
             <li id="menu_archiver_document" class="menu-item">
                 <a onclick="appelle_page('archiver_document', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Archiver un document">
                     <i class="menu-icon bi bi-square-fill"></i>
@@ -2182,6 +2263,20 @@
                     <div data-i18n="Dossier de classement">Dossier de classement</div>
                 </a>
             </li>
+            <li id="menu_parametres_archivage" class="menu-item">
+                <a onclick="appelle_page('parametres_archivage', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="ParamÃƒÂ¨tres d'archivage">
+                    <i class="menu-icon bi bi-gear-fill"></i>
+                    <div data-i18n="ParamÃ¨tres d'archivage">ParamÃ¨tres d'archivage</div>
+                </a>
+            </li>
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a style="{{$style_menu}}" href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon bi bi-search"></i>
+                    <div data-i18n="Recherche et suivi">Recherche et suivi</div>
+                </a>
+                <ul class="menu-sub">
             <li id="menu_cheques_reedites" class="menu-item">
                 <a onclick="appelle_page('cheques_reedites', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rechercher un chÃ¨que qui a Ã©tÃ© rÃ©Ã©ditÃ© ou rÃ©Ã©diter un chÃ¨que">
                     <i class="menu-icon bi bi-upc-scan"></i>
@@ -2200,11 +2295,7 @@
                     <div data-i18n="Rechercher un assurÃ©">Rechercher un assurÃ©</div>
                 </a>
             </li>
-            <li id="menu_parametres_archivage" class="menu-item">
-                <a onclick="appelle_page('parametres_archivage', '', 'oui')" style="{{$style_menu}}" class="menu-link" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="ParamÃƒÂ¨tres d'archivage">
-                    <i class="menu-icon bi bi-gear-fill"></i>
-                    <div data-i18n="ParamÃ¨tres d'archivage">ParamÃ¨tres d'archivage</div>
-                </a>
+                </ul>
             </li>
             @endif
 
@@ -2289,6 +2380,63 @@
     </ul>
         </div>
 </aside>
+<script>
+/*
+ * Section active : quand une entrée du menu est active (page ouverte), le lien
+ * « menu-link » de chaque section qui la contient passe aussi en active.
+ * Le JS global ne gère que l'entrée elle-même (#menu_xxx), d'où cette synchronisation.
+ */
+(function () {
+    var menu = document.getElementById('layout-menu');
+    if (!menu || window.MutationObserver === undefined) return;
+
+    function synchroniser_sections_menu() {
+        // Liens de section qui doivent être actifs : ceux des sections parentes d'une entrée active
+        var attendus = [];
+        menu.querySelectorAll('.menu-sub .menu-item.active').forEach(function (item) {
+            var parent = item.parentElement ? item.parentElement.closest('.menu-item') : null;
+            while (parent && menu.contains(parent)) {
+                var lien = parent.querySelector(':scope > .menu-link.menu-toggle');
+                if (lien && attendus.indexOf(lien) === -1) attendus.push(lien);
+                parent = parent.parentElement ? parent.parentElement.closest('.menu-item') : null;
+            }
+        });
+
+        // « Factures prestataires » et « Factures des sociétés » regroupent des pages en onglets : actives si l'une d'elles est ouverte
+        [['menu_facturation', 'data-facturation'], ['menu_factures_societes', 'data-factures-societes']].forEach(function (groupe) {
+            var entree = document.getElementById(groupe[0]);
+            if (!entree) return;
+            var onglet_ouvert = !!menu.querySelector('[' + groupe[1] + '].active');
+            if (entree.classList.contains('active') !== onglet_ouvert) entree.classList.toggle('active', onglet_ouvert);
+            if (onglet_ouvert) {
+                var p = entree.parentElement ? entree.parentElement.closest('.menu-item') : null;
+                while (p && menu.contains(p)) {
+                    var l = p.querySelector(':scope > .menu-link.menu-toggle');
+                    if (l && attendus.indexOf(l) === -1) attendus.push(l);
+                    p = p.parentElement ? p.parentElement.closest('.menu-item') : null;
+                }
+            }
+        });
+
+        // On ne touche au DOM que si l'état change (sinon l'observateur bouclerait)
+        menu.querySelectorAll('.menu-link.menu-toggle.section-active').forEach(function (lien) {
+            if (attendus.indexOf(lien) === -1) lien.classList.remove('active', 'section-active');
+        });
+        attendus.forEach(function (lien) {
+            if (!lien.classList.contains('section-active')) lien.classList.add('active', 'section-active');
+        });
+    }
+
+    // Recalcul à chaque changement de classe dans le menu (clic, appelle_page, retour accueil)
+    var minuteur = null;
+    new MutationObserver(function () {
+        clearTimeout(minuteur);
+        minuteur = setTimeout(synchroniser_sections_menu, 0);
+    }).observe(menu, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    synchroniser_sections_menu();
+})();
+</script>
 
 <!-- Modal Information sur un bon -->
 <div class="modal fade" id="modalInformationBon" tabindex="-1" aria-hidden="true">
@@ -2351,7 +2499,7 @@
         <div class="modal-content">
             <div class="modal-header align-items-center">
                 <div class="d-flex align-items-center gap-2">
-                    <img src="{{ config('app.url') }}public/thm/img/logoweb.png" alt="Logo" style="height:28px;border-radius:4px">
+                    <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" style="height:28px;border-radius:4px">
                     <h5 class="modal-title m-0">Pharmacies de garde</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -2750,7 +2898,7 @@ function imprimer_pharmacies_gardes(){
     const conv = convVal === '' ? 'Toutes' : (convVal === '1' ? 'Oui' : 'Non');
     const w = window.open('', '_blank');
     if(!w){ return; }
-    const logoUrl = "{{ config('app.url') }}public/thm/img/logoweb.png";
+    const logoUrl = "{{ asset('thm/img/logoweb.png') }}";
     const now = new Date();
     const gen = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
     const styles = '\n'
@@ -2890,7 +3038,7 @@ function imprimer_pharmacies_gardes(){
         <div class="modal-content">
             <div class="modal-header align-items-center">
                 <div class="d-flex align-items-center gap-2">
-                    <img src="{{ config('app.url') }}public/thm/img/logoweb.png" alt="Logo" style="height:28px;border-radius:4px">
+                    <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" style="height:28px;border-radius:4px">
                     <h5 class="modal-title m-0">Réseau partenaires</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -3119,8 +3267,18 @@ function ouvrir_modal_prestataires(){
     const el = document.getElementById('modalPrestataires');
     if(!el) return;
     const m = window.bootstrap ? new window.bootstrap.Modal(el) : null;
-    initialiser_datatable_prestataires();
     if(m){ m.show(); } else { el.style.display='block'; }
+    if (typeof window.ensureDataTablesAssets === 'function') {
+        window.ensureDataTablesAssets().then(initialiser_datatable_prestataires, function(error){
+            console.error('Échec du chargement des tableaux des prestataires.', error);
+            if (window.Swal && typeof window.Swal.fire === 'function') {
+                window.Swal.fire('Erreur', 'Le tableau interactif n’a pas pu être chargé.', 'error');
+            }
+            initialiser_datatable_prestataires();
+        });
+        return;
+    }
+    initialiser_datatable_prestataires();
 }
 function alimenter_filtre_communes(communes){
     const sel = document.getElementById('filterCommune');
@@ -3132,7 +3290,7 @@ function alimenter_filtre_communes(communes){
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
-        
+
     const valeurs = Array.from(new Set((communes || [])
         .map(v => String(v || '').trim())
         .filter(Boolean)))
@@ -3277,7 +3435,7 @@ function imprimer_prestataires(){
     try{
         // RÃƒÂ©cupÃƒÂ©rer les donnÃƒÂ©es depuis DataTables si prÃƒÂ©sent, sinon via AJAX
         const buildAndPrint = (rows)=>{
-            const logoUrl = "{{ config('app.url') }}public/thm/img/logoweb.png";
+            const logoUrl = "{{ asset('thm/img/logoweb.png') }}";
             const titre = 'Liste des Prestataires';
             const now = new Date();
             const gen = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
@@ -3511,25 +3669,25 @@ async function rechercher_information_bon(){
         // DÃ©finir les labels personnalisÃ©s selon la source du bon
         let labelMontant = 'Montant total';
         let labelPartSogemad = 'Part SOGEMAD';
-        let labelPartAssurÃ© = 'Part assurÃ©';
+        let labelPartAssure = 'Part assuré';
         let labelTypeService = 'Type de service';
 
         if (bon.source_table === 'Pharmacie') {
             labelMontant = 'Montant du bon';
             labelPartSogemad = 'Montant remboursÃ©';
-            labelPartAssurÃ© = 'Montant Ã  charge';
+            labelPartAssure = 'Montant à charge';
         } else if (bon.source_table === 'Service MÃ©dical') {
             labelMontant = 'Montant du soin';
             labelPartSogemad = 'Montant remboursÃ©';
-            labelPartAssurÃ© = 'Ticket modÃ©rateur';
+            labelPartAssure = 'Ticket modérateur';
         } else if (bon.source_table === 'Analyse/Radio') {
             labelMontant = 'Montant brut';
             labelPartSogemad = 'Part SOGEMAD';
-            labelPartAssurÃ© = 'Ticket modÃ©rateur';
+            labelPartAssure = 'Ticket modérateur';
         } else if (bon.source_table === 'Consultation') {
             labelMontant = 'Montant de la consultation';
             labelPartSogemad = 'Montant pris en charge';
-            labelPartAssurÃ© = 'Non applicable';
+            labelPartAssure = 'Non applicable';
             labelTypeService = 'Type de consultation';
         }
 
@@ -3545,7 +3703,7 @@ async function rechercher_information_bon(){
                 : (bon.type_service || '-') },
             { label: labelMontant, value: bon.montant ? (Number(bon.montant).toLocaleString('fr-FR') + ' FCFA') : '-' },
             { label: labelPartSogemad, value: bon.part_sogemad ? (Number(bon.part_sogemad).toLocaleString('fr-FR') + ' FCFA') : '-' },
-            { label: labelPartAssurÃ©, value: bon.part_assure ? (Number(bon.part_assure).toLocaleString('fr-FR') + ' FCFA') : '-' },
+            { label: labelPartAssure, value: bon.part_assure ? (Number(bon.part_assure).toLocaleString('fr-FR') + ' FCFA') : '-' },
             { label: 'Statut', value: bon.statut || '-' }
         ];
 

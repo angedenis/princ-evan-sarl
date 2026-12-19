@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="625" height="595" viewBox="0 0 625 595" fill="none">
   <defs>
     <linearGradient id="canvas" x1="30" y1="20" x2="590" y2="580" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFAFA"/>
-      <stop offset="1" stop-color="#FFF1F1"/>
+      <stop stop-color="#F8FBFF"/>
+      <stop offset="1" stop-color="#EFF6FF"/>
     </linearGradient>
     <linearGradient id="tooth-fill" x1="0" y1="-16" x2="0" y2="16" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#FFF4F4"/>
+      <stop offset="1" stop-color="#E8F0FF"/>
     </linearGradient>
     <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="170%">
-      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#A90F16" flood-opacity=".12"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#1D4ED8" flood-opacity=".12"/>
     </filter>
     <g id="tooth" filter="url(#soft-shadow)">
-      <path d="M-10-8C-12-14-6-17 0-12C6-17 12-14 10-8C8-3 8 1 6 7C5 12 2 15 0 8C-2 15-5 12-6 7C-8 1-8-3-10-8Z" fill="url(#tooth-fill)" stroke="#D71920" stroke-width="1.7" stroke-linejoin="round"/>
-      <path d="M-4-7C-2-9 2-9 4-7" stroke="#E7A5A8" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M-10-8C-12-14-6-17 0-12C6-17 12-14 10-8C8-3 8 1 6 7C5 12 2 15 0 8C-2 15-5 12-6 7C-8 1-8-3-10-8Z" fill="url(#tooth-fill)" stroke="#2563EB" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M-4-7C-2-9 2-9 4-7" stroke="#93C5FD" stroke-width="1.2" stroke-linecap="round"/>
     </g>
   </defs>
-  <rect x="1" y="1" width="623" height="593" rx="22" fill="url(#canvas)" stroke="#F0D7D8" stroke-width="2"/>
-  <ellipse cx="188" cy="306" rx="146" ry="272" stroke="#F0D7D8" stroke-width="1.5" stroke-dasharray="4 7"/>
-  <ellipse cx="512" cy="306" rx="88" ry="151" stroke="#F0D7D8" stroke-width="1.5" stroke-dasharray="4 7"/>
-  <rect x="45" y="17" width="112" height="27" rx="13.5" fill="#FFF1F1"/>
-  <text x="101" y="35" text-anchor="middle" fill="#A90F16" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1">DENTITION ADULTE</text>
-  <rect x="431" y="17" width="100" height="27" rx="13.5" fill="#FFF1F1"/>
-  <text x="481" y="35" text-anchor="middle" fill="#A90F16" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1">DENTITION ENFANT</text>
-  <path d="M61 291C55 215 85 105 188 52C291 105 321 215 315 291" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
-  <path d="M61 321C55 397 85 507 188 560C291 507 321 397 315 321" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
-  <path d="M442 291C438 249 452 194 512 164C572 194 586 249 582 291" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
-  <path d="M442 321C438 363 452 418 512 448C572 418 586 363 582 321" stroke="#E7A5A8" stroke-width="2" stroke-linecap="round"/>
+  <rect x="1" y="1" width="623" height="593" rx="22" fill="url(#canvas)" stroke="#D7E5F6" stroke-width="2"/>
+  <ellipse cx="188" cy="306" rx="146" ry="272" stroke="#D7E5F6" stroke-width="1.5" stroke-dasharray="4 7"/>
+  <ellipse cx="512" cy="306" rx="88" ry="151" stroke="#D7E5F6" stroke-width="1.5" stroke-dasharray="4 7"/>
+  <rect x="45" y="17" width="112" height="27" rx="13.5" fill="#EFF6FF"/>
+  <text x="101" y="35" text-anchor="middle" fill="#1D4ED8" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1">DENTITION ADULTE</text>
+  <rect x="431" y="17" width="100" height="27" rx="13.5" fill="#EFF6FF"/>
+  <text x="481" y="35" text-anchor="middle" fill="#1D4ED8" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1">DENTITION ENFANT</text>
+  <path d="M61 291C55 215 85 105 188 52C291 105 321 215 315 291" stroke="#B7CEF3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M61 321C55 397 85 507 188 560C291 507 321 397 315 321" stroke="#B7CEF3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M442 291C438 249 452 194 512 164C572 194 586 249 582 291" stroke="#B7CEF3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M442 321C438 363 452 418 512 448C572 418 586 363 582 321" stroke="#B7CEF3" stroke-width="2" stroke-linecap="round"/>
   <g transform="translate(206 44) rotate(180)"><use href="#tooth"/></g>
   <g transform="translate(238 62) rotate(180)"><use href="#tooth"/></g>
   <g transform="translate(268 78) rotate(180)"><use href="#tooth"/></g>
@@ -79,8 +79,8 @@
   <g transform="translate(576 352)"><use href="#tooth"/></g>
   <g transform="translate(574 256) rotate(180)"><use href="#tooth"/></g>
   <g transform="translate(459 376)"><use href="#tooth"/></g>
-  <circle cx="188" cy="306" r="23" fill="#FFFFFF" stroke="#F0D7D8" stroke-width="2"/>
-  <text x="188" y="313" text-anchor="middle" fill="#D71920" font-family="Arial,sans-serif" font-size="22" font-weight="500">↻</text>
-  <circle cx="512" cy="306" r="23" fill="#FFFFFF" stroke="#F0D7D8" stroke-width="2"/>
-  <text x="512" y="313" text-anchor="middle" fill="#D71920" font-family="Arial,sans-serif" font-size="22" font-weight="500">↻</text>
+  <circle cx="188" cy="306" r="23" fill="#FFFFFF" stroke="#D7E5F6" stroke-width="2"/>
+  <text x="188" y="313" text-anchor="middle" fill="#2563EB" font-family="Arial,sans-serif" font-size="22" font-weight="500">↻</text>
+  <circle cx="512" cy="306" r="23" fill="#FFFFFF" stroke="#D7E5F6" stroke-width="2"/>
+  <text x="512" y="313" text-anchor="middle" fill="#2563EB" font-family="Arial,sans-serif" font-size="22" font-weight="500">↻</text>
 </svg>

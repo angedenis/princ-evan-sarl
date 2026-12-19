@@ -335,7 +335,7 @@ if (typeof window.lancerConsosFamilleActe !== 'function') {
 
                             <div class="header">
                                 <div class="logo">
-                                    <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo Entreprise">
+                                    <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo Entreprise">
                                 </div>
                                 <div class="header-info">
                                     <h1 class="title">État des Consommations par Actes</h1>

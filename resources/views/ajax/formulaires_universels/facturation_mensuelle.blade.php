@@ -711,6 +711,232 @@
             padding: 1rem;
         }
     }
+
+    .facturation-mensuelle {
+        --fm-ink: #2d2923;
+        --fm-muted: #766d61;
+        --fm-line: #ddd4c6;
+        --fm-primary: #b66a2c;
+        --fm-primary-dark: #8d4b1b;
+        --fm-soft: #f7efe3;
+        --fm-accent: #d29a55;
+        --fm-ring: rgba(182, 106, 44, .18);
+        --fm-focus: rgba(182, 106, 44, .24);
+    }
+
+    .facturation-mensuelle .modern-facture-card {
+        display: block;
+        margin-bottom: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .facturation-mensuelle .facturation-tabs-heading {
+        gap: 1rem;
+        margin: 0 0 1.2rem;
+        padding: 1rem 0;
+        border: 0;
+        border-bottom: 1px solid var(--fm-line);
+    }
+
+    .facturation-mensuelle .facturation-tabs-heading-icon {
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
+        border: 0;
+        border-radius: 3px;
+        background: var(--fm-primary);
+        color: #fff;
+    }
+
+    .facturation-mensuelle .facturation-tabs-heading h2 {
+        font-size: 1.2rem;
+        letter-spacing: -.02em;
+    }
+
+    .facturation-mensuelle .facturation-tabs-heading p {
+        font-size: .88rem;
+    }
+
+    .facturation-mensuelle .modern-facture-tabs .nav-tabs {
+        grid-column: 1;
+        grid-row: 2;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 1.4rem;
+        margin: 0 0 1rem;
+        padding: 0;
+        overflow-x: auto;
+        border: 0;
+        border-bottom: 1px solid var(--fm-line);
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .facturation-mensuelle .modern-facture-tabs .nav-link {
+        width: auto;
+        min-height: 48px;
+        gap: .55rem;
+        padding: .55rem .1rem;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--fm-muted);
+        font-size: .78rem;
+        white-space: nowrap;
+    }
+
+    .facturation-mensuelle .modern-facture-tabs .nav-link.active {
+        border: 0;
+        border-bottom: 3px solid var(--fm-primary);
+        border-radius: 0;
+        background: transparent !important;
+        color: var(--fm-primary-dark) !important;
+        box-shadow: none !important;
+    }
+
+    .facturation-mensuelle .modern-facture-tabs .facturation-tab-icon {
+        width: 30px;
+        height: 30px;
+        flex-basis: 30px;
+        border-radius: 2px;
+        background: var(--fm-soft) !important;
+        color: var(--fm-primary-dark) !important;
+    }
+
+    .facturation-mensuelle .modern-facture-tabs .nav-link.active .facturation-tab-icon {
+        background: var(--fm-primary) !important;
+        color: #fff !important;
+    }
+
+    .facturation-mensuelle .modern-facture-tabs .tab-content {
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .facturation-mensuelle .facturation-period-intro {
+        gap: 1rem;
+        margin-bottom: 0;
+        padding: 1.2rem 1.35rem;
+        border: 0;
+        border-left: 4px solid var(--fm-primary);
+        border-radius: 0;
+        background: #f3eadc;
+    }
+
+    .facturation-mensuelle .facturation-period-intro-icon {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        border: 0;
+        border-radius: 2px;
+        background: #fff;
+    }
+
+    .facturation-mensuelle .facturation-period-intro h3 {
+        font-size: 1rem;
+    }
+
+    .facturation-mensuelle .facturation-period-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, .75fr) minmax(220px, .8fr);
+        gap: 1rem;
+        margin-top: 1rem;
+        padding: 1.35rem;
+        border: 1px solid var(--fm-line);
+        border-radius: 0;
+        background: #fff;
+        box-shadow: 0 5px 16px rgba(61, 47, 31, .035);
+    }
+
+    .facturation-mensuelle .modern-facture-label {
+        color: var(--fm-muted);
+        font-size: .75rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .facturation-mensuelle .form-select,
+    .facturation-mensuelle .select2-container--default .select2-selection--single {
+        min-height: 48px;
+        border-color: var(--fm-line) !important;
+        border-radius: 3px;
+        background-color: #fff !important;
+        box-shadow: none;
+    }
+
+    .facturation-mensuelle .select2-container--default .select2-selection--single {
+        height: 48px;
+    }
+
+    .facturation-mensuelle .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 46px;
+    }
+
+    .facturation-mensuelle .modern-facture-btn {
+        min-height: 48px;
+        border: 0;
+        border-radius: 3px;
+        background: var(--fm-primary);
+        box-shadow: none;
+        color: #fff;
+    }
+
+    .facturation-mensuelle .modern-facture-btn:hover {
+        transform: none;
+        background: var(--fm-primary-dark);
+        box-shadow: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .facturation-mensuelle .modern-facture-card {
+            padding: 0;
+        }
+
+        .facturation-mensuelle .facturation-tabs-heading {
+            grid-column: 1;
+        }
+
+        .facturation-mensuelle .modern-facture-tabs .nav-tabs {
+            grid-row: 2;
+            flex-direction: row;
+            gap: 1rem;
+            padding: 0;
+            border-bottom: 1px solid var(--fm-line);
+        }
+
+        .facturation-mensuelle .modern-facture-tabs .nav-item {
+            flex: 0 0 auto;
+        }
+
+        .facturation-mensuelle .modern-facture-tabs .nav-link {
+            min-height: 48px;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            background: transparent;
+        }
+
+        .facturation-mensuelle .modern-facture-tabs .nav-link.active {
+            border: 0;
+            border-bottom: 3px solid var(--fm-primary);
+        }
+
+        .facturation-mensuelle .modern-facture-tabs .tab-content {
+            grid-row: 3;
+        }
+
+        .facturation-mensuelle .facturation-period-grid {
+            grid-template-columns: 1fr;
+            padding: 1rem;
+        }
+    }
 </style>
 @php
     use App\Models\All_model; $all_model = new All_model();
@@ -719,6 +945,7 @@
     $profil_facturation = (string) session()->get('userdata')['user_profil'];
     $theme_clinique = in_array($profil_facturation, ['13', '14'], true);
     $theme_pharmacie = $profil_facturation === '12';
+    $theme_dentaire_optique = in_array($profil_facturation, ['16', '17'], true);
 @endphp
 
 <div class="container-xxl flex-grow-1 container-p-y facturation-mensuelle{{ $theme_clinique ? ' facturation-clinique' : '' }}{{ $theme_pharmacie ? ' facturation-pharmacie' : '' }}">
@@ -728,24 +955,7 @@
         <span>{{$bandeau}}</span>
     </nav> --}}
 
-    <header class="facturation-header">
-        <div class="facturation-title-group">
-            <div class="facturation-title-icon" aria-hidden="true">
-                <i class="ti ti-report-money"></i>
-            </div>
-            <div>
-                <span class="facturation-eyebrow">Gestion des prestations</span>
-                <h1>{{$bandeau}}</h1>
-                <p>Consultez, préparez et imprimez vos factures selon la période choisie.</p>
-            </div>
-        </div>
-        {{-- @if(session()->get('userdata')['facture_email'] == '1')
-            <div class="facturation-email-note" role="status">
-                <i class="ti ti-send" aria-hidden="true"></i>
-                <span>Après validation, votre bordereau sera automatiquement envoyé par email à SOGEMAD.</span>
-            </div>
-        @endif --}}
-    </header>
+
 
     <div class="col-xl-12 facturation-content">
     <div class="modern-facture-card modern-facture-tabs nav-align-top nav-tabs-shadow mb-4{{ $theme_pharmacie ? ' facturation-pharmacie-card' : '' }}">
@@ -765,7 +975,7 @@
         </div>
     </div>
     <ul class="nav nav-tabs nav-fill" role="tablist">
-        @if((session()->get('userdata')['user_profil'] == '13')||(session()->get('userdata')['user_profil'] == '14'))
+        @if($theme_clinique)
         <!-- CLINIQUE -->
         <li class="nav-item" role="presentation">
             <button onclick="appelle_formulaire_facturation_mensuelle('facturation_externe');" type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#facturation_externe" aria-controls="facturation_externe" aria-selected="true">
@@ -785,19 +995,8 @@
         </li>
         @endif
 
-        @if(session()->get('userdata')['user_profil'] == '12')
-        <!-- PHARMACIE -->
-        <li class="nav-item" role="presentation">
-            <button onclick="appelle_formulaire_facturation_mensuelle('bon_non_complementaires');" type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#bon_non_complementaires" aria-controls="bon_non_complementaires" aria-selected="true">
-                <span class="facturation-tab-icon" aria-hidden="true">
-                    <i class="tf-icons ti ti-shopping-cart ti-xs"></i>
-                </span>
-                <strong>FACTURATION DES BONS SIMPLES</strong>
-            </button>
-        </li>
-        @endif
 
-        @if((session()->get('userdata')['user_profil'] == '16')||(session()->get('userdata')['user_profil'] == '17'))
+        @if($theme_dentaire_optique)
         <!-- CABINETS DENTAIRES & OPTIQUES -->
         <li class="nav-item" role="presentation">
             <button onclick="appelle_formulaire_facturation_mensuelle('dentaire_optique');" type="button" class="nav-link active" role="tab" data-bs-toggle="tab" data-bs-target="#dentaire_optique" aria-controls="dentaire_optique" aria-selected="true">
@@ -810,18 +1009,18 @@
         @endif
       </ul>
       <div class="tab-content">
-        @if((session()->get('userdata')['user_profil'] == '13')||(session()->get('userdata')['user_profil'] == '14'))
+        @if($theme_clinique)
         <!-- CLINIQUE -->
         <div class="tab-pane fade active show" id="facturation_externe" role="tabpanel"></div>
         <div class="tab-pane fade" id="facturation_interne" role="tabpanel"></div>
         @endif
 
-        @if(session()->get('userdata')['user_profil'] == '12')
+        @if($theme_pharmacie)
         <!-- PHARMACIE -->
         <div class="tab-pane fade active show" id="bon_non_complementaires" role="tabpanel"></div>
         @endif
 
-        @if((session()->get('userdata')['user_profil'] == '16')||(session()->get('userdata')['user_profil'] == '17'))
+        @if($theme_dentaire_optique)
         <!-- CABINETS DENTAIRES & OPTIQUES -->
         <div class="tab-pane fade active show" id="dentaire_optique" role="tabpanel">
             <div class="facturation-period-intro" role="status">
@@ -919,13 +1118,13 @@
 </div>
 <input type="hidden" id="input_facture_email" value="{{session()->get('userdata')['facture_email']}}">
 <script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
-@if(in_array($profil_facturation, ['13', '14'], true))
+@if($theme_clinique)
 <script>
     $(function() {
         appelle_formulaire_facturation_mensuelle('facturation_externe');
     });
 </script>
-@elseif($profil_facturation === '12')
+@elseif($theme_pharmacie)
 <script>
     $(function() {
         appelle_formulaire_facturation_mensuelle('bon_non_complementaires');

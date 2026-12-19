@@ -412,6 +412,3 @@
 </div>
 <!--/ Modal première connexion (chagement du mot de passe par defaut) -->
 
-<button id="btn_modal_push_courrier_pharmacie" type="button" class="btn btn-primary d-none" data-bs-toggle="modal" data-bs-target="#fullscreenModal" style="display: none;"></button>
-<!-- Modal -->
-

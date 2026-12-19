@@ -110,7 +110,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="{{ config('app.url') }}public/thm/img/logoweb.png" alt="Logo">
+            <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
             <div></div>
         </div>
 

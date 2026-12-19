@@ -105,7 +105,7 @@
 				$color = $i % 2 == 0 ? "info" :"default";
 				//print_r ($row);
 				echo "<tr class=$color>
-					<td><input type='radio' onClick=\"$('#codgarans').val('".$rowl->codgaran."');$('#libgarans').val('".$row->codtypgar."');var tauxpol =".$row->tauxpol.";var tauxpub =".$row->tauxpub.";$('#mtjour').val('$mtjour'); $('#mtjnf').val('$mtnjnf'); $('#mtprof').val('$mtprof'); var codtypets =".$codtypets.";  if (codtypets == 1){ $('#taux').val(tauxpol);} else if (codtypets == 2){ $('#taux').val(tauxpub);}  else if (codtypets == 5){ $('#taux').val('$tauxph');}\" required name='garantie'  class='checkbox' value=''
+					<td><input type='radio' onClick=\"$('#codgarans').val('".$rowl->codgaran."');$('#libgarans').val(".htmlspecialchars(json_encode(trim((string) $rowl->libgaran)), ENT_QUOTES).");var tauxpol =".$row->tauxpol.";var tauxpub =".$row->tauxpub.";$('#mtjour').val('$mtjour'); $('#mtjnf').val('$mtnjnf'); $('#mtprof').val('$mtprof'); var codtypets =".$codtypets.";  if (codtypets == 1){ $('#taux').val(tauxpol);} else if (codtypets == 2){ $('#taux').val(tauxpub);}  else if (codtypets == 5){ $('#taux').val('$tauxph');}\" required name='garantie'  class='checkbox' value=''
 					"; if($codgaran==$rowl->codgaran){ echo 'checked'; } echo "></td>
 					<input type='hidden' name='lib'  value='".$row->codtypgar."' >
 					<td>".$rowl->codgaran."</td>
@@ -145,7 +145,7 @@
 				$color = $i % 2 == 0 ? "info" :"default";
 				//print_r ($row);
 				echo "<tr class=$color>
-				<td><input type='radio' onClick=\"$('#codgarans').val('".$rowl->codgaran."');$('#libgarans').val('".$row->codtypgar."');var tauxpol =".$row->tauxpol.";var tauxpub =".$row->tauxpub.";$('#mtjour').val('$mtjour'); $('#mtjnf').val('$mtnjnf'); $('#mtprof').val('$mtprof'); var codtypets =".$codtypets.";  if (codtypets == 1){ $('#taux').val(tauxpol);} else if (codtypets == 2){ $('#taux').val(tauxpub);} else if (codtypets == 5){ $('#taux').val('$tauxph');} \" required name='garantie'  class='checkbox' value=''
+				<td><input type='radio' onClick=\"$('#codgarans').val('".$rowl->codgaran."');$('#libgarans').val(".htmlspecialchars(json_encode(trim((string) $rowl->libgaran)), ENT_QUOTES).");var tauxpol =".$row->tauxpol.";var tauxpub =".$row->tauxpub.";$('#mtjour').val('$mtjour'); $('#mtjnf').val('$mtnjnf'); $('#mtprof').val('$mtprof'); var codtypets =".$codtypets.";  if (codtypets == 1){ $('#taux').val(tauxpol);} else if (codtypets == 2){ $('#taux').val(tauxpub);} else if (codtypets == 5){ $('#taux').val('$tauxph');} \" required name='garantie'  class='checkbox' value=''
 				"; if($codgaran==$rowl->codgaran){ echo 'checked'; } echo " ></td>
 				<input type='hidden' name='lib'  value='".$row->codtypgar."' >
 				<td>".$rowl->codgaran."</td>
@@ -190,7 +190,7 @@
 					$color = $i % 2 == 0 ? "info" :"default";
 					$libgarans = trim($row->codtypgar).'-'.trim($rowl->codgaran);
 					echo "<tr class=$color>
-					<td><input type='radio' onClick=\"$('#codgarans').val('".$rowl->codgaran."');$('#libgarans').val('".$libgarans."');var tauxpol =".$row->tauxpol.";var tauxpub =".$row->tauxpub.";$('#mtjour').val('".$mtjour."'); $('#mtjnf').val('".$mtnjnf."'); $('#mtprof').val('".$mtprof."'); var codtypets =".$codtypets.";  if (codtypets == 1){ $('#taux').val(tauxpol);} else if (codtypets == 2){ $('#taux').val(tauxpub);}  else if (codtypets == 5){ $('#taux').val('".$tauxph."');}\" required name='garantie'  class='checkbox' value=''
+					<td><input type='radio' onClick=\"$('#codgarans').val('".$rowl->codgaran."');$('#libgarans').val(".htmlspecialchars(json_encode(trim((string) $rowl->libgaran)), ENT_QUOTES).");var tauxpol =".$row->tauxpol.";var tauxpub =".$row->tauxpub.";$('#mtjour').val('".$mtjour."'); $('#mtjnf').val('".$mtnjnf."'); $('#mtprof').val('".$mtprof."'); var codtypets =".$codtypets.";  if (codtypets == 1){ $('#taux').val(tauxpol);} else if (codtypets == 2){ $('#taux').val(tauxpub);}  else if (codtypets == 5){ $('#taux').val('".$tauxph."');}\" required name='garantie'  class='checkbox' value=''
 					"; if($codgaran==$rowl->codgaran){ echo 'checked'; } echo "></td>
 					<input type='hidden' name='lib'  value='".$row->codtypgar."' >
 					<td>".$rowl->codgaran."</td>

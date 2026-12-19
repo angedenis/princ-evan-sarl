@@ -5,10 +5,10 @@
     .dental-treatment-list {
         --dental-list-ink: #303844;
         --dental-list-muted: #727d89;
-        --dental-list-line: #f0d7d8;
-        --dental-list-accent: #d71920;
-        --dental-list-accent-dark: #a90f16;
-        --dental-list-tint: #fff1f1;
+        --dental-list-line: #d7e5f6;
+        --dental-list-accent: #2563eb;
+        --dental-list-accent-dark: #1d4ed8;
+        --dental-list-tint: #eff6ff;
         margin-top: 22px;
     }
 
@@ -30,6 +30,12 @@
         color: var(--dental-list-ink);
         font-size: 1rem;
         font-weight: 760;
+    }
+
+    .dental-treatment-list__description {
+        margin: 5px 0 0 47px;
+        color: var(--dental-list-muted);
+        font-size: 0.77rem;
     }
 
     .dental-treatment-list__title-icon {
@@ -62,7 +68,7 @@
         border-top: 3px solid var(--dental-list-accent);
         border-radius: 15px;
         background: #fff;
-        box-shadow: 0 10px 28px rgba(106, 20, 26, 0.06);
+        box-shadow: 0 10px 28px rgba(37, 99, 235, 0.07);
     }
 
     .dental-treatment-list__rates {
@@ -71,7 +77,7 @@
         gap: 9px;
         padding: 13px 16px;
         border-bottom: 1px solid var(--dental-list-line);
-        background: #fffafa;
+        background: #f7faff;
     }
 
     .dental-treatment-list__rate {
@@ -93,64 +99,121 @@
     }
 
     .dental-treatment-list__table-wrap {
-        overflow-x: auto;
+        overflow: visible;
+        padding: 16px;
     }
 
     .dental-treatment-list__table {
+        display: block;
         width: 100%;
         margin: 0;
-        border-collapse: separate;
-        border-spacing: 0;
     }
 
-    .dental-treatment-list__table thead th {
-        padding: 12px 15px;
-        border: 0;
-        border-bottom: 1px solid var(--dental-list-line);
-        background: #fff8f8;
-        color: var(--dental-list-accent-dark);
-        font-size: 0.67rem;
-        font-weight: 750;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
+    .dental-treatment-list__table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
         white-space: nowrap;
     }
 
-    .dental-treatment-list__table tbody td {
-        padding: 14px 15px;
-        border-bottom: 1px solid #f4eded;
+    .dental-treatment-list__table tbody {
+        display: grid;
+        gap: 10px;
+    }
+
+    .dental-treatment-list__table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content max-content 40px;
+        grid-template-areas:
+            "dent cotation montant action"
+            "acte cotation montant action";
+        align-items: center;
+        gap: 5px 14px;
+        padding: 12px 14px;
+        border: 1px solid var(--dental-list-line);
+        border-radius: 12px;
         background: #fff;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+
+    .dental-treatment-list__table tbody tr:hover {
+        transform: translateY(-1px);
+        border-color: #b7cef3;
+        box-shadow: 0 7px 18px rgba(37, 99, 235, 0.08);
+    }
+
+    .dental-treatment-list__table tbody td {
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
         color: #48515d;
         font-size: 0.83rem;
         vertical-align: middle;
     }
 
-    .dental-treatment-list__table tbody tr:last-child td {
-        border-bottom: 0;
+    .dental-treatment-list__table tbody td:nth-child(1) {
+        display: flex;
+        align-items: center;
+        grid-area: dent;
+        min-width: 0;
     }
 
-    .dental-treatment-list__table tbody tr:hover td {
-        background: #fffafa;
+    .dental-treatment-list__table tbody td:nth-child(2) { grid-area: acte; }
+    .dental-treatment-list__table tbody td:nth-child(3) { grid-area: cotation; }
+    .dental-treatment-list__table tbody td:nth-child(4) { grid-area: montant; }
+    .dental-treatment-list__table tbody td:nth-child(5) { grid-area: action; }
+
+    .dental-treatment-list__table tbody td[data-label] {
+        display: grid;
+        gap: 3px;
+    }
+
+    .dental-treatment-list__table tbody td[data-label]::before {
+        content: attr(data-label);
+        color: var(--dental-list-muted);
+        font-size: 0.62rem;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
     }
 
     .dental-treatment-list__tooth {
         display: inline-flex;
-        min-width: 46px;
+        max-width: 100%;
         min-height: 34px;
         align-items: center;
         justify-content: center;
         padding: 5px 9px;
-        border: 1px solid #f0d7d8;
+        border: 1px solid #d7e5f6;
         border-radius: 8px;
         background: var(--dental-list-tint);
         color: var(--dental-list-accent-dark);
         font-size: 0.78rem;
         font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .dental-treatment-list__sequence {
+        display: inline-grid;
+        width: 26px;
+        height: 26px;
+        flex: 0 0 26px;
+        place-items: center;
+        margin-right: 8px;
+        border-radius: 50%;
+        background: #e8f0ff;
+        color: var(--dental-list-accent-dark);
+        font-size: 0.7rem;
+        font-weight: 800;
     }
 
     .dental-treatment-list__procedure {
         color: var(--dental-list-ink);
         font-weight: 650;
+        overflow-wrap: anywhere;
     }
 
     .dental-treatment-list__code {
@@ -177,7 +240,7 @@
         width: 34px;
         height: 34px;
         place-items: center;
-        border: 1px solid #f0d7d8;
+        border: 1px solid #d7e5f6;
         border-radius: 8px;
         background: #fff;
         color: var(--dental-list-accent-dark);
@@ -190,11 +253,29 @@
         color: var(--dental-list-accent-dark);
     }
 
-    .dental-treatment-list__total td {
-        padding: 16px 15px;
-        border-top: 1px solid var(--dental-list-line);
-        background: #fff6f6;
+    .dental-treatment-list__table tfoot {
+        display: block;
+        margin-top: 12px;
     }
+
+    .dental-treatment-list__total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1px solid #cbdcf5;
+        border-radius: 12px;
+        background: #eff6ff;
+    }
+
+    .dental-treatment-list__total td {
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .dental-treatment-list__total td:last-child { text-align: right; }
 
     .dental-treatment-list__total-label {
         color: #59636f;
@@ -254,7 +335,7 @@
         padding: 16px 18px;
         border: 1px solid var(--dental-list-line);
         border-radius: 14px;
-        background: linear-gradient(110deg, #fff 0%, #fff8f8 100%);
+        background: linear-gradient(110deg, #fff 0%, #f7faff 100%);
     }
 
     #boutons_envoi_demande_dentaire .dental-submit-button {
@@ -270,7 +351,7 @@
         color: #fff;
         font-size: 0.83rem;
         font-weight: 700;
-        box-shadow: 0 8px 18px rgba(169, 15, 22, 0.18);
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.16);
         transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
@@ -279,11 +360,22 @@
         border-color: var(--dental-list-accent-dark);
         background: var(--dental-list-accent-dark);
         color: #fff;
-        box-shadow: 0 10px 22px rgba(169, 15, 22, 0.24);
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
     }
 
     @media (max-width: 767.98px) {
-        .dental-treatment-list__table { min-width: 640px; }
+        .dental-treatment-list__table-wrap { padding: 12px; }
+        .dental-treatment-list__table tbody tr {
+            grid-template-columns: minmax(0, 1fr) max-content 36px;
+            grid-template-areas:
+                "dent montant action"
+                "acte montant action"
+                "cotation montant action";
+            gap: 7px 10px;
+            padding: 12px;
+        }
+        .dental-treatment-list__amount { font-size: 0.8rem; }
+        .dental-treatment-list__total { align-items: flex-start; }
         #boutons_envoi_demande_dentaire { align-items: stretch; flex-direction: column; }
         #boutons_envoi_demande_dentaire .dental-submit-button { width: 100%; }
     }
@@ -291,11 +383,14 @@
 
 <section class="dental-treatment-list" aria-labelledby="dental-treatment-list-title">
     <div class="dental-treatment-list__heading">
-        <h2 id="dental-treatment-list-title" class="dental-treatment-list__title">
-            <span class="dental-treatment-list__title-icon"><i class="ti ti-list-check" aria-hidden="true"></i></span>
-            Dents et traitements ajoutés
-        </h2>
-        <span class="dental-treatment-list__count">{{count($donnees)}} acte(s)</span>
+        <div>
+            <h2 id="dental-treatment-list-title" class="dental-treatment-list__title">
+                <span class="dental-treatment-list__title-icon"><i class="ti ti-list-check" aria-hidden="true"></i></span>
+                Plan de soins en cours
+            </h2>
+            <p class="dental-treatment-list__description">Les actes sélectionnés, leur cotation et leur montant.</p>
+        </div>
+        <span class="dental-treatment-list__count">{{count($donnees)}} acte{{count($donnees) > 1 ? 's' : ''}}</span>
     </div>
 
     <div class="dental-treatment-list__panel">
@@ -324,10 +419,13 @@
                 <tbody>
                     @foreach($donnees as $value)
                     <tr>
-                        <td><span class="dental-treatment-list__tooth">{{$value->nomdent}}</span></td>
-                        <td class="dental-treatment-list__procedure">{{$all_model->get_field_by_id('liste_soins_dentaire', 'traitement', 'id', $value->traitementdent)}}</td>
-                        <td><span class="dental-treatment-list__code">{{$value->cotation}}</span></td>
-                        <td class="dental-treatment-list__amount">{{number_format($value->montant, 0, ',', '.')}} FCFA</td>
+                        <td>
+                            <span class="dental-treatment-list__sequence">{{$loop->iteration}}</span>
+                            <span class="dental-treatment-list__tooth">{{$value->nomdent}}</span>
+                        </td>
+                        <td data-label="Traitement" class="dental-treatment-list__procedure">{{$all_model->get_field_by_id('liste_soins_dentaire', 'traitement', 'id', $value->traitementdent)}}</td>
+                        <td data-label="Cotation"><span class="dental-treatment-list__code">{{$value->cotation}}</span></td>
+                        <td data-label="Montant" class="dental-treatment-list__amount">{{number_format($value->montant, 0, ',', '.')}} FCFA</td>
                         <td class="text-center">
                             <button onclick="supprime_la_ligne('denttemp', 'id', '{{$value->id}}');" type="button" class="dental-treatment-list__remove" title="Supprimer ce traitement" aria-label="Supprimer le traitement de la dent {{$value->nomdent}}">
                                 <i class="ti ti-trash" aria-hidden="true"></i>
@@ -351,12 +449,12 @@
         <div class="dental-treatment-list__submit-note">
             <i class="ti ti-shield-check" aria-hidden="true"></i>
             <span>
-                <strong>Demande prête à être envoyée</strong>
-                <small>Vérifiez le montant total avant de confirmer.</small>
+                <strong>Le plan est prêt</strong>
+                <small>Vérifiez les actes et le montant total avant l’envoi.</small>
             </span>
         </div>
         <button onclick="envoyer_demande_dentaire();" type="button" class="dental-submit-button">
-            Envoyer la demande
+            Confirmer le plan de soins
             <i class="ti ti-send" aria-hidden="true"></i>
         </button>
     </div>

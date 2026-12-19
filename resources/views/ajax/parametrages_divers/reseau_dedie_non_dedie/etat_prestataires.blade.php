@@ -31,7 +31,7 @@
         <div class="brand-header">
             <div>
                 <div class="brand-title">
-                    <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo" style="width: 130px; height: 50px; border-radius: 5px;">
+                    <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" style="width: 130px; height: 50px; border-radius: 5px;">
                 </div>
                 {{-- <small class="text-muted">Abidjan, le {{ date('d/m/Y') }}</small> --}}
             </div>

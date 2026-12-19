@@ -107,6 +107,7 @@
                             $un_bon_sans_montant = 'non';
                             $tous_factures = true;
                             $liste_numreceps = [];
+                            $total_a_facturer = 0;   // seuls les bons pas encore facturés sont envoyés à la validation
                         @endphp
                         @foreach($numbons as $value)
                             @php
@@ -142,7 +143,7 @@
                                     <td colspan="5"><center><span class="custom-badge-client">{{$nomcli_donnees}}</span></center></td>
                                 </tr>
                             @endif
-                            <tr>
+                            <tr @if($facture_donnees != 1) class="invoice-bon-row" data-bon-source="prischar" data-bon-numbon="{{ $numbon_donnees }}" @endif>
                                 <td>
                                     <span style="width: 100%; font-size: 11pt;">{{$numbon_donnees}}</span>
                                     @if($facture_donnees == 1)
@@ -159,8 +160,10 @@
                                 $numcli = $numcli_donnees;
                                 $nomcli1 = $nomcli_donnees;
                                 $total = $total + $montant_donnees;
+                                if ($facture_donnees != 1) { $total_a_facturer += (float) $montant_donnees; }
                             @endphp
                         @endforeach
+                        @php $total_a_facturer = (int) round($total_a_facturer); @endphp
                         @php $total_cumul = $total_cumul + $total; @endphp
                         <tr>
                             <td colspan="1"></td>
@@ -203,14 +206,14 @@
             <label for="montant_facture_presta" class="form-label" style="font-size: 12pt;"><strong style="font-size: 12pt;">MONTANT DE VOTRE FACTURE * :</strong></label>
         </div>
         <div style="margin-bottom: 5px;" class="fw-medium col-md-3">
-            <input style="color: red; font-weight: bold; font-size: 12pt; margin-right: 5px;" class="form-control champ_positif" type="number" id="montant_facture_presta" placeholder="Saisir le montant de la facture ici" value="{{$total_cumul}}">
+            <input style="color: red; font-weight: bold; font-size: 12pt; margin-right: 5px;" class="form-control champ_positif" type="number" id="montant_facture_presta" placeholder="Saisir le montant de la facture ici" value="{{$total_a_facturer}}">
         </div>
         <div class="mb-3"></div>
         <div class="card-body">
         <div id="" style="background: #d9d9d9; border-radius: 10px; width: 100%;">
             <br>
             <center>
-                <button onclick="valider_imprimer_facture_mensuelle('{{$total_cumul}}');" type="button" class="btn btn-success custom-btn-main waves-effect">
+                <button onclick="valider_imprimer_facture_mensuelle('{{$total_a_facturer}}');" type="button" class="btn btn-success custom-btn-main waves-effect">
                     <i class="ti ti-printer ti-xs"></i>
                     &nbsp; Valider & imprimer la facture
                 </button>
@@ -310,3 +313,5 @@
         });
     }
 </script>
+
+@include('ajax.facturation_mensuelle._script_validation_facture')

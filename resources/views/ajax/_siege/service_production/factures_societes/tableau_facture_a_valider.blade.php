@@ -1,225 +1,113 @@
-<?php
-    use Illuminate\Support\Facades\Session;
-    use App\Models\All_model;
-    $all_model = new All_model();
-
-    $libelle_periode = "";
-    if($periode == 1){$libelle_periode = "MENSUELLE";}
-    if($periode == 3){$libelle_periode = "TRIMESTRIELLE";}
-    if($periode == 6){$libelle_periode = "SEMESTRIELLE";}
-    if($periode == 12){$libelle_periode = "ANNUELLE";}
+@php
+    $libelles_periodes = [1 => 'mensuelle', 3 => 'trimestrielle', 6 => 'semestrielle', 12 => 'annuelle'];
+    $libelle_periode = $libelles_periodes[(int) $periode] ?? '';
+    $noms_mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    $f = fn ($n) => number_format((float) $n, 0, ',', '.');
 
     $effectif_actif = 0;
     $effectif_retrait = 0;
-
-    $total_cotisation = 0;
-    $cumul_cotisation = 0;
-
     $cumul_cotisation = 0;
     $cumul_surcotisation = 0;
     $cumul_adhesion = 0;
-    $cumul_total_cotisation = 0;
-?>
-<style>
-    .modern-table-card {
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 4px 24px rgba(91,204,246,0.10), 0 1.5px 6px rgba(0,0,0,0.08);
-        border: 2px solid #5bccf6;
-        padding: 1.5rem 1rem;
-        margin-bottom: 1.5rem;
-    }
-    .modern-table th, .modern-table td {
-        vertical-align: middle !important;
-        font-size: 1rem;
-    }
-    .modern-table thead th {
-        background: #f8fafc;
-        color: #073460;
-        font-weight: 700;
-        border-bottom: 2px solid #5bccf6;
-    }
-    .modern-table .badge {
-        font-size: 1em;
-        padding: 0.5em 1em;
-        border-radius: 8px;
-        font-weight: 500;
-    }
-    .modern-table .badge-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        display: inline-block;
-        margin-right: 0.5em;
-    }
-    @media (max-width: 768px) {
-        .modern-table-card {
-            padding: 0.5rem 0.2rem;
-            border-radius: 6px;
-        }
-        .modern-table th, .modern-table td {
-            font-size: 0.95rem;
+    $lignes = [];
+
+    // Frais supplémentaires déjà saisis puis assurés de la société ; un assuré retiré n'est pas facturé
+    foreach ([$donnees_frais_supplementaires, $donnees_facture_societes] as $groupe) {
+        foreach ($groupe as $value) {
+            $actif = ($value->datret == '0000-00-00') || ($value->datret == '');
+            $cotisation = $actif ? $value->primbase * $periode : 0;
+            $surcotisation = $actif ? ($value->montmajautre + $value->montmaj + ($value->majoration_acpci ?? 0)) * $periode : 0;
+            $adhesion = $actif ? $value->adhesion : 0;
+            $cumul_cotisation += $cotisation;
+            $cumul_surcotisation += $surcotisation;
+            $cumul_adhesion += $adhesion;
+            $actif ? $effectif_actif++ : $effectif_retrait++;
+            $lignes[] = (object) [
+                'actif' => $actif, 'retrait' => $actif ? '' : date_fr($value->datret),
+                'nom' => $value->nomassure, 'produit' => $value->libprod,
+                'cotisation' => $cotisation, 'surcotisation' => $surcotisation, 'adhesion' => $adhesion,
+                'total' => $cotisation + $surcotisation + $adhesion,
+            ];
         }
     }
-</style>
-<div class="row modern-table-card" style="overflow:auto; width:100%;">
-    <div class="table-responsive">
-        <table id="tableau_facture" class="table table-striped modern-table align-middle">
+    $montant_facture = $cumul_cotisation + $cumul_surcotisation + $cumul_adhesion;
+@endphp
+
+@if(count($lignes) === 0)
+    <div class="rg-vide"><i class="ti ti-users"></i><strong>Aucun assuré à facturer</strong><span>Cette société n'a aucun assuré principal enregistré.</span></div>
+@else
+    {{-- Récapitulatif avant la liste : le montant et la création restent visibles sans défiler --}}
+    <div class="fs-recap">
+        <div class="fs-recap-total">
+            <small>Montant de la facture {{ $libelle_periode }}</small>
+            <strong>{{ $f($montant_facture) }} <span>F CFA</span></strong>
+        </div>
+        <dl class="fs-recap-detail">
+            <div><dt>Cotisations</dt><dd>{{ $f($cumul_cotisation) }}</dd></div>
+            <div><dt>Surcotisations</dt><dd>{{ $f($cumul_surcotisation) }}</dd></div>
+            <div><dt>Droits d'adhésion</dt><dd>{{ $f($cumul_adhesion) }}</dd></div>
+            <div><dt>Assurés facturés</dt><dd>{{ $f($effectif_actif) }}</dd></div>
+        </dl>
+    </div>
+
+    @if($montant_facture != 0)
+        <div class="fs-validation">
+            <div class="rg-field">
+                <label for="mois_facture" class="form-label">{{ $periode == 1 ? 'Mois de la facture' : 'Premier mois de la facture' }} <span class="required">*</span></label>
+                <select id="mois_facture" class="select2 form-select">
+                    <option value="0">Sélectionnez le mois</option>
+                    @foreach($noms_mois as $i => $nom)
+                        <option value="{{ $i + 1 }}">{{ $nom }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="button" class="rg-btn" onclick="fs_confirmer_facture();"><i class="ti ti-check" aria-hidden="true"></i> Créer la facture</button>
+        </div>
+    @else
+        <div class="fs-note"><i class="ti ti-info-circle" aria-hidden="true"></i> Le montant est nul : la facture ne peut pas être créée. Vérifiez les tarifs de base.</div>
+    @endif
+
+    <div class="fs-outils">
+        <div class="fs-filtres" role="group" aria-label="Filtrer les assurés">
+            <button type="button" class="fs-filtre active" data-filtre="actif" aria-pressed="true">Facturés <b>{{ $f($effectif_actif) }}</b></button>
+            <button type="button" class="fs-filtre" data-filtre="retire" aria-pressed="false">Retirés <b>{{ $f($effectif_retrait) }}</b></button>
+            <button type="button" class="fs-filtre" data-filtre="" aria-pressed="false">Tous <b>{{ $f(count($lignes)) }}</b></button>
+        </div>
+        <input type="search" id="fs_recherche" class="form-control" placeholder="Nom ou produit" aria-label="Rechercher un assuré">
+    </div>
+
+    <div class="rg-table-zone">
+        <table id="tableau_facture" class="rg-table">
             <thead>
                 <tr>
-                    <th>Retraits</th>
-                    <th>Matricule</th>
+                    <th>Assuré</th>
                     <th>Produit</th>
-                    <th>Cotisations</th>
-                    <th>Surcotisations</th>
-                    <th>Droit d'adhésion</th>
-                    <th>Total</th>
+                    <th class="rg-num">Cotisation</th>
+                    <th class="rg-num">Surcotisation</th>
+                    <th class="rg-num">Adhésion</th>
+                    <th class="rg-num">Total</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($donnees_frais_supplementaires as $value)
-                @php
-                    if(($value->datret == '0000-00-00')||($value->datret == '')||($value->datret == NULL)||($value->datret == null))
-                    {
-                        $cotisation = $value->primbase * $periode;
-                        $surcotisation = ($value->montmajautre + $value->montmaj) * $periode;
-                        $adhesion = $value->adhesion;
-                        $total_cotisation = $cotisation + $surcotisation + $adhesion;
-                        $cumul_cotisation += $cotisation;
-                        $cumul_surcotisation += $surcotisation;
-                        $cumul_adhesion += $adhesion;
-                        $cumul_total_cotisation += $total_cotisation;
-                        $message_retrait = "Actif";
-                        $class = "success";
-                        $effectif_actif++;
-                        $italic = "";
-                    }else{
-                        $cotisation = 0;
-                        $surcotisation = 0;
-                        $adhesion = 0;
-                        $total_cotisation = 0;
-                        $message_retrait = "Retiré le ".date_fr($value->datret);
-                        $class = "danger";
-                        $effectif_retrait++;
-                        $italic = "font-style: italic;";
-                    }
-                @endphp
-                <tr>
-                    <td>
-                        <div style="font-weight: bold;" class="d-flex align-items-center lh-1">
-                            <span class="badge badge-dot bg-{{$class}}"></span><i>{{$message_retrait}}</i>
-                        </div>
-                    </td>
-                    <td><span style="width:100%; {{$italic}}" class="badge bg-label-{{$class}}">{{$value->mat}} | {{$value->nomassure}}</span></td>
-                    <td>{{$value->libprod}}</td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($cotisation, 0, ',', '.')}}</span></td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($surcotisation, 0, ',', '.')}}</span></td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($adhesion, 0, ',', '.')}}</span></td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($total_cotisation, 0, ',', '.')}}</span></td>
-                </tr>
-                @endforeach
-                @foreach($donnees_facture_societes as $value)
-                @php
-                    if(($value->datret == '0000-00-00')||($value->datret == '')||($value->datret == NULL)||($value->datret == null))
-                    {
-                        $cotisation = $value->primbase * $periode;
-                        $surcotisation = ($value->montmajautre + $value->montmaj + $value->majoration_acpci) * $periode;
-                        $adhesion = $value->adhesion;
-                        $total_cotisation = $cotisation + $surcotisation + $adhesion;
-                        $cumul_cotisation += $cotisation;
-                        $cumul_surcotisation += $surcotisation;
-                        $cumul_adhesion += $adhesion;
-                        $cumul_total_cotisation += $total_cotisation;
-                        $message_retrait = "Actif";
-                        $class = "success";
-                        $effectif_actif++;
-                        $italic = "";
-                    }else{
-                        $cotisation = 0;
-                        $surcotisation = 0;
-                        $majoration_acpci = 0;
-                        $adhesion = 0;
-                        $total_cotisation = 0;
-                        $message_retrait = "Retiré le ".date_fr($value->datret);
-                        $class = "danger";
-                        $effectif_retrait++;
-                        $italic = "font-style: italic;";
-                    }
-                @endphp
-                <tr>
-                    <td>
-                        <div style="font-weight: bold;" class="d-flex align-items-center lh-1">
-                            <span class="badge badge-dot bg-{{$class}}"></span><i>{{$message_retrait}}</i>
-                        </div>
-                    </td>
-                    <td><span style="width:100%; {{$italic}}" class="badge bg-label-{{$class}}">{{$value->mat}} | {{$value->nomassure}}</span></td>
-                    <td>{{$value->libprod}}</td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($cotisation, 0, ',', '.')}}</span></td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($surcotisation, 0, ',', '.')}}</span></td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($adhesion, 0, ',', '.')}}</span></td>
-                    <td><span class="badge bg-label-{{$class}}">{{number_format($total_cotisation, 0, ',', '.')}}</span></td>
-                </tr>
+                @foreach($lignes as $l)
+                    <tr data-etat="{{ $l->actif ? 'actif' : 'retire' }}" @if(!$l->actif) class="fs-retire" hidden @endif>
+                        <td><strong>{{ $l->nom }}</strong></td>
+                        <td>{{ $l->produit }}</td>
+                        @if($l->actif)
+                            <td class="rg-num">{{ $f($l->cotisation) }}</td>
+                            <td class="rg-num">{{ $f($l->surcotisation) }}</td>
+                            <td class="rg-num">{{ $f($l->adhesion) }}</td>
+                            <td class="rg-num"><strong>{{ $f($l->total) }}</strong></td>
+                        @else
+                            <td class="rg-num" colspan="4">Retiré le {{ $l->retrait }}, non facturé</td>
+                        @endif
+                    </tr>
                 @endforeach
             </tbody>
         </table>
+        <div id="fs_aucun" class="fs-aucun" hidden>Aucun assuré ne correspond.</div>
     </div>
-</div>
-<div class="divider divider-dashed mt-4">
-    <div class="divider-text">
-        <strong>
-            <span class="badge rounded-pill bg-dark shadow-sm" style="font-size: 1.1rem; padding: 0.7em 2em; letter-spacing: 1px;">RECAPITULATIF DE LA FACTURE {{$libelle_periode}}</span>
-        </strong>
-    </div>
-</div>
-<div class="row modern-table-card">
-    <div class="row g-3">
-        <div class="col-md-4">
-            <span class="badge bg-label-primary mb-2"><span class="badge badge-dot bg-primary"></span><strong>EFFECTIF DES ASSURES ACTIFS : {{number_format($effectif_actif, 0, ',', '.')}}</strong></span>
-        </div>
-        <div class="col-md-4">
-            <span class="badge bg-label-danger mb-2"><span class="badge badge-dot bg-danger"></span><strong>EFFECTIF DES ASSURES RETIRES : {{number_format($effectif_retrait, 0, ',', '.')}}</strong></span>
-        </div>
-        <div class="col-md-4">
-            <span class="badge bg-label-linkedin mb-2"><span class="badge badge-dot bg-linkedin"></span><strong>EFFECTIF TOTAL : {{number_format($effectif_actif + $effectif_retrait, 0, ',', '.')}}</strong></span>
-        </div>
-        <div class="col-md-4">
-            <span class="badge bg-label-primary mb-2" style="font-size: 1.1rem;"><strong>COTISATIONS : {{number_format($cumul_cotisation, 0, ',', '.')}} F.CFA</strong></span>
-        </div>
-        <div class="col-md-4">
-            <span class="badge bg-label-danger mb-2" style="font-size: 1.1rem;"><strong>SURCOTISATIONS : {{number_format($cumul_surcotisation, 0, ',', '.')}} F.CFA</strong></span>
-        </div>
-        <div class="col-md-4">
-            <span class="badge bg-label-linkedin mb-2" style="font-size: 1.1rem;"><strong>DROITS D'ADHESION : {{number_format($cumul_adhesion, 0, ',', '.')}} F.CFA</strong></span>
-        </div>
-        <div class="col-md-12">
-            <span class="badge bg-label-youtube mb-2" style="font-size: 1.3rem;"><strong>MONTANT TOTAL DE LA FACTURE : {{number_format($montant_facture = $cumul_cotisation + $cumul_surcotisation + $cumul_adhesion, 0, ',', '.')}} F.CFA</strong></span>
-        </div>
-        @if($montant_facture != 0)
-        <div class="col-md-6">
-            <select id="mois_facture" class="select2 form-select form-select-lg modern-input">
-                <option value="0">Sélectionnez le mois de la facture</option>
-                <option value="1">Janvier</option>
-                <option value="2">Février</option>
-                <option value="3">Mars</option>
-                <option value="4">Avril</option>
-                <option value="5">Mai</option>
-                <option value="6">Juin</option>
-                <option value="7">Juillet</option>
-                <option value="8">Août</option>
-                <option value="9">Septembre</option>
-                <option value="10">Octobre</option>
-                <option value="11">Novembre</option>
-                <option value="12">Décembre</option>
-            </select>
-        </div>
-        <div class="col-md-6 d-flex align-items-center">
-            <button style="width:100%;" onclick="valider_facture_societe_privee();" type="button" class="btn rounded-pill btn-success px-4 py-2 shadow-sm modern-btn">
-                <i class="tf-icons ti ti-plus ti-xs me-1"></i> Valider la facture
-            </button>
-        </div>
-        @endif
-    </div>
-</div>
+@endif
 
 @php
     # SERIALISATION DE L'OBJET POUR L'ENREGISTREMENT DE LA FACTURE VALIDEE
@@ -234,12 +122,44 @@
     Session::put('montfacture', serialize($montant_facture));
 @endphp
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
+<script>fs_init_select2();</script>
 <script>
-    $(document).ready(function() {
-        $('#tableau_facture').DataTable({
-            "lengthMenu": [ [10, 25, 50, 100, -1], [10, 25, 50, 100, "Tout afficher"] ],
-            "pageLength": -1
+    (function () {
+        var zone = $('#tab_validation_facture'), lignes = zone.find('#tableau_facture tbody tr');
+        var textes = lignes.map(function () { return $(this).text().toLowerCase(); }).get();
+        function filtrer() {
+            var etat = zone.find('.fs-filtre.active').data('filtre') || '', mots = ($('#fs_recherche').val() || '').toLowerCase().trim(), visibles = 0;
+            lignes.each(function (i) {
+                var ok = (!etat || this.getAttribute('data-etat') === etat) && (!mots || textes[i].indexOf(mots) !== -1);
+                this.hidden = !ok;
+                if (ok) { visibles++; }
+            });
+            $('#fs_aucun').prop('hidden', visibles > 0);
+        }
+        zone.find('.fs-filtre').on('click', function () {
+            zone.find('.fs-filtre').removeClass('active').attr('aria-pressed', 'false');
+            $(this).addClass('active').attr('aria-pressed', 'true');
+            filtrer();
         });
-    });
+        $('#fs_recherche').on('input', filtrer);
+        filtrer();
+    })();
+
+    // Confirmation avant l'enregistrement : rappelle la société, le mois et le montant
+    function fs_confirmer_facture()
+    {
+        var mois = $('#mois_facture');
+        if (mois.val() === '0') { valider_facture_societe_privee(); return; } // affiche « Sélectionnez le mois »
+        var texte = function (t) { return $('<i>').text(t).html(); };
+        Swal.fire({
+            title: 'Créer cette facture ?',
+            html: '<strong>' + texte($('#societe option:selected').text()) + '</strong><br>Facture {{ $libelle_periode }} · ' + texte(mois.find('option:selected').text()) + '<br><strong>{{ $f($montant_facture) }} F CFA</strong> pour {{ $f($effectif_actif) }} assuré(s)',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#d71920',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Créer la facture',
+            cancelButtonText: 'Annuler'
+        }).then(function (r) { if (r.isConfirmed) { valider_facture_societe_privee(); } });
+    }
 </script>

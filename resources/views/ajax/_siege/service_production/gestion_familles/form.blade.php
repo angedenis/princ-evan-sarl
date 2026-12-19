@@ -2332,7 +2332,7 @@
             <div class="modal-body">
                 <div id="etat-imprimable">
                     <div id="etat-entete" style="text-align:center; margin-bottom:20px;">
-                        <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo" style="height:60px; float:left; margin-right:20px;">
+                        <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" style="height:60px; float:left; margin-right:20px;">
                         <div style="display:inline-block;">
                             <h2 style="margin-bottom:0;">État des adhérents et bénéficiaires</h2>
                             <div id="etat-nom-client-print" style="font-size:14pt; font-weight:bold;"></div>
@@ -2425,7 +2425,7 @@
                 </div>
                 <div id="etat-quot-imprimable">
                     <div style="text-align:center; margin-bottom:20px;">
-                        <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo" style="height:60px; float:left; margin-right:20px;">
+                        <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" style="height:60px; float:left; margin-right:20px;">
                         <div style="display:inline-block;">
                             <h2 style="margin-bottom:0;">État des consommations journalières</h2>
                             <div id="etat-quot-soustitle" style="font-size:12pt;"></div>
@@ -2513,7 +2513,7 @@
                 </div>
                 <div id="etat-consos-imprimable">
                     <div style="margin-bottom:20px;">
-                        <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo" style="height:60px; float:left; margin-right:20px;">
+                        <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" style="height:60px; float:left; margin-right:20px;">
                         <div style="display:inline-block;">
                             <h2 style="margin:0;">État des consommations par famille</h2>
                             <div id="etat-consos-soustitle" style="font-size:12pt; color:#555;"></div>

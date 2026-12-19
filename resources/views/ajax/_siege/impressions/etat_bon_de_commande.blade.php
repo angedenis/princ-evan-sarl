@@ -25,7 +25,7 @@
     <table width="100%">
         <tr>
             <td>
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
             </td>
         </tr>
     </table>
@@ -91,7 +91,7 @@
     <table width="100%">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
             </td>
         </tr>
         <tr>
@@ -112,7 +112,7 @@
     <table width="100%">
         <tr>
             <td>
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
             </td>
         </tr>
     </table>
@@ -178,7 +178,7 @@
     <table width="100%">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
             </td>
         </tr>
         <tr>

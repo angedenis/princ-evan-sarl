@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="light-style layout-navbar-fixed layout-compact " dir="ltr" data-theme="theme-default" data-assets-path="/thm/assets" data-template="horizontal-menu-template">
+<html lang="en" class="light-style layout-navbar-fixed layout-compact " dir="ltr" data-theme="theme-default" data-assets-path="/thm/assets/" data-template="horizontal-menu-template">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
@@ -14,9 +14,6 @@
 
     <!-- ICONES EN LOCAL -->
     <link rel="stylesheet" href="/thm/assets/vendor/fonts/tabler-icons.css" />
-    <!-- ICONES EN LIGNE -->
-    <link rel="stylesheet" href="/thm/assets/vendor/fonts/tabler-icons.css" />
-
     <link rel="stylesheet" href="/thm/assets/vendor/fonts/flag-icons.css" />
 
 
@@ -29,10 +26,6 @@
     <link rel="stylesheet" href="/thm/assets/vendor/libs/node-waves/node-waves.css" />
     <link rel="stylesheet" href="/thm/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
     <link rel="stylesheet" href="/thm/assets/vendor/libs/typeahead-js/typeahead.css" />
-    <link rel="stylesheet" href="/thm/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css">
-    <link rel="stylesheet" href="/thm/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css">
-    <link rel="stylesheet" href="/thm/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css">
-    <link rel="stylesheet" href="/thm/assets/vendor/libs/apex-charts/apex-charts.css" />
     <link rel="stylesheet" href="/thm/assets/vendor/libs/spinkit/spinkit.css" />
     <link rel="stylesheet" href="/thm/assets/vendor/libs/sweetalert2/sweetalert2.css" />
 

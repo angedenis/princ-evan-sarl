@@ -1,3 +1,20 @@
+@php
+    $navbarProfileId = (int) (session()->get('userdata.user_profil') ?? 0);
+    $navbarProfileTheme = 'siege';
+    if ($navbarProfileId === 12) {
+        $navbarProfileTheme = 'pharmacie';
+    } elseif ($navbarProfileId === 13) {
+        $navbarProfileTheme = 'clinique';
+    } elseif ($navbarProfileId === 14) {
+        $navbarProfileTheme = 'chu';
+    } elseif ($navbarProfileId === 16) {
+        $navbarProfileTheme = 'optique';
+    } elseif ($navbarProfileId === 17) {
+        $navbarProfileTheme = 'dentaire';
+    } elseif ($navbarProfileId === 18) {
+        $navbarProfileTheme = 'site';
+    }
+@endphp
 <style>
     .layout-navbar-fixed .layout-wrapper:not(.layout-without-menu) .layout-page {
         padding-top: 0 !important;
@@ -7,6 +24,7 @@
         --navbar-accent: #d71920;
         --navbar-accent-dark: #a90f16;
         --navbar-accent-soft: #fff1f1;
+        --navbar-surface: #fff8f8;
         position: sticky;
         top: 0;
         z-index: 1081;
@@ -20,9 +38,51 @@
         padding: 15px 20px;
         overflow: visible;
         border: 0;
-        border-bottom: 1px solid #e9edf3;
-        background: #fff;
+        border-bottom: 3px solid var(--navbar-accent);
+        background: var(--navbar-surface);
         font-family: 'Public Sans', 'Segoe UI', Arial, sans-serif;
+    }
+
+    .modern-navbar.profile-theme-pharmacie {
+        --navbar-accent: #168455;
+        --navbar-accent-dark: #126342;
+        --navbar-accent-soft: #e9f7f0;
+        --navbar-surface: #f5fbf7;
+    }
+
+    .modern-navbar.profile-theme-clinique {
+        --navbar-accent: #2563eb;
+        --navbar-accent-dark: #1d4ed8;
+        --navbar-accent-soft: #eff6ff;
+        --navbar-surface: #f6f9ff;
+    }
+
+    .modern-navbar.profile-theme-chu {
+        --navbar-accent: #7c3aed;
+        --navbar-accent-dark: #5b21b6;
+        --navbar-accent-soft: #f3edff;
+        --navbar-surface: #faf7ff;
+    }
+
+    .modern-navbar.profile-theme-optique {
+        --navbar-accent: #0891b2;
+        --navbar-accent-dark: #0e7490;
+        --navbar-accent-soft: #e6f8fc;
+        --navbar-surface: #f4fcfe;
+    }
+
+    .modern-navbar.profile-theme-dentaire {
+        --navbar-accent: #0f766e;
+        --navbar-accent-dark: #115e59;
+        --navbar-accent-soft: #e6f6f4;
+        --navbar-surface: #f4fbfa;
+    }
+
+    .modern-navbar.profile-theme-site {
+        --navbar-accent: #475569;
+        --navbar-accent-dark: #334155;
+        --navbar-accent-soft: #f1f5f9;
+        --navbar-surface: #f8fafc;
     }
 
     .modern-navbar-start,
@@ -55,16 +115,16 @@
         display: grid;
         place-items: center;
         padding: 0;
-        border: 1px solid #e9edf3;
+        border: 1px solid var(--navbar-accent-soft);
         border-radius: 11px;
-        background: #f8fafc;
-        color: #344054;
+        background: var(--navbar-accent-soft);
+        color: var(--navbar-accent);
         font-size: 1.15rem;
     }
 
     .modern-navbar-toggle:hover,
     .modern-navbar-toggle:focus-visible {
-        border-color: #f0c5c7;
+        border-color: var(--navbar-accent);
         background: var(--navbar-accent-soft);
         color: var(--navbar-accent);
         outline: none;
@@ -173,7 +233,7 @@
 
     .modern-navbar-avatar {
         border-radius: 50%;
-        background: linear-gradient(135deg, var(--navbar-accent), #ef7579);
+        background: linear-gradient(135deg, var(--navbar-accent), var(--navbar-accent-dark));
         color: #fff;
         font-size: 0.95rem;
         font-weight: 750;
@@ -259,7 +319,7 @@
     }
 </style>
 
-<nav class="modern-navbar layout-navbar" aria-label="Navigation principale">
+<nav class="modern-navbar layout-navbar profile-theme-{{ $navbarProfileTheme }}" aria-label="Navigation principale">
     <div class="modern-navbar-inner">
     <div class="modern-navbar-start">
         <div class="layout-menu-toggle d-xl-none">
@@ -270,7 +330,7 @@
         <div class="modern-navbar-brand">
             <span class="modern-navbar-brand-icon" aria-hidden="true"><i class="ti ti-building"></i></span>
             <div class="modern-navbar-brand-copy">
-                <span class="modern-navbar-brand-name">{{session()->get('userdata')['nompresta'] ?? '' }}</span>
+                <span class="modern-navbar-brand-name">{{ session()->get('userdata')['nompresta'] ?? '' }}</span>
                 <span class="modern-navbar-profile">
                     <i class="ti ti-user-shield" aria-hidden="true"></i>
                     <span class="modern-navbar-profile-label">{{ session()->get('userdata')['menu'] ?? '' }}</span>

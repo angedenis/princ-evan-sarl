@@ -2287,7 +2287,7 @@ class pharmacie extends Controller
             $page_data['complementaire'] = $infos_medicservis[0]->complementaire;
             $page_data['bonManuel'] = $infos_medicservis[0]->manuel;
             $page_data['codePresta'] = session()->get('userdata')['user_codpresta'] ;
-            $page_data['numero_bon'] = $numbon ;
+            $page_data['numero_bon'] = $bon_medicservis->numbon ;
 
             $infos_bon_autorise = $all_model->get_bon_autorise($numbon,$id) ;
 
@@ -2491,9 +2491,16 @@ class pharmacie extends Controller
                                 $page_data['infos_medicservis'] = $infos_medicservis = $all_model->get_fullrow($table_1, $id_name, $id);
                                 $page_data['infos_detailmedics'] = $all_model->get_table_where($table_2, $id_name, $id);
 
-
-                                $table_3 = 'pharmaprod';
-                                $page_data['medicaments'] = $all_model->get_table($table_3) ;
+                                $codes_medicaments = collect($page_data['infos_detailmedics'])
+                                    ->pluck('pr_code')
+                                    ->filter()
+                                    ->unique()
+                                    ->values()
+                                    ->all();
+                                $page_data['medicaments'] = empty($codes_medicaments)
+                                    ? collect()
+                                    : Medicament::whereIn('pr_code', $codes_medicaments)
+                                        ->get(['pr_code', 'pr_nom']);
                                 $page_data['taux'] = $infos_medicservis->taux;
                                 $page_data['mtbon'] = $infos_medicservis->mtbon;
                                 $page_data['partsogemad'] = $infos_medicservis->partsogemad;
@@ -2771,7 +2778,7 @@ class pharmacie extends Controller
                     ';
                     exit();
 
-                }elseif (!empty($infos_reception_facture_box[0])) {
+                }elseif (!empty($infos_recepsin[0])) {
                     echo '
                         <input type="hidden" id="status" value="erreur">
                         <input type="hidden" id="message" value="Impossible de supprimer ce bon car il appartient à un lot de facture déjà validé par votre officine pour le dépôt à SOGEMAD.">
@@ -2937,7 +2944,7 @@ class pharmacie extends Controller
                     ';
                     exit();
 
-                }elseif (!empty($infos_reception_facture_box[0])) {
+                }elseif (!empty($infos_recepsin[0])) {
                     echo '
                         <input type="hidden" id="status" value="erreur">
                         <input type="hidden" id="message" value="Impossible de restaurer ce bon car il appartient à un lot de facture déjà validé par votre officine pour le dépôt à SOGEMAD.">

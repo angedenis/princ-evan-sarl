@@ -1505,33 +1505,64 @@
         padding-bottom: 3px !important;
     }
 </style>
-<!-- Header Moderne V4.1 -->
-    <div class="modern-header"  style="width: 90%; margin-left: 75px; margin-top:20px; margin-bottom:20px;">
-        <div class="modern-header__row">
-            <div class="modern-header__left">
-                <div class="header-icon-badge">
-                    <i class="ti ti-settings"></i>
-                </div>
-                <div>
-                    <h3 style="color:#fff;">PARAMÈTRES SYSTÈME</h3>
-                    <div class="modern-breadcrumb">
-                        <a onclick="appelle_page('accueil')" class="breadcrumb-link" style="cursor: pointer;">
-                            <i class="ti ti-home"></i> Accueil
-                        </a>
-                        <span>/</span>
-                        <span>{{@$bandeau}}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="modern-header__right">
-                <div class="header-info-card">
-                    <div class="label">Configuration</div>
-                    <div class="value">Générale</div>
-                </div>
+    @php
+        $profil_pd = session()->get('userdata')['user_profil'] ?? '';
+        $rubriques_pd = [
+            'Médicaments' => [
+                ['page' => 'ajouter_produit_pharmaceutique', 'titre' => 'Médicaments', 'detail' => 'Ajouter, lier aux pathologies', 'icone' => 'pill'],
+                ['page' => 'prix_produits_pharmaceutiques', 'titre' => 'Prix des médicaments', 'detail' => 'Consulter et modifier les prix', 'icone' => 'currency-dollar'],
+            ],
+            'Bons et facturation' => [
+                ['page' => 'supprimer_bon', 'titre' => 'Supprimer un bon', 'detail' => 'Bons et prises en charge', 'icone' => 'trash-x', 'sensible' => true],
+                ['page' => 'restauration_bon', 'titre' => 'Restaurer un bon', 'detail' => 'Bons annulés', 'icone' => 'arrow-back-up'],
+                ['page' => 'annule_facturation_mensuelle', 'titre' => 'Annuler une facturation', 'detail' => 'Facturation mensuelle', 'icone' => 'file-x', 'sensible' => true, 'visible' => $profil_pd == '7'],
+            ],
+            'Prestataires et réseau' => [
+                ['page' => 'creer_prestataire', 'titre' => 'Créer un prestataire', 'detail' => 'Nouveau prestataire de soins', 'icone' => 'building-hospital'],
+                ['page' => 'enregistrer_tarif_prestataire', 'titre' => 'Tarifs', 'detail' => 'Prestataires et clients', 'icone' => 'barcode'],
+                ['page' => 'reseau_dedie', 'titre' => 'Réseau de soins', 'detail' => 'Dédié ou non dédié', 'icone' => 'share-3', 'visible' => false],
+                ['page' => 'edition_reseau_soins', 'titre' => 'Imprimer le réseau', 'detail' => 'Réseau de soins en PDF', 'icone' => 'printer', 'visible' => false],
+                ['formulaire' => 'creation_agence_optique', 'titre' => 'Créer une agence optique', 'detail' => 'Agence d\'opticien', 'icone' => 'eyeglass', 'visible' => false],
+            ],
+            'Référentiels' => [
+                ['page' => 'ajouter_medecin_clinique', 'titre' => 'Créer un examen', 'detail' => 'Analyses et imagerie', 'icone' => 'test-pipe', 'visible' => $profil_pd < '8'],
+                ['page' => 'ajouter_medecin_duplique', 'titre' => 'Créer une garantie', 'detail' => 'Garanties des contrats', 'icone' => 'shield-check', 'visible' => $profil_pd < '8'],
+            ],
+            'Administration' => [
+                ['page' => 'creer_utilisateurs', 'titre' => 'Utilisateurs', 'detail' => 'Créer et gérer les accès', 'icone' => 'user-cog', 'visible' => $profil_pd == '7'],
+            ],
+        ];
+        // Entrées visibles pour ce profil ; une rubrique vide disparaît de l'en-tête et de la liste
+        $rubriques_pd = array_filter(array_map(
+            fn ($liens) => array_filter($liens, fn ($l) => $l['visible'] ?? true),
+            $rubriques_pd
+        ));
+    @endphp
+<div class="container-xxl flex-grow-1 container-p-y param-divers">
+    {{-- En-tête propre à la page : titre, index des rubriques (filtre la liste) et rappel du paramètre ouvert --}}
+    <header class="pd-entete">
+        <div class="pd-entete-titre">
+            <ol class="pd-ariane" aria-label="Fil d'Ariane">
+                <li><a href="javascript:void(0);" onclick="appelle_page('accueil')">Accueil</a></li>
+                <li aria-current="page">Paramétrage</li>
+            </ol>
+            <h1>Paramètres divers</h1>
+            <div class="pd-index" role="group" aria-label="Filtrer la liste par rubrique">
+                <button type="button" class="pd-index-lien est-choisi" data-rubrique="" aria-pressed="true">Tout <span>{{ array_sum(array_map('count', $rubriques_pd)) }}</span></button>
+                @foreach($rubriques_pd as $groupe => $liens)
+                    <button type="button" class="pd-index-lien" data-rubrique="{{ $loop->index }}" aria-pressed="false">{{ $groupe }} <span>{{ count($liens) }}</span></button>
+                @endforeach
             </div>
         </div>
-    </div>
-<div class="container-xxl flex-grow-1 container-p-y">
+        <div class="pd-ouvert" id="pd_ouvert" aria-live="polite">
+            <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+            <div>
+                <small>Aucun paramètre ouvert</small>
+                <strong>Choisissez dans la liste</strong>
+                <p>Le paramètre s'ouvre sans quitter la page.</p>
+            </div>
+        </div>
+    </header>
 
     {{-- <div class="row mb-3">
         <div class="col-12" style="text-align: right;">
@@ -1558,7 +1589,7 @@
         </div>
     </div> --}}
 
-<div class="row mb-4 g-4" style="border: 1px solid #ccc; border-radius: 10px; width: 100%; padding: 10px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.1); background: #f9f9f9; margin-left: 0px; margin-right: 0px;">
+<div class="row mb-4 g-4">
 
 
 <!-- Modal Prime Adherents -->
@@ -1912,6 +1943,243 @@ $(function(){
     });
 });
 </script>
+        {{-- Liste groupée des paramètres (vue maître/détail construite par le script ci-dessus). --}}
+
+        <div class="col-12 pd-recherche">
+            <label for="pd_recherche" class="visually-hidden">Rechercher un paramètre</label>
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="search" id="pd_recherche" class="form-control" placeholder="Rechercher un paramètre…" autocomplete="off">
+        </div>
+
+        @foreach($rubriques_pd as $groupe => $liens)
+            @if(count($liens))
+                <div class="col-12 pd-groupe" data-groupe="{{ $loop->index }}"><h2>{{ $groupe }}</h2></div>
+                @foreach($liens as $lien)
+                    <div class="col-12 pd-item" data-groupe="{{ $loop->parent->index }}">
+                        <div class="card rubriques_accueil {{ !empty($lien['sensible']) ? 'pd-sensible' : '' }}" role="button" tabindex="0"
+                             onclick="{{ isset($lien['formulaire']) ? "appelle_formulaire('".$lien['formulaire']."');" : "appelle_page('".$lien['page']."');" }}">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge" aria-hidden="true"><i class="ti ti-{{ $lien['icone'] }}"></i></span>
+                                    <div class="content-left">
+                                        <h4><strong>{{ $lien['titre'] }}</strong></h4>
+                                        <p class="subtitle">{{ $lien['detail'] }}</p>
+                                    </div>
+                                    <i class="ti ti-chevron-right pd-fleche" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            @endif
+        @endforeach
+
+        <div class="col-12 pd-aucun" id="pd_aucun" role="status">Aucun paramètre ne correspond à la recherche.</div>
+
+        <style>
+            /* ---------- Paramètres divers : liste groupée claire (propre à cette page) ---------- */
+            .param-divers { --pd-red: #d71920; --pd-ink: #20232a; --pd-muted: #6b7280; --pd-line: #e5e7eb; }
+            .param-divers .param-master-detail { grid-template-columns: 330px minmax(0, 1fr); gap: 18px; margin: 0 !important; }
+
+            .param-divers .param-master-list {
+                position: sticky;
+                top: 12px;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: calc(100vh - 24px) !important;
+                padding: 16px 14px 14px !important;
+                border: 1px solid var(--pd-line) !important;
+                border-radius: 16px !important;
+                background: #f6f7f9 !important;
+                box-shadow: 0 6px 20px rgba(25, 28, 34, .05) !important;
+            }
+            .param-divers .param-master-list::before { display: none !important; }
+            .param-divers .param-master-list > * { margin-top: 0 !important; }
+            .param-divers .param-master-list > .pd-item { padding: 4px 0 !important; }
+
+            /* En-tête : titre et index sur fond blanc, paramètre ouvert sur l'aplat rouge */
+            #affiche_les_pages:has(.pd-entete) { background: #e8edf4; }
+            #affiche_les_pages > .container-xxl:has(.pd-entete) { max-width: 1320px; }
+            .pd-entete {
+                display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 350px); margin-bottom: 22px; overflow: hidden;
+                border-radius: 18px; background: #fff; box-shadow: 0 6px 20px rgba(25, 28, 34, .06); color: #20232a;
+            }
+            .pd-entete-titre { display: flex; flex-direction: column; min-width: 0; padding: 24px 28px 16px 32px; }
+            .pd-ariane { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; color: #5f6672; font-size: .78rem; font-weight: 600; }
+            .pd-ariane li + li::before { margin-right: 8px; color: #a7acb5; content: "/"; }
+            .pd-ariane a { color: inherit; text-decoration: none; }
+            .pd-ariane a:hover, .pd-ariane a:focus-visible { color: #d71920; text-decoration: underline; }
+            .pd-entete h1 { margin: 6px 0 22px; color: #20232a; font-size: clamp(1.8rem, 3.4vw, 2.7rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+
+            .pd-index { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: auto; }
+            .pd-index-lien { min-height: 44px; padding: 0; border: 0; background: none; color: #4a505b; font-size: .86rem; font-weight: 650; white-space: nowrap; cursor: pointer; transition: color .15s ease; }
+            .pd-index-lien span { margin-left: 1px; color: #6b7280; font-size: .7rem; font-weight: 700; vertical-align: .45em; font-variant-numeric: tabular-nums; }
+            .pd-index-lien:hover { color: #d71920; }
+            .pd-index-lien.est-choisi { color: #d71920; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+            .pd-index-lien.est-choisi span { display: inline-block; color: #d71920; }
+            .pd-index-lien:focus-visible { border-radius: 4px; outline: 2px solid #d71920; outline-offset: 3px; }
+
+            .pd-ouvert { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 24px 26px; background: #d71920; color: #fff; }
+            .pd-ouvert > i { font-size: 2rem; line-height: 1; }
+            .pd-ouvert small { display: block; color: #fff; font-size: .78rem; font-weight: 600; }
+            .pd-ouvert strong { display: block; margin-top: 3px; color: #fff; font-size: 1.3rem; font-weight: 800; letter-spacing: -.015em; line-height: 1.2; overflow-wrap: anywhere; }
+            .pd-ouvert p { margin: 4px 0 0; color: #fff; font-size: .82rem; }
+            @media (max-width: 900px) {
+                .pd-entete { grid-template-columns: minmax(0, 1fr); }
+                .pd-entete-titre { padding: 20px 20px 12px; }
+                .pd-entete h1 { margin-bottom: 12px; }
+                .pd-ouvert { flex-direction: row; align-items: center; justify-content: flex-start; padding: 16px 20px; }
+            }
+            @media (prefers-reduced-motion: reduce) { .pd-index-lien { transition: none; } }
+
+            /* Recherche */
+            .param-divers .param-master-list > .pd-recherche { position: relative; padding: 0 0 8px !important; }
+            .param-divers .pd-recherche i { position: absolute; top: 50%; left: 12px; color: #8a909b; font-size: 1rem; transform: translateY(calc(-50% - 2px)); pointer-events: none; }
+            .param-divers .pd-recherche input { height: 42px; padding-left: 36px; border: 1px solid var(--pd-line); border-radius: 10px; background: #fff; font-size: .84rem; }
+            .param-divers .pd-recherche input:focus { border-color: var(--pd-red); background: #fff; box-shadow: 0 0 0 3px rgba(215, 25, 32, .12); }
+
+            /* Titres de groupe */
+            .param-divers .param-master-list > .pd-groupe { padding: 22px 12px 8px !important; }
+            .param-divers .pd-groupe h2 { display: flex; align-items: center; gap: 8px; margin: 0; color: #4a505b; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+            .param-divers .pd-groupe h2::before { width: 14px; height: 3px; border-radius: 3px; background: var(--pd-red); content: ""; }
+            .param-divers .pd-groupe h2::after { flex: 1; height: 1px; background: var(--pd-line); content: ""; }
+
+            /* Lignes */
+            .param-divers .param-master-list .rubriques_accueil {
+                min-height: 0 !important;
+                margin: 0;
+                border: 1px solid var(--pd-line) !important;
+                border-radius: 12px !important;
+                background: #fff !important;
+                box-shadow: 0 1px 2px rgba(25, 28, 34, .05) !important;
+                transform: none !important;
+                animation: none !important;
+                cursor: pointer;
+                transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease, background-color .15s ease;
+            }
+            .param-divers .param-master-list .rubriques_accueil::before,
+            .param-divers .param-master-list .rubriques_accueil::after { display: none !important; }
+            .param-divers .param-master-list .rubriques_accueil .card-body { min-height: 0 !important; padding: 12px 12px !important; }
+            .param-divers .param-master-list .rubriques_accueil .d-flex { gap: 14px; }
+            .param-divers .param-master-list .rubriques_accueil .content-left { flex: 1; min-width: 0; margin: 0 !important; }
+            .param-divers .pd-fleche { order: 3; flex: 0 0 auto; color: #b6bac2; font-size: 1rem; transition: color .15s ease, transform .15s ease; }
+            .param-divers .param-master-list .rubriques_accueil h4 strong { display: block; max-width: none !important; margin: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .param-divers .param-master-list .rubriques_accueil .badge {
+                display: grid;
+                width: 38px !important;
+                height: 38px !important;
+                flex: 0 0 38px;
+                place-items: center;
+                padding: 0 !important;
+                border-radius: 10px !important;
+                background: #f1f2f4 !important;
+                color: var(--pd-ink) !important;
+                transform: none !important;
+                transition: background-color .15s ease, color .15s ease;
+            }
+            .param-divers .param-master-list .rubriques_accueil .badge i { font-size: 19px !important; }
+            .param-divers .param-master-list .rubriques_accueil h4 { margin: 0 !important; color: var(--pd-ink) !important; font-size: .84rem !important; font-weight: 700; line-height: 1.3; }
+            .param-divers .param-master-list .rubriques_accueil h4 strong { font-weight: 700; }
+            .param-divers .param-master-list .rubriques_accueil .subtitle { margin: 1px 0 0 !important; overflow: hidden; color: var(--pd-muted) !important; font-size: .74rem !important; text-overflow: ellipsis; white-space: nowrap; }
+            .param-divers .param-master-list .pd-sensible .badge { background: #fff2f2 !important; color: var(--pd-red) !important; }
+
+            .param-divers .param-master-list .rubriques_accueil:hover { border-color: rgba(215, 25, 32, .35) !important; box-shadow: 0 6px 16px rgba(25, 28, 34, .08) !important; transform: translateY(-1px) !important; }
+            .param-divers .param-master-list .rubriques_accueil:hover .badge { background: #fff2f2 !important; color: var(--pd-red) !important; }
+            .param-divers .param-master-list .rubriques_accueil:hover .pd-fleche { color: var(--pd-red); transform: translateX(2px); }
+            .param-divers .param-master-list .rubriques_accueil:focus-visible { outline: 2px solid var(--pd-red); outline-offset: 1px; }
+            .param-divers .param-master-list .rubriques_accueil.is-param-active { border-color: var(--pd-red) !important; background: #fff5f5 !important; box-shadow: inset 4px 0 0 var(--pd-red), 0 6px 16px rgba(215, 25, 32, .12) !important; transform: none !important; }
+            .param-divers .param-master-list .rubriques_accueil.is-param-active .pd-fleche { color: var(--pd-red); }
+            .param-divers .param-master-list .rubriques_accueil.is-param-active .badge,
+            .param-divers .param-master-list .rubriques_accueil.is-param-active:hover .badge { background: var(--pd-red) !important; color: #fff !important; }
+            .param-divers .param-master-list .rubriques_accueil.is-param-active h4,
+            .param-divers .param-master-list .rubriques_accueil.is-param-active h4 strong { color: var(--pd-red) !important; }
+
+            .param-divers .param-master-list > .pd-aucun { display: none; padding: 18px 10px !important; color: var(--pd-muted); font-size: .8rem; text-align: center; }
+
+            /* Panneau de droite : un seul message d'accueil, sans double bandeau */
+            .param-divers .param-detail-pane { height: auto !important; min-height: 520px !important; overflow: hidden !important; border: 1px solid var(--pd-line) !important; border-radius: 16px !important; box-shadow: 0 6px 20px rgba(25, 28, 34, .05) !important; }
+            .param-divers .param-detail-placeholder { min-height: 518px !important; background: #fff !important; }
+            .param-divers .param-empty-banner { display: none !important; }
+            .param-divers .param-empty-state { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+
+            @media (max-width: 1100px) { .param-divers .param-master-detail { grid-template-columns: 260px minmax(0, 1fr); } }
+            @media (max-width: 760px) {
+                .param-divers .param-master-list { position: static; max-height: none !important; margin-bottom: 12px; }
+                .param-divers .param-detail-pane, .param-divers .param-detail-placeholder { min-height: 360px !important; }
+            }
+        </style>
+        <script>
+            // Propre à cette page : recherche sans accents, clavier et état actif de la liste.
+            $(function () {
+                var $liste = $('.param-divers');
+
+                // Le script de la vue maître/détail marque la 1re ligne active sans l'ouvrir : on retire ce faux état.
+                $liste.find('.rubriques_accueil').removeClass('is-param-active').removeAttr('aria-current');
+
+                function pd_normalise(texte) {
+                    return (texte || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                }
+
+                var pd_rubrique = '';
+
+                function pd_filtre() {
+                    var terme = pd_normalise($.trim($('#pd_recherche').val()));
+                    var visibles = 0;
+                    $liste.find('.pd-item').each(function () {
+                        var ok = (pd_rubrique === '' || String($(this).data('groupe')) === pd_rubrique)
+                            && (!terme || pd_normalise($(this).text()).indexOf(terme) !== -1);
+                        $(this).toggle(ok);
+                        if (ok) { visibles++; }
+                    });
+                    $liste.find('.pd-groupe').each(function () {
+                        var groupe = $(this).data('groupe');
+                        var restants = $liste.find('.pd-item[data-groupe="' + groupe + '"]').filter(function () { return this.style.display !== 'none'; }).length;
+                        $(this).toggle(restants > 0);
+                    });
+                    $('#pd_aucun').toggle(visibles === 0);
+                }
+
+                // Index de l'en-tête : limite la liste à une rubrique
+                function pd_choisir_rubrique(rubrique) {
+                    pd_rubrique = rubrique;
+                    $liste.find('.pd-index-lien').each(function () {
+                        var choisi = $(this).attr('data-rubrique') === rubrique;
+                        $(this).toggleClass('est-choisi', choisi).attr('aria-pressed', choisi ? 'true' : 'false');
+                    });
+                    pd_filtre();
+                }
+
+                $liste.on('click', '.pd-index-lien', function () {
+                    $('#pd_recherche').val('');
+                    pd_choisir_rubrique($(this).attr('data-rubrique'));
+                });
+
+                // La recherche porte toujours sur toutes les rubriques
+                $('#pd_recherche').on('input', function () { pd_choisir_rubrique(''); }).on('keydown', function (e) {
+                    if (e.key === 'Escape') { $(this).val(''); pd_choisir_rubrique(''); }
+                });
+
+                $liste.on('keydown', '.rubriques_accueil', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).trigger('click'); }
+                });
+
+                $liste.on('click', '.rubriques_accueil', function () {
+                    $liste.find('.rubriques_accueil').removeAttr('aria-current');
+                    $(this).attr('aria-current', 'page');
+
+                    // L'en-tête rappelle le paramètre ouvert
+                    var $ouvert = $('#pd_ouvert');
+                    var groupe = $(this).closest('.pd-item').data('groupe');
+                    $ouvert.find('> i').attr('class', $(this).find('.badge i').attr('class'));
+                    $ouvert.find('small').text($liste.find('.pd-groupe[data-groupe="' + groupe + '"] h2').text());
+                    $ouvert.find('strong').text($(this).find('h4').text().trim());
+                    $ouvert.find('p').text($(this).find('.subtitle').text().trim());
+                });
+            });
+        </script>
+
+        {{-- Ancienne grille de tuiles : remplacée par la liste groupée ci-dessus, conservée pour mémoire (non affichée). --}}
+        @if(false)
         <div class="col-sm-6 col-xl-3">
             <div onclick="appelle_page('ajouter_produit_pharmaceutique');" style="cursor: pointer; border-bottom: 3px solid #58b8e5; border-top: 3px solid #58b8e5; border-left: 1px solid #58b8e5; border-right: 1px solid #58b8e5; overflow:auto; width:100%; border-radius:5px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8);" class="card rubriques_accueil">
                 <div class="card-body">
@@ -2501,15 +2769,9 @@ $(function(){
                 </div>
             </div>
         </div> --}}
-    </div>
-
         @endif
-
-
-
-        <div class="mb-1"></div>
+        @endif
     </div>
-
 </div>
 <div id="div_retour" class="col-12"></div>
 
@@ -4211,7 +4473,7 @@ function truncateUrl(url){
             </head>
             <body>
                 <div class="header">
-                    <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo" class="logo" onerror="this.style.display='none'">
+                    <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" class="logo" onerror="this.style.display='none'">
                     <h1>État des Adhérents par Commerciaux</h1>
                 </div>
                 <div class="info">
@@ -4685,7 +4947,7 @@ function truncateUrl(url){
             </head>
             <body>
                 <header class="report-header">
-                    <img class="logo" src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo SOGEMAD" onerror="this.style.display='none'">
+                    <img class="logo" src="{{ asset('thm/img/logoweb.png') }}" alt="Logo SOGEMAD" onerror="this.style.display='none'">
                     <div class="heading">
                         <h1>ÉTAT DES ADHÉRENTS</h1>
                         <p>Liste des adhérents principaux par police</p>

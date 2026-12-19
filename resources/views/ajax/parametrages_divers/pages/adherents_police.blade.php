@@ -416,7 +416,7 @@ function imprimer_adherents_police(){
         </head>
         <body>
             <header>
-                <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo SOGEMAD" onerror="this.style.display='none'">
+                <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo SOGEMAD" onerror="this.style.display='none'">
                 <div><h1>ÉTAT DES ADHÉRENTS</h1><p>Liste des adhérents principaux par police</p></div>
             </header>
             <section class="summary">

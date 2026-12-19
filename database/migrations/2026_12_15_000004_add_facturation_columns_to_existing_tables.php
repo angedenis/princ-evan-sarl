@@ -2,12 +2,14 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * Colonnes et index ajoutés aux tables reprises de l'existant : recepsin, decompt, reglement.
  * Ces tables doivent exister avant cette migration (structure importée de l'existant).
- * Chaque colonne n'est ajoutée que si elle n'existe pas déjà.
+ * Chaque colonne n'est ajoutée que si elle n'existe pas déjà ; chaque index n'est créé que si
+ * aucun index existant ne couvre déjà les mêmes colonnes. La migration peut donc être relancée.
  */
 return new class extends Migration
 {
@@ -33,15 +35,15 @@ return new class extends Migration
             'updated_at'        => fn (Blueprint $t) => $t->timestamp('updated_at')->nullable(),
         ]);
 
-        Schema::table('recepsin', function (Blueprint $table) {
-            $table->unique('numrecep', 'uq_recepsin_numrecep');
-            $table->index('numregle', 'idx_recepsin_numregle');
-            $table->index(['codpresta', 'periodconso'], 'idx_recepsin_presta_periode');
-            $table->index('id_facture', 'idx_recepsin_facture');
-            $table->index('statut', 'idx_recepsin_statut');
-            $table->index('codmed', 'idx_recepsin_codmed');
-            $table->index('refact', 'idx_recepsin_refact');
-        });
+        $this->indexer('recepsin', [
+            ['uq_recepsin_numrecep',        ['numrecep'],                true],
+            ['idx_recepsin_numregle',       ['numregle'],                false],
+            ['idx_recepsin_presta_periode', ['codpresta', 'periodconso'], false],
+            ['idx_recepsin_facture',        ['id_facture'],              false],
+            ['idx_recepsin_statut',         ['statut'],                  false],
+            ['idx_recepsin_codmed',         ['codmed'],                  false],
+            ['idx_recepsin_refact',         ['refact'],                  false],
+        ]);
 
         // ---------------------------------------------------------------
         // decompt : une ligne par bon liquidé
@@ -58,10 +60,10 @@ return new class extends Migration
             'updated_at'       => fn (Blueprint $t) => $t->timestamp('updated_at')->nullable(),
         ]);
 
-        Schema::table('decompt', function (Blueprint $table) {
-            $table->unique(['numrecep', 'numbon'], 'uq_decompt_recep_bon');
-            $table->index(['matricule', 'datsoin'], 'idx_decompt_assure_date'); // détection des doublons
-        });
+        $this->indexer('decompt', [
+            ['uq_decompt_recep_bon',    ['numrecep', 'numbon'],  true],   // inutile si numbon est déjà unique seul
+            ['idx_decompt_assure_date', ['matricule', 'datsoin'], false], // détection des doublons
+        ]);
 
         // ---------------------------------------------------------------
         // reglement : un paiement à un bénéficiaire
@@ -77,33 +79,20 @@ return new class extends Migration
             'date_validation'   => fn (Blueprint $t) => $t->dateTime('date_validation')->nullable(),
         ]);
 
-        Schema::table('reglement', function (Blueprint $table) {
-            $table->unique('numregle', 'uq_reglement_numregle');
-        });
+        $this->indexer('reglement', [
+            ['uq_reglement_numregle', ['numregle'], true],
+        ]);
     }
 
     public function down(): void
     {
-        Schema::table('reglement', function (Blueprint $table) {
-            $table->dropUnique('uq_reglement_numregle');
-        });
+        $this->supprimer_index('reglement', ['uq_reglement_numregle']);
         $this->retirer('reglement', ['type_beneficiaire', 'id_beneficiaire', 'mode_paiement', 'statut', 'cree_par', 'valide_par', 'date_validation']);
 
-        Schema::table('decompt', function (Blueprint $table) {
-            $table->dropUnique('uq_decompt_recep_bon');
-            $table->dropIndex('idx_decompt_assure_date');
-        });
+        $this->supprimer_index('decompt', ['uq_decompt_recep_bon', 'idx_decompt_assure_date']);
         $this->retirer('decompt', ['type_bon', 'montant_reclame', 'montant_ticket', 'montant_rejete', 'decision', 'commentaire', 'liquide_par', 'date_liquidation', 'updated_at']);
 
-        Schema::table('recepsin', function (Blueprint $table) {
-            $table->dropUnique('uq_recepsin_numrecep');
-            $table->dropIndex('idx_recepsin_numregle');
-            $table->dropIndex('idx_recepsin_presta_periode');
-            $table->dropIndex('idx_recepsin_facture');
-            $table->dropIndex('idx_recepsin_statut');
-            $table->dropIndex('idx_recepsin_codmed');
-            $table->dropIndex('idx_recepsin_refact');
-        });
+        $this->supprimer_index('recepsin', ['uq_recepsin_numrecep', 'idx_recepsin_numregle', 'idx_recepsin_presta_periode', 'idx_recepsin_facture', 'idx_recepsin_statut', 'idx_recepsin_codmed', 'idx_recepsin_refact']);
         $this->retirer('recepsin', ['id_facture', 'montant_reclame', 'montant_soins', 'montant_liquide', 'montant_ticket', 'montant_rejete', 'montant_paye_reel', 'type_facture', 'canal', 'statut', 'liquide_par', 'date_liquidation', 'created_at', 'updated_at']);
     }
 
@@ -122,6 +111,71 @@ return new class extends Migration
         $existantes = array_values(array_filter($colonnes, fn ($c) => Schema::hasColumn($table, $c)));
         if ($existantes) {
             Schema::table($table, fn (Blueprint $t) => $t->dropColumn($existantes));
+        }
+    }
+
+    /**
+     * Crée chaque index [nom, colonnes, unique] sauf s'il est déjà couvert :
+     *  - index simple : un index existant commence déjà par ces colonnes ;
+     *  - index unique : un index unique existant porte sur un sous-ensemble de ces colonnes
+     *    (ex. numbon déjà unique seul rend (numrecep, numbon) unique de fait).
+     */
+    private function indexer(string $table, array $index): void
+    {
+        $existants = $this->index_de($table);
+
+        foreach ($index as [$nom, $colonnes, $unique]) {
+            if (isset($existants[$nom]) || $this->deja_couvert($existants, $colonnes, $unique)) {
+                continue;
+            }
+
+            Schema::table($table, fn (Blueprint $t) => $unique ? $t->unique($colonnes, $nom) : $t->index($colonnes, $nom));
+            $existants[$nom] = ['colonnes' => $colonnes, 'unique' => $unique];
+        }
+    }
+
+    private function deja_couvert(array $existants, array $colonnes, bool $unique): bool
+    {
+        foreach ($existants as $existant) {
+            if ($unique) {
+                if ($existant['unique'] && !array_diff($existant['colonnes'], $colonnes)) {
+                    return true;
+                }
+            } elseif (array_slice($existant['colonnes'], 0, count($colonnes)) === $colonnes) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array<string, array{colonnes: string[], unique: bool}> */
+    private function index_de(string $table): array
+    {
+        $lignes = DB::table('information_schema.STATISTICS')
+            ->where('TABLE_SCHEMA', DB::getDatabaseName())
+            ->where('TABLE_NAME', $table)
+            ->orderBy('INDEX_NAME')->orderBy('SEQ_IN_INDEX')
+            ->get(['INDEX_NAME', 'COLUMN_NAME', 'NON_UNIQUE']);
+
+        $index = [];
+        foreach ($lignes as $ligne) {
+            $index[$ligne->INDEX_NAME]['colonnes'][] = $ligne->COLUMN_NAME;
+            $index[$ligne->INDEX_NAME]['unique'] = (int) $ligne->NON_UNIQUE === 0;
+        }
+
+        return $index;
+    }
+
+    /** Supprime les index nommés qui existent (ceux sautés à la création n'existent pas). */
+    private function supprimer_index(string $table, array $noms): void
+    {
+        $existants = $this->index_de($table);
+
+        foreach ($noms as $nom) {
+            if (isset($existants[$nom])) {
+                Schema::table($table, fn (Blueprint $t) => $t->dropIndex($nom));
+            }
         }
     }
 };

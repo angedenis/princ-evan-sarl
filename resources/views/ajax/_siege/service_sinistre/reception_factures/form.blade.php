@@ -10,94 +10,6 @@
         color: var(--recep-ink);
     }
 
-    /* ---------- Bandeau : dégradé noir et rouge, comme la facturation mensuelle ---------- */
-    .reception-factures .recep-bandeau {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 22px;
-        padding: 1.2rem 1.5rem;
-        border: 1px solid var(--recep-ink);
-        border-radius: 18px;
-        background:
-            radial-gradient(circle at 100% 0%, rgba(215, 25, 32, 0.24), transparent 42%),
-            var(--recep-ink);
-        color: #ffffff;
-        box-shadow: 0 12px 34px rgba(25, 28, 34, 0.12);
-    }
-
-    .reception-factures .recep-bandeau-heading {
-        display: flex;
-        align-items: center;
-        gap: 0.9rem;
-        min-width: 0;
-    }
-
-    .reception-factures .recep-bandeau-icon {
-        display: grid;
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
-        place-items: center;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 12px;
-        background: rgba(215, 25, 32, 0.22);
-        color: #ff8e93;
-        font-size: 1.35rem;
-    }
-
-    .reception-factures .recep-bandeau-eyebrow {
-        margin: 0 0 0.2rem;
-        color: #a7acb5;
-        font-size: 0.68rem;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-    }
-
-    .reception-factures .recep-bandeau-title {
-        margin: 0;
-        color: #ffffff;
-        font-size: 1.22rem;
-        font-weight: 750;
-        line-height: 1.2;
-    }
-
-    .reception-factures .recep-bandeau-period {
-        display: inline-flex;
-        margin: 0.45rem 0 0;
-        padding: 0.25rem 0.55rem;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 6px;
-        background: rgba(255, 255, 255, 0.08);
-        color: #e3e5e8;
-        font-size: 0.76rem;
-        font-weight: 650;
-    }
-
-    .reception-factures .recep-bandeau-retour {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        padding: 0.5rem 0.9rem;
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        border-radius: 7px;
-        background: transparent;
-        color: #ffffff;
-        font-size: 0.8rem;
-        font-weight: 700;
-        white-space: nowrap;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .reception-factures .recep-bandeau-retour:hover {
-        border-color: var(--recep-red);
-        background: var(--recep-red);
-        color: #ffffff;
-    }
-
     /* ---------- Carte de recherche ---------- */
     .reception-factures .recep-card {
         overflow: visible;
@@ -112,46 +24,50 @@
         display: flex;
         align-items: center;
         gap: 14px;
-        padding: 18px 22px;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--recep-line);
         border-radius: 18px 18px 0 0;
-        background:
-            radial-gradient(circle at 100% 0%, rgba(215, 25, 32, 0.24), transparent 42%),
-            var(--recep-ink);
-        color: #ffffff;
+        background: #ffffff;
+        color: var(--recep-ink);
     }
 
     .reception-factures .recep-card-icon {
         display: grid;
-        width: 42px;
-        height: 42px;
-        flex: 0 0 42px;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
         place-items: center;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 11px;
-        background: rgba(215, 25, 32, 0.22);
-        color: #ff8e93;
-        font-size: 1.25rem;
+        border-radius: 10px;
+        background: #fff2f2;
+        color: var(--recep-red);
+        font-size: 1.2rem;
     }
 
     .reception-factures .recep-card-head h2 {
         margin: 0;
-        color: #ffffff;
-        font-size: 0.95rem;
+        color: var(--recep-ink);
+        font-size: 1rem;
         font-weight: 800;
-        letter-spacing: 0.02em;
     }
 
     .reception-factures .recep-card-head span {
         display: block;
         margin-top: 2px;
-        color: #c2c6ce;
-        font-size: 0.74rem;
+        color: var(--recep-muted);
+        font-size: 0.78rem;
     }
 
     .reception-factures .recep-card-body {
         padding: 22px;
         border-radius: 0 0 18px 18px;
         background: var(--recep-canvas);
+    }
+
+    .reception-factures .recep-card--recherche .recep-card-body { background: #ffffff; }
+    .reception-factures .recep-card--recherche .recep-panel {
+        padding: 0;
+        border: 0;
+        box-shadow: none;
     }
 
     .reception-factures .recep-panel {
@@ -179,8 +95,8 @@
     .reception-factures .form-label {
         display: block;
         margin-bottom: 6px;
-        color: #666d78;
-        font-size: 0.72rem;
+        color: #4a505b;
+        font-size: 0.78rem;
         font-weight: 700;
         line-height: 1.35;
     }
@@ -317,37 +233,32 @@
         font-size: 1.05rem;
     }
 
-    /* ---------- Titre de section (identique page famille) ---------- */
+    /* ---------- Titre de section : léger, sans aplat ---------- */
     .reception-factures .section-title {
         display: flex;
-        width: 100%;
-        min-height: 48px;
         align-items: center;
-        gap: 11px;
-        margin: 0 0 14px;
-        padding: 12px 16px;
-        border-left: 4px solid var(--recep-red);
-        border-radius: 10px;
-        background: var(--recep-ink);
-        color: #ffffff;
-        font-size: 0.79rem;
+        gap: 10px;
+        margin: 0 0 12px;
+        color: var(--recep-ink);
+        font-size: 0.8rem;
         font-weight: 800;
-        letter-spacing: 0.07em;
-        line-height: 1.4;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
     }
 
     .reception-factures .section-title::before {
-        display: grid;
-        width: 24px;
-        height: 24px;
-        flex: 0 0 24px;
-        place-items: center;
-        border-radius: 7px;
-        background: rgba(215, 25, 32, 0.22);
-        color: #ff8e93;
-        content: "•";
-        font-size: 1.15rem;
-        line-height: 1;
+        width: 18px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--recep-red);
+        content: "";
+    }
+
+    .reception-factures .section-title::after {
+        flex: 1;
+        height: 1px;
+        background: var(--recep-line);
+        content: "";
     }
 
     /* ---------- Zone de résultats ---------- */
@@ -402,10 +313,10 @@
     }
 
     .reception-factures #div_retour .table thead th {
-        border-bottom: 0;
-        background: var(--recep-ink);
-        color: #ffffff;
-        font-size: 0.7rem;
+        border-bottom: 1px solid var(--recep-line);
+        background: #f6f7f8;
+        color: #4a505b;
+        font-size: 0.75rem;
         font-weight: 800;
         letter-spacing: 0.06em;
         text-transform: uppercase;
@@ -460,23 +371,6 @@
     }
 
     @media (max-width: 767.98px) {
-        .reception-factures .recep-bandeau {
-            align-items: flex-start;
-            flex-direction: column;
-            padding: 0.9rem;
-            border-radius: 14px;
-        }
-
-        .reception-factures .recep-bandeau-icon {
-            width: 40px;
-            height: 40px;
-            flex-basis: 40px;
-        }
-
-        .reception-factures .recep-bandeau-title {
-            font-size: 1rem;
-        }
-
         .reception-factures .recep-card-head,
         .reception-factures .recep-card-body {
             padding: 14px;
@@ -624,28 +518,22 @@
 </style>
 
 <div class="container-xxl flex-grow-1 container-p-y reception-factures">
-    <!-- Bandeau -->
-    <div class="recep-bandeau">
-        <div class="recep-bandeau-heading">
-            <span class="recep-bandeau-icon" aria-hidden="true"><i class="ti ti-file-invoice"></i></span>
-            <div>
-                <p class="recep-bandeau-eyebrow">GESTION DES FACTURES</p>
-                <h1 class="recep-bandeau-title">{{ $bandeau ?? 'Réception des factures' }}</h1>
-                <p class="recep-bandeau-period">Recherche par numéro de règlement</p>
-            </div>
-        </div>
-        <a class="recep-bandeau-retour" onclick="appelle_page('accueil')">
-            <i class="ti ti-home" aria-hidden="true"></i> Accueil
-        </a>
-    </div>
+    @include('ajax._siege.partials.entete_factures', [
+        'page' => 'reception_factures_systeme',
+        'titre' => $bandeau ?? 'Réception des factures',
+        'sous_titre' => 'Retrouvez le règlement grâce au numéro du bordereau, vérifiez les sinistres, puis validez la réception du dossier papier.',
+        'icone' => 'file-invoice',
+        'etapes' => ['Rechercher', 'Vérifier et réceptionner', 'Bordereau'],
+        'etapes_id' => 'recep_etapes',
+    ])
 
     <!-- Critère de recherche -->
-    <div class="recep-card">
+    <div class="recep-card recep-card--recherche">
         <div class="recep-card-head">
             <div class="recep-card-icon"><i class="ti ti-search"></i></div>
             <div>
-                <h2>Recherche par numéro de règlement</h2>
-                <span>Le champ marqué d'un <strong>*</strong> est obligatoire.</span>
+                <h2>Rechercher un règlement</h2>
+                <span>Saisissez le numéro inscrit sur le bordereau du prestataire.</span>
             </div>
         </div>
         <div class="recep-card-body">
@@ -681,7 +569,7 @@
     </div>
 
     <!-- Résultats -->
-    <div class="section-title">RÉSULTATS DE LA RECHERCHE</div>
+    <h2 class="section-title">Résultat</h2>
     <div id="div_retour" class="col-12">
         <div class="recep-empty">
             <i class="ti ti-file-search"></i>
@@ -700,4 +588,21 @@
     $('#div_matricule').hide();
     $('#div_codpresta').hide();
     $('#numregle').focus();
+
+    // Étape affichée : 1 recherche, 2 règlement trouvé (formulaire de réception), 3 réception validée (lien du bordereau)
+    (function () {
+        var page = document.querySelector('.reception-factures');
+        if (!page || !window.MutationObserver) return;
+
+        var etape_affichee = 0;
+        function recep_maj_etape() {
+            var etape = $('#recep_form').length ? 2 : ($('#div_lien_imprime').is(':visible') ? 3 : 1);
+            if (etape === etape_affichee) return;   // rien à changer : pas de nouvelle mutation
+            etape_affichee = etape;
+            fx_etape('recep_etapes', etape);
+        }
+
+        new MutationObserver(recep_maj_etape).observe(page, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+        recep_maj_etape();
+    })();
 </script>

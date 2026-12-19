@@ -1,3 +1,6 @@
+@if(($status ?? '') === 'toutes_demandes')
+    @include('ajax.visualisation.form_centre')
+@else
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <style>
     .visualisation-form {
@@ -666,9 +669,431 @@
         }
     }
 
+    .visualisation-form--analysis {
+        --vf-accent: #1d78a9;
+        --vf-accent-dark: #155d87;
+        --vf-accent-hover: #104c70;
+        --vf-accent-soft: #edf6fb;
+        --vf-accent-tint: #dceef6;
+        --vf-accent-line: #b7d5e5;
+        --vf-accent-shadow: rgba(21,93,135,.14);
+        --vf-accent-ring: rgba(29,120,169,.13);
+        --vf-accent-ring-strong: rgba(29,120,169,.23);
+    }
+
+    .visualisation-form {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 4px 0 18px;
+    }
+
+    .vf-console-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 22px;
+        margin: 0 0 19px;
+        padding: 0 0 18px;
+        border-bottom: 1px solid #e3ebf0;
+    }
+
+    .vf-console-heading {
+        min-width: 0;
+    }
+
+    .vf-console-eyebrow {
+        display: block;
+        margin-bottom: 6px;
+        color: #155d87;
+        font-size: .66rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+    }
+
+    .vf-console-heading h1 {
+        margin: 0;
+        color: #203d50;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 780;
+        letter-spacing: -.03em;
+    }
+
+    .vf-console-heading p {
+        margin: 7px 0 0;
+        color: #668093;
+        font-size: .84rem;
+    }
+
+    .vf-console-flow {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .vf-console-flow li {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #7a8d9c;
+        font-size: .7rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .vf-console-flow li + li::before {
+        width: 14px;
+        height: 1px;
+        margin-right: 1px;
+        background: #d7e3ea;
+        content: "";
+    }
+
+    .vf-console-flow li > span {
+        display: grid;
+        width: 25px;
+        height: 25px;
+        place-items: center;
+        border: 1px solid #dce8ee;
+        border-radius: 50%;
+        background: #fff;
+        color: #668093;
+        font-size: .61rem;
+        font-weight: 800;
+    }
+
+    .vf-console-flow li.is-current {
+        color: #155d87;
+    }
+
+    .vf-console-flow li.is-current > span {
+        border-color: #1d78a9;
+        background: #1d78a9;
+        color: #fff;
+    }
+
+    .visualisation-form .visualisation-result-alert {
+        min-height: 0;
+        margin: 0 0 14px;
+        padding: 11px 15px;
+        border-color: var(--vf-accent-line);
+        border-radius: 8px;
+        background: var(--vf-accent-soft);
+        box-shadow: none;
+        color: var(--vf-accent-dark);
+        font-size: .82rem;
+    }
+
+    .visualisation-form .visualisation-result-alert .alert-icon {
+        width: 27px;
+        height: 27px;
+        flex-basis: 27px;
+        border-radius: 8px;
+        background: rgba(255,255,255,.82);
+        color: var(--vf-accent);
+        font-size: 1rem;
+    }
+
+    .vf-search-panel {
+        overflow: hidden;
+        border: 1px solid #dce8ee;
+        border-left: 4px solid #1d78a9;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(29,57,78,.045);
+    }
+
+    .vf-search-panel__heading {
+        min-height: 0;
+        gap: 12px;
+        padding: 17px 20px;
+        border-bottom: 1px solid #e6eef3;
+        background: #f7fafc;
+    }
+
+    .vf-search-panel__heading i {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+        border-radius: 9px;
+        background: #e8f3f8;
+        color: #1d78a9;
+        font-size: 1.12rem;
+    }
+
+    .vf-search-panel__heading strong {
+        color: #203d50;
+        font-size: .9rem;
+        font-weight: 760;
+    }
+
+    .vf-search-panel__heading span {
+        margin-top: 3px;
+        color: #668093;
+        font-size: .75rem;
+    }
+
+    .vf-search-body {
+        padding: 18px 20px 20px;
+    }
+
+    .vf-method-grid,
+    .vf-search-modal .vf-method-grid {
+        grid-template-columns: minmax(0, 1.2fr) 38px minmax(220px, .8fr);
+        gap: 13px;
+    }
+
+    .vf-method {
+        padding: 16px;
+        border-color: #e0eaf0;
+        border-radius: 9px;
+        background: #f8fbfd;
+    }
+
+    .vf-method__title {
+        margin-bottom: 12px;
+        color: #405d70;
+        font-size: .76rem;
+    }
+
+    .vf-method__title i {
+        color: #1d78a9;
+    }
+
+    .vf-field label {
+        color: #405d70;
+        font-size: .72rem;
+    }
+
+    .vf-field .form-control {
+        min-height: 42px;
+        border-color: #cbdde8;
+        border-radius: 7px;
+    }
+
+    .vf-field .form-control:focus {
+        border-color: #1d78a9;
+        box-shadow: 0 0 0 3px rgba(29,120,169,.12);
+    }
+
+    .vf-or {
+        color: #668093;
+        font-size: .62rem;
+    }
+
+    .vf-or::before,
+    .vf-or::after {
+        background: #dce8ee;
+    }
+
+    .vf-submit {
+        min-height: 42px;
+        border-radius: 7px;
+        background: #155d87;
+        box-shadow: none;
+        font-size: .78rem;
+    }
+
+    .vf-submit:hover {
+        background: #104c70;
+        box-shadow: none;
+    }
+
+    .vf-choices {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        border-top: 1px solid #e6eef3;
+    }
+
+    .vf-choice {
+        display: grid;
+        grid-template-columns: 34px 46px minmax(0, 1fr);
+        min-height: 82px;
+        align-items: center;
+        gap: 13px;
+        margin: 0;
+        padding: 12px 54px 12px 8px;
+        border: 0;
+        border-bottom: 1px solid #e6eef3;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+    }
+
+    .vf-choice:last-child {
+        border-bottom: 0;
+    }
+
+    .vf-choice:hover,
+    .vf-choice:has(input:checked) {
+        border-color: #e6eef3;
+        background: #f3f8fb;
+        box-shadow: none;
+        transform: none;
+    }
+
+    .vf-choice:has(input:checked) {
+        box-shadow: inset 3px 0 0 var(--vf-accent);
+    }
+
+    .vf-choice-index {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 7px;
+        background: #f3f8fb;
+        color: #668093;
+        font-size: .65rem;
+        font-weight: 800;
+    }
+
+    .vf-choice:has(input:checked) .vf-choice-index {
+        background: var(--vf-accent-tint);
+        color: var(--vf-accent-dark);
+    }
+
+    .vf-choice input[type="radio"] {
+        top: 50%;
+        right: 18px;
+        width: 17px;
+        height: 17px;
+        transform: translateY(-50%);
+        accent-color: var(--vf-accent);
+    }
+
+    .vf-choice__icon {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+        border-radius: 10px;
+        background: #e8f3f8;
+        color: var(--vf-accent-dark);
+        font-size: 1.15rem;
+    }
+
+    .vf-choice:has(input:checked) .vf-choice__icon {
+        background: var(--vf-accent-tint);
+        color: var(--vf-accent-dark);
+    }
+
+    .vf-choice__copy {
+        gap: 4px;
+    }
+
+    .vf-choice__title {
+        max-width: none;
+        color: #203d50;
+        font-size: .84rem;
+        font-weight: 760;
+    }
+
+    .vf-choice__hint {
+        max-width: none;
+        color: #668093;
+        font-size: .72rem;
+    }
+
+    .vf-search-modal .modal-content {
+        border-radius: 12px;
+        box-shadow: 0 18px 48px rgba(11,36,84,.16);
+    }
+
+    .vf-search-modal .modal-header {
+        padding: 17px 20px;
+        background: #f3f8fb;
+    }
+
+    .vf-search-modal .vf-search-body {
+        padding: 17px 20px 20px;
+    }
+
+    .vf-search-modal__icon {
+        background: #e8f3f8;
+        color: #1d78a9;
+    }
+
+    @media (max-width: 760px) {
+        .vf-console-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .vf-console-flow {
+            max-width: 100%;
+        }
+
+        .vf-console-flow li {
+            font-size: .65rem;
+        }
+
+        .vf-search-body,
+        .vf-search-modal .vf-search-body {
+            padding: 14px;
+        }
+
+        .vf-method-grid,
+        .vf-search-modal .vf-method-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .vf-or {
+            min-height: 20px;
+        }
+
+        .vf-choice {
+            min-height: 76px;
+            padding-left: 4px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .vf-console-flow {
+            gap: 4px;
+        }
+
+        .vf-console-flow li {
+            gap: 5px;
+            font-size: .6rem;
+        }
+
+        .vf-console-flow li + li::before {
+            width: 8px;
+        }
+
+        .vf-console-flow li > span {
+            width: 22px;
+            height: 22px;
+            font-size: .57rem;
+        }
+    }
+
 </style>
 
 <div class="visualisation-form @if($status == 'accordees') visualisation-form--approved @elseif($status == 'en_attente') visualisation-form--pending @elseif($status == 'refusees') visualisation-form--rejected @elseif($status == 'bons_analyse') visualisation-form--analysis @endif">
+    <header class="vf-console-header">
+        <div class="vf-console-heading">
+            <span class="vf-console-eyebrow">ESPACE DE CONSULTATION</span>
+            <h1>@if($status == 'bons_analyse') Explorer les demandes d’examens @else Consulter les prises en charge @endif</h1>
+            <p>@if($status == 'bons_analyse') Retrouvez les demandes d’analyses et d’imagerie par période ou par référence. @else Choisissez une catégorie pour retrouver les dossiers concernés. @endif</p>
+        </div>
+        <ol class="vf-console-flow" aria-label="Parcours de consultation">
+            @if($status == 'bons_analyse')
+                <li class="is-current" aria-current="step"><span>01</span> Critères</li>
+                <li><span>02</span> Résultats</li>
+            @else
+                <li class="is-current" aria-current="step"><span>01</span> Catégorie</li>
+                <li><span>02</span> Critères</li>
+                <li><span>03</span> Résultats</li>
+            @endif
+        </ol>
+    </header>
+
     <div class="alert alert-{{$class}} d-flex align-items-center visualisation-result-alert" role="alert">
         <span class="alert-icon text-{{$class}} me-2">
             <i class="ti @if($status == 'accordees') ti-check @elseif($status == 'en_attente') ti-clock-hour-4 @elseif($status == 'refusees') ti-x @else ti-info-circle @endif ti-xs"></i>
@@ -677,20 +1102,11 @@
     </div>
 
     @if($status == 'bons_analyse')
-        {{-- <header class="vf-screen-heading">
-            <div>
-                <div class="vf-screen-heading__eyebrow">Recherche documentaire</div>
-                <h2>Retrouver un bon d’analyse ou de radiologie</h2>
-                <p>Choisissez une période ou renseignez directement le numéro du bon.</p>
-            </div>
-            <span class="vf-screen-heading__icon"><i class="ti ti-microscope"></i></span>
-        </header> --}}
-
         <section class="vf-search-panel">
             <div class="vf-search-panel__heading">
                 <i class="ti ti-adjustments-horizontal"></i>
                 <div>
-                    <strong>Critères de recherche</strong>
+                    <strong>Définir les critères</strong>
                     <span>Une période complète ou un numéro de bon suffit.</span>
                 </div>
             </div>
@@ -802,20 +1218,11 @@
             }
         </script>
     @else
-        {{-- <header class="vf-screen-heading">
-            <div>
-                <div class="vf-screen-heading__eyebrow">Consultation des dossiers</div>
-                <h2>Choisir les prestations à visualiser</h2>
-                <p>Sélectionnez une catégorie, puis recherchez par période ou par numéro de demande.</p>
-            </div>
-            <span class="vf-screen-heading__icon"><i class="ti ti-search"></i></span>
-        </header> --}}
-
         <section class="vf-search-panel">
             <div class="vf-search-panel__heading">
                 <i class="ti ti-category-2"></i>
                 <div>
-                    <strong>Nature de la prise en charge</strong>
+                    <strong>Choisir une catégorie</strong>
                     <span>Sélectionnez une seule catégorie pour continuer.</span>
                 </div>
             </div>
@@ -824,6 +1231,7 @@
                     @if(session()->has('userdata') && session()->get('userdata') && session()->get('userdata')['user_profil'] < 16)
                         <label for="hospit_maternite" class="vf-choice">
                             <input onclick="affiche_validation();" type="radio" class="demande" name="demande" id="hospit_maternite" value="hospit_maternite|prischar">
+                            <span class="vf-choice-index" aria-hidden="true">01</span>
                             <span class="vf-choice__icon"><i class="ti ti-building-hospital"></i></span>
                             <span class="vf-choice__copy">
                                 <span class="vf-choice__title">Hospitalisations</span>
@@ -832,6 +1240,7 @@
                         </label>
                         <label for="analyse_radio" class="vf-choice">
                             <input onclick="affiche_validation();" type="radio" class="demande" name="demande" id="analyse_radio" value="analyse_radio|bondanalyse">
+                            <span class="vf-choice-index" aria-hidden="true">02</span>
                             <span class="vf-choice__icon"><i class="ti ti-microscope"></i></span>
                             <span class="vf-choice__copy">
                                 <span class="vf-choice__title">Analyses et radiologie</span>
@@ -842,6 +1251,7 @@
                     @if(session()->has('userdata') && session()->get('userdata') && ((session()->get('userdata')['user_profil'] == 17)||(session()->get('userdata')['user_profil'] < 16)))
                         <label for="soins_dentaires" class="vf-choice">
                             <input onclick="affiche_validation();" type="radio" class="demande" name="demande" id="soins_dentaires" value="soins_dentaires|prischar" @if(session()->has('userdata') && session()->get('userdata') && session()->get('userdata')['user_profil'] == 17) checked @endif>
+                            <span class="vf-choice-index" aria-hidden="true">03</span>
                             <span class="vf-choice__icon"><i class="ti ti-dental"></i></span>
                             <span class="vf-choice__copy">
                                 <span class="vf-choice__title">Soins dentaires</span>
@@ -852,6 +1262,7 @@
                     @if(session()->has('userdata') && session()->get('userdata') && ((session()->get('userdata')['user_profil'] == 16)||(session()->get('userdata')['user_codpresta'] == 1)))
                         <label for="optique" class="vf-choice">
                             <input onclick="affiche_validation();" type="radio" class="demande" name="demande" id="optique" value="optique|prischar" @if(session()->has('userdata') && session()->get('userdata') && session()->get('userdata')['user_codpresta'] == 16) checked @endif>
+                            <span class="vf-choice-index" aria-hidden="true">04</span>
                             <span class="vf-choice__icon"><i class="ti ti-eyeglass"></i></span>
                             <span class="vf-choice__copy">
                                 <span class="vf-choice__title">Optique</span>
@@ -860,6 +1271,7 @@
                         </label>
                     @endif
                 </div>
+                @endif
             </div>
         </section>
 

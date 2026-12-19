@@ -801,13 +801,6 @@ resetLogoutTimer();
         transform: translateX(-50%);
     }
 
-    #logo_img {
-        display: block;
-        width: 128px;
-        max-height: 42px;
-        object-fit: contain;
-    }
-
     .global-loader-copy {
         display: flex;
         flex-direction: column;
@@ -933,15 +926,14 @@ resetLogoutTimer();
 <script src="https://www.gstatic.com/charts/loader.js"></script>
 
 
-<body id="body" style="background-image: url('{{ config('app.url') }}public/bg__.jpg'); background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
+<body id="body" style="background-image: url('{{ asset('bg.jpg') }}'); background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
 
 
-<body id="body" style="background-image: url('{{ config('app.url') }}public/bg__.jpg'); background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
+<body id="body" style="background-image: url('{{ asset('bg.jpg') }}'); background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
 
     <div id="loader_logo" role="status" aria-live="polite" aria-busy="true">
         <div class="global-loader-stage">
             <span class="global-loader-spinner" aria-hidden="true"></span>
-            <img id="logo_img" src="{{config('app.url')}}public/thm/img/logoweb_blanc.png" alt="PRINC'EVAN">
             <div class="global-loader-copy">
                 <strong>Chargement en cours</strong>
                 <span>Chargement des données, veuillez patienter.</span>
@@ -949,51 +941,7 @@ resetLogoutTimer();
         </div>
     </div>
 
-    @if(session('login_success'))
-    <div class="toast-container position-fixed center-0 end-0 p-3" style="z-index: 11000;">
-        <div id="login-success-toast" class="toast login-welcome-toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="15000" style="width: 390px; max-width: calc(100vw - 32px); border: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 45px rgba(117, 29, 35, 0.24);">
-            <div class="toast-header border-0" style="min-height: 62px; padding: 12px 16px; background: linear-gradient(118deg, #242831 0%, #3b292d 58%, #751d23 100%); color: #fff;">
-                <div style="display: grid; width: 38px; height: 38px; margin-right: 10px; place-items: center; border-radius: 11px; background: #fff;">
-                    <img src="{{config('app.url')}}public/logope.png" alt="Princ'Evan SARL" style="width: 32px; height: 32px; object-fit: contain;">
-                </div>
-                <strong class="me-auto" style="font-size: 0.95rem; letter-spacing: 0.01em;">Connexion réussie</strong>
-                <small style="margin-right: 8px; color: rgba(255, 255, 255, 0.72);">À l'instant</small>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fermer"></button>
-            </div>
-            <div class="toast-body" style="position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 20px; background: #fff;">
-                <div style="display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 50%; background: #fff1f1; color: #d71920; font-size: 1.15rem;">
-                    <i class="fa-solid fa-heart" aria-hidden="true"></i>
-                </div>
-                <div>
-                    <p style="margin: 0 0 7px; color: #203d50; font-size: 1.05rem; font-weight: 800;">Nous sommes heureux de vous retrouver.</p>
-                    <p style="margin: 0; color: #668093; font-size: 0.86rem; line-height: 1.55;">Vous êtes maintenant connecté à votre espace professionnel.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var toastEl = document.getElementById('login-success-toast');
-            if (!toastEl) return;
-            if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
-                var toast = new bootstrap.Toast(toastEl, { autohide: true, delay: 15000 });
-                toast.show();
-            } else {
-                toastEl.classList.add('show');
-            }
-        });
-        window.addEventListener('load', function () {
-            var toastEl = document.getElementById('login-success-toast');
-            if (!toastEl) return;
-            if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
-                var toast = new bootstrap.Toast(toastEl, { autohide: true, delay: 15000 });
-                toast.show();
-            } else {
-                toastEl.classList.add('show');
-            }
-        });
-    </script>
-    @endif
+
 
 
     <!-- Layout wrapper -->
@@ -1302,7 +1250,7 @@ resetLogoutTimer();
             'rejected' => ['label' => 'Refusées', 'heading' => 'Demandes refusées'],
         ];
     @endphp
-    <section class="dashboard-requests" aria-labelledby="dashboardRequestsTitle">
+    {{-- <section class="dashboard-requests" aria-labelledby="dashboardRequestsTitle">
         <div class="dashboard-requests-heading">
             <div>
                 <h2 id="dashboardRequestsTitle">{{ $dashboardIsProvider ? 'Activités récentes de votre établissement et actions rapides' : 'Activités récentes et actions rapides' }}</h2>
@@ -1432,7 +1380,7 @@ resetLogoutTimer();
             </button>
             @endif
         </div>
-    </section>
+    </section> --}}
     <script>
         document.addEventListener('click', function (event) {
             const tab = event.target.closest('.dashboard-request-tab');
@@ -1663,7 +1611,7 @@ resetLogoutTimer();
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
         </div>
         <div class="offcanvas-body p-0">
-            <iframe id="sogemad-iframe-dash" src="public/sogemad_chat.php" title="SOGEMAD Chat"></iframe>
+            <iframe id="sogemad-iframe-dash" data-src="{{ asset('sogemad_chat.php') }}" title="SOGEMAD Chat"></iframe>
         </div>
     </div>
 
@@ -1672,14 +1620,22 @@ resetLogoutTimer();
         document.addEventListener('DOMContentLoaded', function() {
             const sogemadOffcanvas = document.getElementById('sogemad-offcanvas-dash');
             const sogemadBtn = document.getElementById('sogemad-btn-dash');
+            const sogemadIframe = document.getElementById('sogemad-iframe-dash');
 
-            if (sogemadOffcanvas && sogemadBtn) {
+            if (sogemadOffcanvas) {
                 sogemadOffcanvas.addEventListener('show.bs.offcanvas', function() {
-                    sogemadBtn.classList.add('hidden');
+                    if (sogemadIframe && !sogemadIframe.hasAttribute('src')) {
+                        sogemadIframe.src = sogemadIframe.dataset.src;
+                    }
+                    if (sogemadBtn) {
+                        sogemadBtn.classList.add('hidden');
+                    }
                 });
 
                 sogemadOffcanvas.addEventListener('hidden.bs.offcanvas', function() {
-                    sogemadBtn.classList.remove('hidden');
+                    if (sogemadBtn) {
+                        sogemadBtn.classList.remove('hidden');
+                    }
                 });
             }
         });
@@ -1720,7 +1676,7 @@ resetLogoutTimer();
     }
 </style>
 <aside id="web-push-activation" class="web-push-activation"
-    data-worker-url="{{ url('/public/push-worker.js') }}"
+    data-worker-url="{{ asset('push-worker.js') }}"
     data-public-key-url="{{ url('/push/vapid-public-key') }}"
     data-subscribe-url="{{ url('/push/subscribe') }}"
     data-csrf-token="{{ csrf_token() }}"
@@ -1732,21 +1688,9 @@ resetLogoutTimer();
         <i class="ti ti-bell me-1"></i> Activer les notifications
     </button>
 </aside>
-<script src="{{ url('/public/push-subscription.js') }}?v=20261001-2" defer></script>
+<script src="{{ asset('push-subscription.js') }}?v=20261001-2" defer></script>
 @endif
 </body>
-<script>
-    window.addEventListener('unload', function() {
-        if (navigator.sendBeacon) {
-            navigator.sendBeacon('/logout');
-        } else {
-            var xhr = new XMLHttpRequest();
-            xhr.open('POST', '/logout', false);
-            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-            xhr.send();
-        }
-    });
-</script>
 </html>
 <script>
     document.title = "Princ'Evan - Accueil";
@@ -1756,18 +1700,6 @@ resetLogoutTimer();
 @if(session()->get('userdata')['user_firstime'] != 1)
 <script>
     $("#btn_lance_modal_changement_mdp")[0].click();
-</script>
-@endif
-
-@if(session()->get('userdata')['user_profil'] == 12)
-<script>
-    $("#btn_modal_push_courrier_pharmacie")[0].click();
-</script>
-@endif
-
-@if(((session()->get('userdata')['user_profil'] == 13)||(session()->get('userdata')['user_profil'] == 14)||(session()->get('userdata')['user_profil'] == 17))&&(session()->get('userdata')['sans_bon'] == 0))
-<script>
-    $("#btn_modal_push_courrier_pharmacie")[0].click();
 </script>
 @endif
 

@@ -104,7 +104,8 @@
     }
 </style>
 
-@if(count($infos_ouverture_fermeture_caisse) === 2)
+{{-- Plus d'ouverture ni de fermeture de caisse : le formulaire est toujours disponible --}}
+@if(false)
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="col-12">
         <div class="card mb-4">
@@ -135,7 +136,7 @@
                 </a> /
             </span>
             <i class='menu-icon tf-icons ti ti-file'></i> {{@$bandeau}}
-            @if(count($infos_ouverture_fermeture_caisse) > 0)
+            @if(false)
             <button style="box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8);" onclick="offcanvas_universel('fermeture_de_caisse');" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_universel" aria-controls="offcanvasEnd" type="button" class="btn btn-youtube waves-effect waves-light">
                 <i class="tf-icons ti ti-x ti-xs me-1"></i> Fermer la caisse <i class="tf-icons ti ti-arrow-right ti-xs me-1"></i>
             </button>
@@ -146,7 +147,7 @@
         <div class="card mb-4">
             <div class="card-body">
                 <div class="row">
-                    @if(count($infos_ouverture_fermeture_caisse) === 0)
+                    @if(false)
                     <div class="mb-3 row">
                         <div class="col-md-12">
                             <div class="alert alert-info d-flex align-items-center" role="alert">

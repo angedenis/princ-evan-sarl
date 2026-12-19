@@ -1,206 +1,111 @@
-<?php
-use App\Models\All_model;
-$all_model = new All_model();
-?>
+@include('ajax._siege.partials.style_reglement')
 <style>
-    .eq-page {
-        background: radial-gradient(120% 120% at 0% 0%, #f8fafc 0%, #eef2ff 35%, #ffffff 100%);
-        border-radius: 18px;
-        padding: 12px;
-    }
-    .eq-breadcrumb {
-        font-size: 15pt;
-        color: #0f172a;
-        font-weight: 700;
-    }
-    .eq-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        box-shadow: 0 12px 28px rgba(2, 8, 23, 0.08);
-        background: #ffffff;
-    }
-    .eq-title {
-        font-size: 12.5pt;
-        font-weight: 700;
-        color: #0f172a;
-        letter-spacing: 0.2px;
-    }
-    .eq-input {
-        font-weight: 700;
-        text-align: center;
-        color: #ef4444;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        height: 44px;
-    }
-    .eq-input:focus {
-        border-color: #6366f1;
-        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-        background: #ffffff;
-    }
-    .eq-btn {
-        width: 100%;
-        border-radius: 999px;
-        font-weight: 700;
-        box-shadow: 0 10px 20px rgba(2, 8, 23, 0.12);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .eq-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 14px 26px rgba(2, 8, 23, 0.18);
-    }
-    .eq-print {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 999px;
-        background: #e0f2fe;
-        color: #0369a1;
-        border: 1px solid #bae6fd;
-        box-shadow: 0 10px 20px rgba(2, 8, 23, 0.10);
-    }
-    .eq-print:hover {
-        background: #bae6fd;
-        color: #0c4a6e;
-    }
+    .reglement-factures .rg-numregle { height: 48px; border-color: #f0c5c7 !important; color: var(--rg-red-dark) !important; font-size: 1rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .reglement-factures .rg-numregle::placeholder { color: #a7acb5; font-size: .82rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    .reglement-factures .rg-col-8 { grid-column: span 8; }
+    .reglement-factures .rg-statuts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .reglement-factures .rg-statut { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: .74rem; font-weight: 800; }
+    .reglement-factures .rg-statut--ok { background: var(--rg-green-soft); color: var(--rg-green); }
+    .reglement-factures .rg-statut--attente { background: #fff4e5; color: #9a5b00; }
+    .reglement-factures .rg-statut--info { background: #eef0f2; color: #3a4049; }
+    .reglement-factures .rg-statut--alerte { background: var(--rg-red-soft); color: var(--rg-red-dark); }
+    .reglement-factures .rg-alerte { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; padding: 12px 14px; border: 1px solid #f3d19c; border-radius: 12px; background: #fffaf0; color: #7a4a00; font-size: .8rem; }
+    .reglement-factures .rg-alerte i { font-size: 1.3rem; }
+    .reglement-factures .rg-alerte--rouge { border-color: #f0c5c7; background: var(--rg-red-soft); color: var(--rg-red-dark); }
+    .reglement-factures .rg-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .reglement-factures .rg-action { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--rg-line); border-radius: 12px; background: #fff; color: var(--rg-ink); text-decoration: none; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+    .reglement-factures .rg-action:hover { border-color: var(--rg-red); box-shadow: 0 8px 18px rgba(215, 25, 32, .12); transform: translateY(-1px); color: var(--rg-ink); }
+    .reglement-factures .rg-action i { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 10px; background: var(--rg-red-soft); color: var(--rg-red); font-size: 1.2rem; }
+    .reglement-factures .rg-action--principal { border-color: var(--rg-red); background: var(--rg-red); color: #fff; }
+    .reglement-factures .rg-action--principal:hover { background: var(--rg-red-dark); color: #fff; }
+    .reglement-factures .rg-action--principal i { background: rgba(255, 255, 255, .18); color: #fff; }
+    .reglement-factures .rg-action strong { display: block; font-size: .84rem; }
+    .reglement-factures .rg-action span { display: block; font-size: .72rem; opacity: .8; }
+    .reglement-factures .form-switch .form-check-input { width: 2.6rem; height: 1.35rem; }
+    .reglement-factures .rg-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .reglement-factures .rg-filtres .form-control { max-width: 280px; min-height: 38px; }
+    .reglement-factures tr.rg-exclu td { background: #fffaf0; }
+    @media (max-width: 991.98px) { .reglement-factures .rg-actions { grid-template-columns: minmax(0, 1fr); } }
 </style>
-<div class="container-xxl flex-grow-1 container-p-y">
-    <div class="row eq-page">
-        <div class="col-md-6 mb-4 eq-breadcrumb">
-            <span class="text-muted fw-light">
-                <a onclick="appelle_page('accueil')" style="cursor: pointer; font-weight: bold;">
-                    Accueil
-                </a> /
-            </span>
-            <i class='menu-icon tf-icons ti ti-plus'></i> {{$bandeau}}
+
+<div class="container-xxl flex-grow-1 container-p-y reglement-factures">
+    @include('ajax._siege.partials.entete_factures', [
+        'page' => 'edition_quittance',
+        'titre' => $bandeau ?? 'Édition de quittance pour règlement',
+        'sous_titre' => 'Recherchez un règlement entièrement validé, puis imprimez la quittance à faire signer par le bénéficiaire.',
+        'icone' => 'receipt',
+    ])
+
+    <div class="rg-card">
+        <div class="rg-card-head">
+            <div class="rg-icone"><i class="ti ti-search"></i></div>
+            <div>
+                <h2>Rechercher un règlement</h2>
+                <span>Toutes les lignes du règlement doivent être validées. Le champ marqué d'un <strong>*</strong> est obligatoire.</span>
+            </div>
         </div>
-    </div>
-    <div class="col-12">
-        <div class="card mb-4 eq-card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="mb-3 row">
-                        <div class="col-md-5" style="margin-bottom: 6px;">
-                            <label for="numregle" class="form-label eq-title">
-                                <strong>
-                                    VEUILLEZ RENSEIGNER UN NUMERO DE REGLEMENT :
-                                </strong>
-                            </label>
+        <div class="rg-card-body">
+            <div class="rg-panel">
+                <form onsubmit="event.preventDefault(); recherche_informations_quittance();">
+                    <div class="rg-grid">
+                        <div class="rg-field rg-col-8">
+                            <label for="numregle" class="form-label">Numéro de règlement <span class="required">*</span></label>
+                            <input id="numregle" type="text" maxlength="10" autocomplete="off" class="form-control rg-numregle" placeholder="Ex. : COYWAQUL26">
+                            <span class="rg-aide">Le numéro figure sur le bordereau de facturation et sur l'écran de validation.</span>
                         </div>
-                        <div class="col-md-4" style="margin-bottom: 8px;">
-                            <input autocomplete="off" maxlength="10" class="form-control eq-input" type="text" id="numregle" placeholder="Numéro de règlement">
-                        </div>
-                        <div class="col-md-3 boutons" style="margin-bottom: 8px;">
-                            <center>
-                                <button type="button" onclick="recherche_informations_quittance();" class="btn btn-success waves-effect waves-light eq-btn">
-                                    <i class='menu-icon tf-icons ti ti-search'></i> Rechercher
-                                </button>
-                            </center>
-                        </div>
-                        <div id="div_lien_imprime" class="col-md-12 col-form-label">
-                            Si le bordereau n'est pas affiché, cliquez ici
-                            <a id="lien_imprime" onclick="rwt(this)" target="_blank" href="{{URL('imprimer_bordereau_reception')}}" data-wpurl="{{URL('imprimer_bordereau_reception')}}" type="button" class="btn btn-icon rounded-pill waves-effect eq-print">
-                                <i class="tf-icons ti ti-printer"></i>
-                            </a>
-                            pour l'afficher.
+                        <div class="rg-field rg-col-4" style="align-self: start; padding-top: 22px;">
+                            <button type="submit" class="rg-btn rg-btn--bloc" id="bouton_recherche_quittance" style="min-height: 48px;"><i class="ti ti-search"></i> Rechercher</button>
                         </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>
-    <div id="div_retour" class="col-12"></div>
+
+    <div class="section-title">QUITTANCE DU RÈGLEMENT</div>
+    <div id="div_retour">
+        <div class="rg-vide">
+            <i class="ti ti-receipt"></i>
+            <strong>Aucune recherche lancée</strong>
+            <span>Saisissez un numéro de règlement, puis cliquez sur « Rechercher ».</span>
+        </div>
+    </div>
 </div>
 
-<input type="hidden" id="numero_reglement_cache" value="{{URL('')}}">
-<a id="declenche_offcanvas_universel" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_universel" aria-controls="offcanvasEnd">
-<input type="hidden" id="action_recherche_informations_quittance" value="{{('recherche_informations_quittance')}}">
+<input type="hidden" id="action_recherche_informations_quittance" value="{{ url('recherche_informations_quittance') }}">
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
 <script>
-    $("#div_lien_imprime").hide();
-    $('#div_matricule').hide();
-    $('#div_codpresta').hide();
-    $('#numregle').focus();
+    $('#numregle').focus().on('input', function () {
+        var pos = this.selectionStart;
+        var v = this.value.replace(/\s+/g, '').toUpperCase();
+        if (v !== this.value) { this.value = v; this.setSelectionRange(pos, pos); }
+    });
 
     function recherche_informations_quittance()
     {
-        var numregle = $("#numregle").val();
-
-        const Toast = Swal.mixin({
-            toast: true,
-            position: 'top',
-            showConfirmButton: true,
-            confirmButtonText: 'Compris',
-            timer: 15000,
-            timerProgressBar: true,
-            background: '#ffffff',
-            color: '#0f172a',
-            iconColor: '#ef4444',
-            customClass: {
-                popup: 'shadow-lg rounded-4 p-3',
-                title: 'fw-bold',
-                confirmButton: 'btn btn-primary btn-sm rounded-pill px-3'
-            },
-            didOpen: (toast) => {
-                toast.addEventListener('mouseenter', Swal.stopTimer)
-                toast.addEventListener('mouseleave', Swal.resumeTimer)
-            }
-        })
-
-        if (numregle.replace(/\s+/g, '') == '') {
-            $("#numregle").focus();
-            Toast.fire({
-                icon: 'error',
-                title: '<font style="font-size: 10pt; color: #073460">Saisissez le numéro de règlement svp.</font>'
-            })
+        var numregle = $('#numregle').val().trim();
+        if (numregle === '') {
+            Swal.fire({ icon: 'warning', title: '<font style="font-size: 12pt;">Saisissez le numéro de règlement svp.</font>' })
+                .then(function () { $('#numregle').focus(); });
             return;
         }
 
-        $("#div_retour").html('<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
-        $(".boutons").hide(50);
+        $('#bouton_recherche_quittance').prop('disabled', true);
+        $('#div_retour').html('<div class="rg-chargement"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
 
         $.ajax({
-            url: $("#action_recherche_informations_quittance").val(),
-            data: {
-                'numregle': numregle
-            },
+            url: $('#action_recherche_informations_quittance').val(),
+            data: { 'numregle': numregle },
             type: 'post',
-            success: function(response) {
-                $("#div_retour").html(response);
-                $(".boutons").show(50);
-                if ($("#status").val() == 'erreur') {
-                    Toast.fire({
-                        icon: 'error',
-                        title: '<font style="font-size: 10pt; color: #073460">' + $("#message").val() + '</font>'
-                    })
-                    return;
-                }
+            success: function (response) {
+                $('#bouton_recherche_quittance').prop('disabled', false);
+                $('#div_retour').html(response);
             },
-            statusCode: {
-                404: function() {
-                    Swal.fire({
-                        position: 'top-center',
-                        icon: 'error',
-                        title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                        showConfirmButton: true,
-                        timer: 15000,
-                    })
-                    return;
-                }
-            },
-            error: function(x, xs, xt) {
-                Swal.fire({
-                    position: 'top-center',
-                    icon: 'error',
-                    title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                    showConfirmButton: true,
-                    timer: 15000,
-                })
-                return;
+            error: function (x) {
+                $('#bouton_recherche_quittance').prop('disabled', false);
+                var message = (x.responseJSON && x.responseJSON.message) || 'Erreur serveur, actualisez la page svp.';
+                $('#div_retour').html('<div class="rg-vide"><i class="ti ti-alert-triangle"></i><strong>Quittance indisponible</strong><span></span></div>');
+                $('#div_retour .rg-vide span').text(message);
             }
         });
     }

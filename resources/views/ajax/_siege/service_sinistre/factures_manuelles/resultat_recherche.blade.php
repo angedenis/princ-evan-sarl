@@ -1,285 +1,310 @@
+@php
+    $lignes_initiales = 5;
+    $nom_presta = optional(collect($presta ?? [])->first())->nompresta;
+@endphp
+
 <style>
-    .facture-card {
-        width: 100%;
-        border: 1px solid #dbe4ef;
-        border-top: 4px solid #5bccf6;
-        border-radius: 8px;
-        box-shadow: 0 8px 18px rgba(27, 39, 51, 0.12);
+    .factures-manuelles .fmr-lignes td { padding: 8px 10px; }
+    .factures-manuelles .fmr-lignes .fmr-num { width: 46px; color: var(--rg-muted); font-weight: 800; text-align: center; }
+    .factures-manuelles .fmr-lignes .form-control, .factures-manuelles .fmr-lignes .select2-container--default .select2-selection--single { min-height: 40px; }
+    .factures-manuelles .fmr-lignes .montant { text-align: right; font-variant-numeric: tabular-nums; }
+    .factures-manuelles .fmr-lignes tr.fmr-ligne--complete td.fmr-num { color: var(--rg-green); }
+    .factures-manuelles .fmr-lignes tr.fmr-ligne--erreur { background: #fff0f0; box-shadow: inset 3px 0 0 var(--rg-red); }
+    .factures-manuelles .fmr-lignes thead th { position: static; }
+    .factures-manuelles .rg-table-zone.fmr-zone { overflow: visible; max-height: none; }
+    .factures-manuelles .fmr-ajout { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+    .factures-manuelles .fmr-cases { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; min-height: 44px; }
+    .factures-manuelles .fmr-cases label { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    .factures-manuelles .sb-icone-btn {
+        display: inline-grid; width: 32px; height: 32px; place-items: center; border: 1px solid transparent; border-radius: 8px;
+        background: #f1f2f4; color: var(--rg-muted); cursor: pointer;
     }
-
-    .facture-content-wrap {
-        overflow: auto;
-        width: 100%;
-        border-radius: 6px;
-    }
-
-    .facture-form-label {
-        font-size: 11pt;
-        font-weight: 700;
-        color: #344054;
-    }
-
-    .facture-input-strong {
-        font-weight: 700;
-    }
-
-    .facture-divider {
-        margin: 0.5rem 0 1rem;
-        border-color: #e5e7eb;
-    }
-
-    .facture-option-row {
-        margin-bottom: 5px;
-    }
-
-    .facture-table {
-        width: 100%;
-    }
-
-    .facture-table thead th {
-        background: #f3f6fa;
-        color: #334155;
-        font-weight: 700;
-        border-bottom: 1px solid #dbe4ef;
-    }
-
-    .montant-total-input {
-        font-weight: 700;
-        color: #dc2626;
-        background: #fff7f7;
-    }
-
-    .facture-add-btn {
-        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
-    }
-
-    .facture-actions-panel {
-        background: #eef2f7;
-        border: 1px solid #dbe4ef;
-        border-radius: 10px;
-        width: 100%;
-        padding: 1rem;
-    }
-
-    .facture-action-btn {
-        box-shadow: 0 6px 14px rgba(17, 24, 39, 0.15);
-    }
-
-    #ajoutligneLoader > div {
-        transform: translate(-50%, -50%);
-    }
+    .factures-manuelles .sb-icone-btn:hover { background: var(--rg-red); color: #fff; }
+    .factures-manuelles .rg-barre .fmr-barre-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+    .factures-manuelles .rg-barre .fmr-barre-actions .rg-btn { margin-left: 0; }
+    .factures-manuelles .rg-barre .rg-btn--clair { background: rgba(255, 255, 255, .1); color: #fff; }
+    .factures-manuelles .rg-barre .rg-btn--clair:hover:not(:disabled) { background: #fff; color: var(--rg-ink); }
 </style>
 
-<form id="recep_form" method="POST">
-    <div class="col-12">
-        <div class="card mb-4 facture-card">
-            <div class="card-body">
-                <div class="facture-content-wrap">
-                    <div class="card-datatable text-nowrap">
-                        <div class="mb-3 row ">
-                            <div class="alert alert-info d-flex align-items-center" role="alert">
-                                <span class="alert-icon text-info me-2">
-                                    <i class="ti ti-barcode ti-xs"></i>
-                                </span>
-                                <strong>Saisie de l'entête de la facture du prestataire.</strong>
-                            </div>
-                            <div class="col-md-2 col-form-label">
-                                <label for="datfact" class="form-label facture-form-label">Date de facture :</label>
-                                <input max='{{date("Y-m-d")}}' autocomplete="off" class="form-control facture-input-strong" type="date" id="datfact">
-                            </div>
-                            <div class="col-md-2 col-form-label">
-                                <label for="datdep" class="form-label facture-form-label">Date de dépôt :</label>
-                                <input max='{{date("Y-m-d")}}' autocomplete="off" class="form-control facture-input-strong" type="date" id="datdep">
-                            </div>
-                            <div class="col-md-2 col-form-label">
-                                <label for="mois" class="form-label facture-form-label">Période :</label>
-                                <select id="mois" class="select2 form-select form-select-lg">
-                                    <option value="0">Mois</option>
-                                    <option value="01">01 - Janvier</option>
-                                    <option value="02">02 - Février</option>
-                                    <option value="03">03 - Mars</option>
-                                    <option value="04">04 - Avril</option>
-                                    <option value="05">05 - Mai</option>
-                                    <option value="06">06 - Juin</option>
-                                    <option value="07">07 - Juillet</option>
-                                    <option value="08">08 - Août</option>
-                                    <option value="09">09 - Septembre</option>
-                                    <option value="10">10 - Octobre</option>
-                                    <option value="11">11 - Novembre</option>
-                                    <option value="12">12 - Décembre</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2 col-form-label">
-                                <label for="annee" class="form-label facture-form-label">&nbsp;</label>
-                                <select id="annee" class="select2 form-select form-select-lg">
-                                    <option value="0">Année</option>
-                                    @for($i=0; $i<=4; $i++)
-                                    @php $annee = date('Y')-$i; @endphp
-                                    <option value="{{$annee}}">{{$annee}}</option>
-                                    @endfor
-                                </select>
-                            </div>
-                            <div class="col-md-4 col-form-label">
-                                <label for="annee" class="form-label facture-form-label">Type de facture</label>
-                                <select id="typfact" class="select2 form-select form-select-lg">
-                                    <option value="0">Sélectionnez le type de facture</option>
-                                    @foreach($typfact as $value)
-                                    <option value="{{$value->typfact}}">{{$value->libfact}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="mb-3 row">
-                            <hr class="facture-divider">
-                            <div class="col-md-3 facture-option-row">
-                                <div class="form-check form-check-primary mt-3">
-                                    <label class="form-check-label" for="complementaire">Facture complémentaire ?</label>
-                                    <input class="form-check-input" type="checkbox" value="" id="complementaire">
-                                </div>
-                            </div>
-                            <div class="col-md-3 facture-option-row">
-                                <div class="form-check form-check-primary mt-3">
-                                    <label class="form-check-label" for="prefinance">Facture préfinancée ?</label>
-                                    <input class="form-check-input" type="checkbox" value="" id="prefinance">
-                                </div>
-                            </div>
-                            <div class="col-md-6 facture-option-row">
-                                <div class="col-md-12">
-                                    <select id="codmed" class="select2 form-select form-select-lg">
-                                        <option value="0">Sélectionnez un médecin</option>
-                                        @foreach($medecins as $value)
-                                        <option value="{{$value->codmed}}">{{$value->nomedecin}}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="alert alert-info d-flex align-items-center" role="alert">
-                            <span class="alert-icon text-info me-2">
-                                <i class="ti ti-barcode ti-xs"></i>
-                            </span>
-                            <strong>Saisie des détails de la facture du prestataire.</strong>
-                        </div>
-                        <table id="example_total" class="table table-striped facture-table">
-                            <thead>
-                                <tr>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td width="25%">
-                                    </td>
-                                    <td width="60%">
-                                    </td>
-                                    <td>
-                                        <strong>MONTANT TOTAL</strong>
-                                        <input disabled autocomplete="off" value="0" name="montant_total_facture" id="montant_total_facture" class="form-control montant_total_facture montant-total-input" type="text" placeholder="MONTANT TOTAL">
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <table id="example_details" class="table table-striped facture-table">
-                            <thead>
-                                <tr>
-                                    <th><strong>NUM. RÉFÉRENCE</strong></th>
-                                    <th><strong>CLIENT</strong></th>
-                                    <th><strong>MONTANT</strong></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @for ($i=1; $i<= 5; $i++)
-                                <tr>
-                                    <td width="25%">
-                                        <input autocomplete="off" value="" name="refact_{{$i}}" id="refact_{{$i}}" class="form-control sinistres facture-input-strong" type="text" placeholder="N° RÉFÉRENCE">
-                                    </td>
-                                    <td width="60%">
-                                        <select id="numcli_{{$i}}" name="numcli_{{$i}}" class="select2 form-select form-select-lg">
-                                            <option value="0">SELECTIONNEZ LE CLIENT</option>
-                                            @foreach($clients as $value)
-                                            <option value="{{$value->numcli}}">{{$value->nomcli}}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <input autocomplete="off" value="" name="montant_{{$i}}" id="montant_{{$i}}" class="form-control montant champ_positif facture-input-strong" type="text" placeholder="MONTANT">
-                                    </td>
-                                </tr>
-                                @endfor
-                            </tbody>
-                        </table>
-                        <div id="suite_{{$i}}"></div>
-                        <br><center>
-                        <button id="ajouterlignebtn" onclick="ajouter_une_ligne();" title="Ajouter une ligne" type="button" class="btn btn-icon rounded-pill btn-primary waves-effect facture-add-btn">
-                            <i class="tf-icons ti ti-plus"></i>
-                        </button></center>
-                        <!-- <button style="box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8);"  type="button" class="btn btn-info waves-effect waves-light">Ajouter une ligne +</button> -->
-                        <div id="ajoutligneLoader">
-                            <div><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>
+<form id="recep_form" method="POST" onsubmit="return false;">
+    <div class="rg-card">
+        <div class="rg-card-head">
+            <div class="rg-icone"><i class="ti ti-file-invoice"></i></div>
+            <div>
+                <h2>2. Facture du prestataire{{ $nom_presta ? ' · '.$nom_presta : '' }}</h2>
+                <span>Renseignez l'entête commune, puis une ligne par sinistre (référence, client, montant déposé).</span>
+            </div>
+        </div>
+        <div class="rg-card-body">
+            {{-- Entête --}}
+            <div class="rg-panel">
+                <p class="rg-panel-titre"><i class="ti ti-file-info"></i> Entête de la facture</p>
+                <div class="rg-grid">
+                    <div class="rg-field rg-col-2">
+                        <label for="datfact" class="form-label">Date de facture <span class="required">*</span></label>
+                        <input max="{{ date('Y-m-d') }}" autocomplete="off" class="form-control" type="date" id="datfact">
+                    </div>
+                    <div class="rg-field rg-col-2">
+                        <label for="datdep" class="form-label">Date de dépôt <span class="required">*</span></label>
+                        <input max="{{ date('Y-m-d') }}" autocomplete="off" class="form-control" type="date" id="datdep" value="{{ date('Y-m-d') }}">
+                    </div>
+                    <div class="rg-field rg-col-2">
+                        <label for="mois" class="form-label">Mois de consommation <span class="required">*</span></label>
+                        <select id="mois" class="form-select">
+                            <option value="0">Mois</option>
+                            @foreach(['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'] as $i => $m)
+                                <option value="{{ sprintf('%02d', $i + 1) }}">{{ sprintf('%02d', $i + 1) }} - {{ $m }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="rg-field rg-col-2">
+                        <label for="annee" class="form-label">Année <span class="required">*</span></label>
+                        <select id="annee" class="form-select">
+                            <option value="0">Année</option>
+                            @for($i = 0; $i <= 4; $i++)
+                                <option value="{{ date('Y') - $i }}">{{ date('Y') - $i }}</option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div class="rg-field rg-col-4">
+                        <label for="typfact" class="form-label">Type de facture <span class="required">*</span></label>
+                        <select id="typfact" class="select2 form-select">
+                            <option value="0">Sélectionnez le type de facture</option>
+                            @foreach($typfact as $value)
+                                <option value="{{ $value->typfact }}">{{ $value->libfact }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="rg-field rg-col-6">
+                        <label for="codmed" class="form-label">Médecin <span class="required">*</span> <small style="font-weight: 600;">(facultatif pour une facture complémentaire)</small></label>
+                        <select id="codmed" class="select2 form-select">
+                            <option value="0">Sélectionnez un médecin</option>
+                            @foreach($medecins as $value)
+                                <option value="{{ $value->codmed }}">{{ $value->nomedecin }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="rg-field rg-col-6">
+                        <span class="form-label">Options</span>
+                        <div class="fmr-cases">
+                            <label><input class="form-check-input" type="checkbox" value="" id="complementaire"> Facture complémentaire</label>
+                            <label><input class="form-check-input" type="checkbox" value="" id="prefinance"> Facture préfinancée</label>
                         </div>
                     </div>
                 </div>
             </div>
+
+            {{-- Lignes --}}
+            <div class="rg-panel">
+                <p class="rg-panel-titre"><i class="ti ti-list-details"></i> Sinistres de la facture
+                    <small style="margin-left: auto; color: var(--rg-muted); font-weight: 650; letter-spacing: 0; text-transform: none;">Entrée dans le montant : ligne suivante</small>
+                </p>
+                <div class="rg-table-zone fmr-zone">
+                    <table id="example_details" class="table rg-table fmr-lignes">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th style="width: 26%;">N° de référence</th>
+                                <th>Client</th>
+                                <th class="rg-num" style="width: 18%;">Montant déposé</th>
+                                <th style="width: 48px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="fmr_lignes">
+                            @for ($i = 1; $i <= $lignes_initiales; $i++)
+                                <tr data-ligne="{{ $i }}">
+                                    <td class="fmr-num">{{ $i }}</td>
+                                    <td><input autocomplete="off" name="refact_{{ $i }}" id="refact_{{ $i }}" class="form-control sinistres" type="text" placeholder="Référence"></td>
+                                    <td>
+                                        <select id="numcli_{{ $i }}" name="numcli_{{ $i }}" class="select2 form-select">
+                                            <option value="0">Sélectionnez le client</option>
+                                            @foreach($clients as $value)
+                                                <option value="{{ $value->numcli }}">{{ $value->nomcli }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td><input autocomplete="off" name="montant_{{ $i }}" id="montant_{{ $i }}" class="form-control montant champ_positif" type="text" inputmode="numeric" placeholder="0"></td>
+                                    <td class="text-end"><button type="button" class="sb-icone-btn" title="Retirer la ligne" aria-label="Retirer la ligne" onclick="fmr_retirer_ligne(this);"><i class="ti ti-x"></i></button></td>
+                                </tr>
+                            @endfor
+                        </tbody>
+                    </table>
+                </div>
+                <div class="fmr-ajout">
+                    <button id="ajouterlignebtn" onclick="ajouter_une_ligne();" type="button" class="rg-btn rg-btn--clair"><i class="ti ti-plus"></i> Ajouter une ligne</button>
+                    <span id="ajoutligneLoader"></span>
+                    <input type="hidden" name="montant_total_facture" id="montant_total_facture" class="montant_total_facture" value="0">
+                </div>
+            </div>
+
+            {{-- Actions --}}
+            <div class="rg-barre" id="div_btn_recherche">
+                <div class="rg-barre-info"><small>Lignes complètes</small><strong id="fmr_nb_lignes">0</strong></div>
+                <div class="rg-barre-info"><small>Montant total</small><strong id="fmr_total" class="rg-total">0 F</strong></div>
+                <div class="fmr-barre-actions boutons">
+                    <button onclick="appelle_page('saisie_des_factures_manuelles');" type="button" class="rg-btn rg-btn--clair"><i class="ti ti-x"></i> Abandonner</button>
+                    <button onclick="fmr_enregistrer();" type="button" class="rg-btn rg-btn--vert"><i class="ti ti-check"></i> Enregistrer la réception</button>
+                </div>
+            </div>
         </div>
     </div>
-    </div>
-
 </form>
 
-<div id="div_btn_recherche" class="facture-actions-panel">
-    <center>
-    <button onclick="traiter_reception_factures_manuelles();" type="button" class="btn btn-success waves-effect waves-light facture-action-btn">
-        <i class="ti ti-check me-1"></i>
-        Saisie terminée
-    </button>
-    <button onclick="appelle_page('saisie_des_factures_manuelles');" type="button" class="btn btn-youtube waves-effect waves-light facture-action-btn">
-        <i class="ti ti-x me-1"></i>
-        Annuler la facture
-    </button>
-    <button onclick="offcanvas_universel('rechercher_facture_existante');" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_universel" aria-controls="offcanvasEnd" type="button" class="btn btn-primary waves-effect waves-light facture-action-btn">
-        <i class="ti ti-search me-1"></i>
-        Rechercher une facture
-    </button>
-    <br>
-    <br>
-    <center>
-</div>
+{{-- Modèle d'une ligne ajoutée (même liste de clients que les premières lignes) --}}
+<template id="fmr_modele_ligne">
+    <tr data-ligne="__N__">
+        <td class="fmr-num">__N__</td>
+        <td><input autocomplete="off" name="refact___N__" id="refact___N__" class="form-control sinistres" type="text" placeholder="Référence"></td>
+        <td>
+            <select id="numcli___N__" name="numcli___N__" class="select2 form-select">
+                <option value="0">Sélectionnez le client</option>
+                @foreach($clients as $value)
+                    <option value="{{ $value->numcli }}">{{ $value->nomcli }}</option>
+                @endforeach
+            </select>
+        </td>
+        <td><input autocomplete="off" name="montant___N__" id="montant___N__" class="form-control montant champ_positif" type="text" inputmode="numeric" placeholder="0"></td>
+        <td class="text-end"><button type="button" class="sb-icone-btn" title="Retirer la ligne" aria-label="Retirer la ligne" onclick="fmr_retirer_ligne(this);"><i class="ti ti-x"></i></button></td>
+    </tr>
+</template>
+
+<input type="hidden" id="nombreligne" value="{{ $lignes_initiales }}">
+<script src="{{ config('app.url') }}public/thm/assets/js/forms-selects.js"></script>
+<div id="loarder_recherche_facture"></div>
 
 <script>
-    $(document).ready(function(){
-        var champ_numerique = $('.champ_positif');
-        champ_numerique.on('input', function() {
-            var valeur = $(this).val();
-            var nombre = parseFloat(valeur);
-            if((nombre < 0) || isNaN(nombre))
-            {
-                $(this).val('');
-            }
-        });
-    });
-</script>
+    // Propre à cette page : remplace la version du JS global de ajouter_une_ligne (ligne ajoutée sans aller-retour serveur).
+    function fmr_toast(icone, message, duree) {
+        Swal.mixin({ toast: true, position: 'center', showConfirmButton: false, timer: duree || 5000, timerProgressBar: true })
+            .fire({ icon: icone, title: '<span style="font-size: 10pt;">' + message + '</span>' });
+    }
+    function fmr_montant(v) { return (Math.round(Number(v) || 0)).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, '.') + ' F'; }
 
-<script>
-    $("#ajoutligneLoader").hide();
+    function ajouter_une_ligne()
+    {
+        var n = $('#nombreligne').val() * 1 + 1;
+        var ligne = $($('#fmr_modele_ligne').html().replace(/__N__/g, n));
+        $('#fmr_lignes').append(ligne);
+        $('#nombreligne').val(n);
+        if (typeof initializeFormSelects === 'function') { initializeFormSelects(ligne); } else { ligne.find('select').select2({ width: '100%' }); }
+        fmr_renumeroter();
+        ligne.find('.sinistres').trigger('focus');
+        return ligne;
+    }
 
-    $(document).ready(function(){
-    $('.montant').on('input', function() {
-        var total = 0;
-        $('.montant').each(function() {
-            var val = $(this).val()*1;
-            total += val;
+    function fmr_retirer_ligne(bouton)
+    {
+        // Le serveur ignore les numéros absents : on peut retirer n'importe quelle ligne
+        if ($('#fmr_lignes tr').length <= 1) {
+            $(bouton).closest('tr').find('input').val('');
+            $(bouton).closest('tr').find('select').val('0').trigger('change');
+        } else {
+            $(bouton).closest('tr').remove();
+        }
+        fmr_renumeroter();
+        fmr_recalculer();
+    }
+
+    function fmr_renumeroter()
+    {
+        $('#fmr_lignes tr').each(function (i) { $(this).find('.fmr-num').text(i + 1); });
+    }
+
+    // État d'une ligne : vide, complète ou incomplète
+    function fmr_etat_ligne(tr)
+    {
+        var ref = $.trim(tr.find('.sinistres').val()), cli = tr.find('select').val(), mt = $.trim(tr.find('.montant').val());
+        var remplis = [ref !== '', !!cli && cli != '0', mt !== ''].filter(Boolean).length;
+        return remplis === 0 ? 'vide' : (remplis === 3 ? 'complete' : 'incomplete');
+    }
+
+    function fmr_recalculer()
+    {
+        var total = 0, nb = 0;
+        $('#fmr_lignes tr').each(function () {
+            var tr = $(this), etat = fmr_etat_ligne(tr);
+            tr.toggleClass('fmr-ligne--complete', etat === 'complete');
+            if (etat !== 'incomplete') { tr.removeClass('fmr-ligne--erreur'); }
+            if (etat === 'complete') { nb++; total += tr.find('.montant').val() * 1; }
         });
         $('.montant_total_facture').val(total);
-    });
-});
-</script>
+        $('#fmr_total').text(fmr_montant(total));
+        $('#fmr_nb_lignes').text(nb);
+        return { total: total, nb: nb };
+    }
 
-<input type="hidden" id="nombreligne" value="{{$i-1}}">
-<!--<input type="hidden" id="typefact" value="{{$typefact ?? ''}}">
-<input type="hidden" id="codpresta" value="{{$codpresta ?? ''}}">
-<input type="hidden" id="periode" value="{{$periode ?? ''}}">
--->
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
-<div id="loarder_recherche_facture"></div>
+    function fmr_enregistrer()
+    {
+        var erreur = null, refs = {};
+        $('#fmr_lignes tr').removeClass('fmr-ligne--erreur');
+        $('#fmr_lignes tr').each(function (i) {
+            var tr = $(this), etat = fmr_etat_ligne(tr), ref = $.trim(tr.find('.sinistres').val()).toUpperCase();
+            if (etat === 'incomplete') {
+                tr.addClass('fmr-ligne--erreur');
+                erreur = erreur || { tr: tr, message: 'La ligne ' + (i + 1) + ' est incomplète : référence, client et montant sont requis.' };
+            }
+            if (etat === 'complete') {
+                if (refs[ref]) {
+                    tr.addClass('fmr-ligne--erreur');
+                    erreur = erreur || { tr: tr, message: 'La référence « ' + $('<div>').text(ref).html() + ' » est saisie deux fois.' };
+                }
+                refs[ref] = true;
+            }
+        });
+        if (erreur) {
+            fmr_toast('error', erreur.message, 7000);
+            erreur.tr.find('input, select').filter(function () { return !$(this).val() || $(this).val() == '0'; }).first().trigger('focus');
+            return;
+        }
+
+        var resume = fmr_recalculer();
+        if (resume.nb === 0) {
+            fmr_toast('error', 'Saisissez au moins une ligne complète (référence, client et montant).', 6000);
+            $('#refact_' + $('#fmr_lignes tr').first().data('ligne')).trigger('focus');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Enregistrer la réception ?',
+            html: '<b>' + resume.nb + '</b> sinistre(s) pour un total de <b>' + fmr_montant(resume.total) + '</b>.<br><small>Un bordereau de réception sera ouvert pour impression.</small>',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Oui, enregistrer',
+            cancelButtonText: 'Vérifier encore',
+            confirmButtonColor: '#12805c'
+        }).then(function (choix) {
+            if (!choix.isConfirmed) { return; }
+            window.fmr_dernier_presta = $('#prestataire').val();
+            window.fmr_dernier_total = resume;
+            traiter_reception_factures_manuelles();
+        });
+    }
+
+    $(function () {
+        if (typeof fmr_etape === 'function') { fmr_etape(2); }
+        $('#datfact').trigger('focus');
+
+        $('#recep_form')
+            .on('input', '.champ_positif', function () {
+                var v = $(this).val().replace(/[^\d.]/g, '');
+                if ($(this).val() !== v) { $(this).val(v); }
+            })
+            .on('input change', '#fmr_lignes input, #fmr_lignes select', fmr_recalculer)
+            .on('keydown', '#fmr_lignes .montant', function (e) {
+                if (e.key !== 'Enter') { return; }
+                e.preventDefault();
+                var suivante = $(this).closest('tr').next('tr');
+                (suivante.length ? suivante : ajouter_une_ligne()).find('.sinistres').trigger('focus');
+            })
+            .on('keydown', '#fmr_lignes .sinistres', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); $(this).closest('tr').find('select').select2('open'); }
+            });
+
+        // Après le choix du client, on passe au montant
+        $('#fmr_lignes').on('select2:select', 'select', function () {
+            $(this).closest('tr').find('.montant').trigger('focus');
+        });
+
+        fmr_recalculer();
+    });
+</script>

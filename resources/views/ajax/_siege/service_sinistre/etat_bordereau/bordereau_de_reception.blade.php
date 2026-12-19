@@ -2,7 +2,7 @@
     $all_model = new \App\Models\All_model();
 
     // Identité de la société (nom modifiable dans config/app.php : 'societe_nom')
-    $societe = config('app.societe_nom', 'PRINC-EVAN SARL');
+    $societe = config('app.societe_nom', "PRINC'EVAN SARL");
     $logo    = public_path('thm/img/logope.png');
 
     $numfacture = $all_model->infos_num_reglement_bordereau($numero_reglement);

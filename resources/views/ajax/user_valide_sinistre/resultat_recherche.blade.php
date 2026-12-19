@@ -374,7 +374,7 @@
                     </td>
                     </tr>
                     <td class="logo-cell">
-                        <img src="{{config('app.url')}}public{{config('app.url')}}public/{{config('app.url')}}public/thm/img/logoweb.png" alt="SOGEMAD">
+                        <img src="{{config('app.url')}}public{{config('app.url')}}public/{{ asset('thm/img/logoweb.png') }}" alt="SOGEMAD">
                     </td>
                     <td class="titre-cell">
                         <b>SITUATION DES VALIDATIONS DES FACTURES PAR AGENTS</b>

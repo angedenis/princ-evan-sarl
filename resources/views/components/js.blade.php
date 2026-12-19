@@ -218,46 +218,42 @@
 <script src="/thm/assets/vendor/libs/typeahead-js/typeahead.js"></script>
 <script src="/thm/assets/vendor/js/menu.js"></script>
 
-<script src="/thm/assets/js/modal-add-new-cc.js"></script>
-<script src="/thm/assets/js/modal-add-new-address.js"></script>
 <script src="/thm/assets/js/modal-edit-user.js"></script>
 <script src="/thm/assets/js/modal-enable-otp.js"></script>
 <script src="/thm/assets/js/modal-share-project.js"></script>
-<script src="/thm/assets/js/modal-create-app.js"></script>
 <script src="/thm/assets/js/modal-two-factor-auth.js"></script>
 
-<script src="/thm/assets/vendor/libs/cleavejs/cleave.js"></script>
-<script src="/thm/assets/vendor/libs/cleavejs/cleave-phone.js"></script>
 <script src="/thm/assets/vendor/libs/select2/select2.js"></script>
 <script src="/thm/assets/vendor/libs/%40form-validation/umd/bundle/popular.min.js"></script>
 <script src="/thm/assets/vendor/libs/%40form-validation/umd/plugin-bootstrap5/index.min.js"></script>
 <script src="/thm/assets/vendor/libs/%40form-validation/umd/plugin-auto-focus/index.min.js"></script>
-<script src="/thm/assets/vendor/libs/select2/select2.js"></script>
 <script src="/thm/assets/vendor/libs/bs-stepper/bs-stepper.js"></script>
 
 <!-- endbuild -->
-<link rel="stylesheet" href="/thm/assets/css/app-loader.css?v={{ time() }}">
-<link rel="stylesheet" href="/thm/assets/css/modal-global-effects.css?v={{ time() }}">
-<script src="/thm/assets/js/modal-global-effects.js"></script>
+<link rel="stylesheet" href="/thm/assets/css/app-loader.css?v={{ filemtime(public_path('thm/assets/css/app-loader.css')) }}">
+<link rel="stylesheet" href="/thm/assets/css/modal-global-effects.css?v={{ filemtime(public_path('thm/assets/css/modal-global-effects.css')) }}">
+<script src="/thm/assets/js/modal-global-effects.min.js?v={{ filemtime(public_path('thm/assets/js/modal-global-effects.min.js')) }}"></script>
 <!-- Vendors JS -->
 <script src="/thm/assets/vendor/libs/moment/moment.js"></script>
-<script src="/thm/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js"></script>
-<script src="/thm/assets/vendor/libs/apex-charts/apexcharts.js"></script>
 
 <!-- Main JS -->
 <script src="/thm/assets/js/main.js"></script>
 
-<!-- Page JS -->
-<script src="/thm/assets/js/app-academy-dashboard.js"></script>
-
-<script src="/thm/assets/vendor/libs/select2/select2.js"></script>
 <script src="/thm/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
-<script src="/thm/assets/js/forms-selects.js"></script>
+<script src="/thm/assets/js/forms-selects.min.js?v={{ filemtime(public_path('thm/assets/js/forms-selects.min.js')) }}"></script>
 
 <!--ALERT STYLE 2-->
 <script src="/thm/assets/js/js_telecharges/sweet_alert_2.js"></script>
-<script src="/thm/assets/js/dashboard_scripts_du_dashboard_3.js?v={{ time() }}"></script>
-<script src="/thm/assets/js/dashboard_scripts_bis.js"></script>
+<script>
+    window.dataTablesAssetVersions = {
+        script: {{ filemtime(public_path('thm/assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js')) }},
+        core: {{ filemtime(public_path('thm/assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css')) }},
+        responsive: {{ filemtime(public_path('thm/assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css')) }},
+        buttons: {{ filemtime(public_path('thm/assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css')) }}
+    };
+</script>
+<script src="/thm/assets/js/dashboard_scripts_du_dashboard_3.min.js?v={{ filemtime(public_path('thm/assets/js/dashboard_scripts_du_dashboard_3.min.js')) }}"></script>
+<script src="/thm/assets/js/dashboard_scripts_bis.min.js?v={{ filemtime(public_path('thm/assets/js/dashboard_scripts_bis.min.js')) }}"></script>
 
 <script>
     // Affiche la flèche seulement en descendant

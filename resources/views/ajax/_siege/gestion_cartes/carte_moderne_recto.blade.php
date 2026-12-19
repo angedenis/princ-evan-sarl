@@ -415,7 +415,7 @@
     {{-- HEADER --}}
     <div class="cc-header">
         <div class="cc-logo">
-            <img src="{{ config('app.url') }}public/thm/img/logoweb.png" alt="SOGEMAD">
+            <img src="{{ asset('thm/img/logoweb.png') }}" alt="SOGEMAD">
         </div>
         <div class="cc-sep-v"></div>
         <div class="cc-header-soc">
@@ -497,7 +497,7 @@
     </svg>
 
     <div class="logo">
-        <img src="{{ config('app.url') }}public/thm/img/logoweb.png" alt="SOGEMAD">
+        <img src="{{ asset('thm/img/logoweb.png') }}" alt="SOGEMAD">
     </div>
 
     <div class="photo">

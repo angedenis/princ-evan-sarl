@@ -1,11 +1,15 @@
-@php use App\Models\All_model; $all_model = new All_model(); @endphp
+@php
+    use App\Models\All_model;
+    $all_model = new All_model();
+    $image_link = str_replace('/public/uploads/', '/uploads/', $image_link);
+@endphp
 <style>
     .page-dentaire {
         --dental-ink: #203d50;
         --dental-muted: #668093;
         --dental-line: #d7e5ed;
-        --dental-accent: #d71920;
-        --dental-accent-dark: #a90f16;
+        --dental-accent: #2563eb;
+        --dental-accent-dark: #1d4ed8;
         padding-top: 24px;
         color: var(--dental-ink);
     }
@@ -19,8 +23,8 @@
         padding: 26px 30px;
         border: 0;
         border-radius: 20px;
-        background: linear-gradient(118deg, #242831 0%, #3b292d 62%, #751d23 100%);
-        box-shadow: 0 18px 42px rgba(106, 20, 26, 0.16);
+        background: linear-gradient(118deg, #17243a 0%, #233d67 62%, #2563eb 100%);
+        box-shadow: 0 18px 42px rgba(37, 99, 235, 0.16);
     }
 
     .page-dentaire .dental-eyebrow {
@@ -28,7 +32,7 @@
         align-items: center;
         gap: 8px;
         margin-bottom: 8px;
-        color: #ffd5d7;
+        color: #dbeafe;
         font-size: 0.72rem;
         font-weight: 800;
         letter-spacing: 0.12em;
@@ -92,7 +96,7 @@
         display: block;
         width: 62px;
         height: 62px;
-        border: 3px solid #fff0f0;
+        border: 3px solid #dbeafe;
         border-radius: 50%;
         object-fit: cover;
     }
@@ -121,9 +125,9 @@
         align-items: center;
         gap: 6px;
         padding: 5px 9px;
-        border: 1px solid #f0d7d8;
+        border: 1px solid #cbdcf5;
         border-radius: 999px;
-        background: #fff5f5;
+        background: #eff6ff;
         color: var(--dental-accent-dark);
         font-size: 0.72rem;
         font-weight: 750;
@@ -162,7 +166,7 @@
         flex: 0 0 42px;
         place-items: center;
         border-radius: 12px;
-        background: #fff0f0;
+        background: #e8f0ff;
         color: var(--dental-accent);
         font-size: 1.2rem;
     }
@@ -186,10 +190,10 @@
         gap: 10px;
         margin-top: 4px;
         padding: 12px 13px;
-        border: 1px solid #f0d7d8;
+        border: 1px solid #cbdcf5;
         border-radius: 11px;
-        background: #fff8f8;
-        color: #71444a;
+        background: #f7faff;
+        color: #49617e;
         font-size: 0.77rem;
         line-height: 1.5;
     }
@@ -249,9 +253,9 @@
         gap: 14px;
         margin-bottom: 25px;
         padding: 17px 19px;
-        border: 1px solid #f0d7d8;
+        border: 1px solid #cbdcf5;
         border-radius: 13px;
-        background: #fff8f8;
+        background: #f7faff;
     }
 
     .page-dentaire .dental-provider-icon {
@@ -261,7 +265,7 @@
         flex: 0 0 42px;
         place-items: center;
         border-radius: 12px;
-        background: #ffe8e9;
+        background: #e8f0ff;
         color: var(--dental-accent);
         font-size: 1.25rem;
     }
@@ -323,8 +327,8 @@
 
     .page-dentaire .form-control:focus,
     .page-dentaire .form-select:focus {
-        border-color: #d71920;
-        box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.12);
+        border-color: #7aa7f4;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .page-dentaire .dental-chart-heading {
@@ -351,9 +355,9 @@
     .page-dentaire .dental-chart-tag {
         flex: 0 0 auto;
         padding: 6px 10px;
-        border: 1px solid #f0d7d8;
+        border: 1px solid #cbdcf5;
         border-radius: 999px;
-        background: #fff5f5;
+        background: #eff6ff;
         color: var(--dental-accent-dark);
         font-size: 0.7rem;
         font-weight: 700;
@@ -382,244 +386,238 @@
         background: #fff;
     }
 
-    #modal_traitement_dent .modal-dialog {
-        max-width: 520px;
-        margin: 1.25rem auto;
+    .page-dentaire .dental-treatment-panel {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px solid #cbdcf5;
+        border-radius: 14px;
+        background: #f7faff;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.07);
     }
 
-    #modal_traitement_dent .modal-content {
-        overflow: hidden;
-        border: 1px solid #f0d7d8 !important;
-        border-radius: 18px !important;
-        background: #fff;
-        box-shadow: 0 24px 70px rgba(21, 72, 101, 0.2);
-    }
+    .page-dentaire .dental-treatment-panel[hidden] { display: none !important; }
 
-    #modal_traitement_dent .dental-treatment-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 22px 24px 18px;
-        border-bottom: 1px solid #e8eff3;
-        background: linear-gradient(135deg, #fff5f5, #fff);
-    }
-
-    #modal_traitement_dent .dental-treatment-heading {
+    .page-dentaire .dental-treatment-heading {
         display: flex;
         align-items: center;
-        gap: 13px;
+        gap: 11px;
+        margin-bottom: 16px;
     }
 
-    #modal_traitement_dent .dental-treatment-icon {
+    .page-dentaire .dental-treatment-icon {
         display: grid;
-        width: 44px;
-        height: 44px;
-        flex: 0 0 44px;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
         place-items: center;
-        border-radius: 12px;
-        background: #ffe8e9;
-        color: #d71920;
-        font-size: 1.3rem;
+        border-radius: 11px;
+        background: #e8f0ff;
+        color: #2563eb;
+        font-size: 1.15rem;
     }
 
-    #modal_traitement_dent .dental-treatment-eyebrow {
+    .page-dentaire .dental-treatment-eyebrow {
         display: block;
         margin-bottom: 3px;
-        color: #668093;
-        font-size: 0.68rem;
+        color: #6480a6;
+        font-size: 0.64rem;
         font-weight: 750;
         letter-spacing: 0.1em;
         text-transform: uppercase;
     }
 
-    #modal_traitement_dent .dental-treatment-title {
+    .page-dentaire .dental-treatment-title {
         margin: 0;
         color: #203d50;
-        font-size: 1.1rem;
+        font-size: 0.98rem;
         font-weight: 760;
     }
 
-    #modal_traitement_dent .modal-body {
-        padding: 22px 24px 24px;
-    }
-
-    #modal_traitement_dent .dental-selected-tooth {
+    .page-dentaire .dental-selected-tooth {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 22px;
-        padding: 12px 14px;
-        border: 1px solid #f0d7d8;
-        border-radius: 11px;
-        background: #fff8f8;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 10px 12px;
+        border: 1px solid #d5e3f7;
+        border-radius: 10px;
+        background: #fff;
     }
 
-    #modal_traitement_dent .dental-selected-tooth-label {
+    .page-dentaire .dental-selected-tooth-label {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         color: #526e80;
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 650;
     }
 
-    #modal_traitement_dent .dental-selected-tooth-label i {
-        color: #d71920;
-        font-size: 1.05rem;
-    }
+    .page-dentaire .dental-selected-tooth-label i { color: #2563eb; }
 
-    #modal_traitement_dent #dent_selectionnee {
+    .page-dentaire .dental-selected-tooth #dent_selectionnee {
         display: inline-flex;
         max-width: 60%;
         margin: 0;
-        padding: 7px 10px;
-        border: 1px solid #f0d7d8;
+        padding: 6px 9px;
+        border: 1px solid #cbdcf5;
         border-radius: 7px;
-        background: #fff !important;
-        color: #a90f16;
-        font-size: 0.78rem !important;
+        background: #eff6ff !important;
+        color: #1d4ed8;
+        font-size: 0.75rem !important;
         font-weight: 750;
         box-shadow: none !important;
         white-space: normal;
         text-align: right;
     }
 
-    #modal_traitement_dent #div_traitement {
+    .page-dentaire .dental-treatment-panel #div_traitement {
         width: 100%;
         margin-bottom: 0 !important;
         padding: 0;
     }
 
-    #modal_traitement_dent #div_traitement .form-label {
+    .page-dentaire .dental-treatment-panel #div_traitement .form-label {
         display: block;
         margin-bottom: 8px;
         color: #203d50;
-        font-size: 0.83rem !important;
+        font-size: 0.81rem !important;
         font-weight: 700;
     }
 
-    #modal_traitement_dent #traitement,
-    #modal_traitement_dent .select2-container--default .select2-selection--single {
-        min-height: 48px;
+    .page-dentaire .dental-treatment-panel #traitement,
+    .page-dentaire .dental-treatment-panel .select2-container--default .select2-selection--single {
+        min-height: 46px;
         border: 1px solid #cbdce5;
         border-radius: 9px;
         background-color: #fff;
         box-shadow: none;
         color: #243f54;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
     }
 
-    #modal_traitement_dent .select2-container {
-        width: 100% !important;
-    }
+    .page-dentaire .dental-treatment-panel .select2-container { width: 100% !important; }
 
-    #modal_traitement_dent .select2-container--default .select2-selection--single .select2-selection__rendered {
-        padding-left: 13px;
+    .page-dentaire .dental-treatment-panel .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 12px;
         color: #243f54;
-        line-height: 46px;
+        line-height: 44px;
     }
 
-    #modal_traitement_dent .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 46px;
+    .page-dentaire .dental-treatment-panel .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 44px;
     }
 
-    #modal_traitement_dent .select2-dropdown {
+    .page-dentaire .dental-treatment-panel .select2-dropdown {
         overflow: hidden;
         border: 1px solid #d2e1e9;
         border-radius: 10px;
         box-shadow: 0 12px 28px rgba(26, 65, 87, 0.14);
     }
 
-    #modal_traitement_dent .select2-search--dropdown {
-        padding: 10px;
+    .page-dentaire .dental-treatment-panel .select2-search--dropdown {
+        padding: 9px;
         background: #f5f9fb;
     }
 
-    #modal_traitement_dent .select2-search--dropdown .select2-search__field {
-        min-height: 40px;
-        padding: 8px 11px;
+    .page-dentaire .dental-treatment-panel .select2-search--dropdown .select2-search__field {
+        min-height: 38px;
+        padding: 7px 10px;
         border: 1px solid #d4e1e8;
         border-radius: 8px;
         outline: 0;
         color: #243f54;
-        font-size: 0.84rem;
+        font-size: 0.82rem;
     }
 
-    #modal_traitement_dent .select2-search--dropdown .select2-search__field:focus {
-        border-color: #d71920;
-        box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.12);
+    .page-dentaire .dental-treatment-panel .select2-search--dropdown .select2-search__field:focus,
+    .page-dentaire .dental-treatment-panel .select2-container--focus .select2-selection--single,
+    .page-dentaire .dental-treatment-panel .select2-container--open .select2-selection--single {
+        border-color: #7aa7f4;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    #modal_traitement_dent .select2-results__options {
-        padding: 5px;
-    }
+    .page-dentaire .dental-treatment-panel .select2-results__options { padding: 5px; }
 
-    #modal_traitement_dent .select2-container--default .select2-results__option {
+    .page-dentaire .dental-treatment-panel .select2-container--default .select2-results__option {
         margin: 2px 0;
-        padding: 10px 12px;
+        padding: 9px 11px;
         border-radius: 7px;
         color: #365367;
-        font-size: 0.84rem;
+        font-size: 0.82rem;
         line-height: 1.4;
     }
 
-    #modal_traitement_dent .select2-container--default .select2-results__option[aria-selected="true"] {
-        background-color: #fff1f1 !important;
-        color: #a90f16 !important;
+    .page-dentaire .dental-treatment-panel .select2-container--default .select2-results__option[aria-selected="true"] {
+        background-color: #eff6ff !important;
+        color: #1d4ed8 !important;
         font-weight: 650;
     }
 
-    #modal_traitement_dent .select2-container--default .select2-results__option--highlighted:not([aria-selected="true"]),
-    #modal_traitement_dent .select2-container--default .select2-results__option--highlighted[aria-selected="true"] {
-        background-color: #d71920 !important;
+    .page-dentaire .dental-treatment-panel .select2-container--default .select2-results__option--highlighted:not([aria-selected="true"]),
+    .page-dentaire .dental-treatment-panel .select2-container--default .select2-results__option--highlighted[aria-selected="true"] {
+        background-color: #2563eb !important;
         color: #fff !important;
     }
 
-    #modal_traitement_dent .select2-container--focus .select2-selection--single,
-    #modal_traitement_dent .select2-container--open .select2-selection--single {
-        border-color: #d71920;
-        box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.12);
-    }
-
-    #modal_traitement_dent #erreur_traitement {
+    .page-dentaire .dental-treatment-panel #erreur_traitement {
         display: block;
         margin-top: 7px;
         color: #b42318;
         font-size: 0.78rem;
     }
 
-    #modal_traitement_dent .dental-treatment-submit {
+    .page-dentaire .dental-treatment-submit {
         display: inline-flex;
         width: 100%;
-        min-height: 46px;
+        min-height: 44px;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        margin-top: 20px;
-        padding: 10px 16px;
-        border: 1px solid #a90f16;
+        margin-top: 15px;
+        padding: 9px 14px;
+        border: 1px solid #1d4ed8;
         border-radius: 9px;
-        background: linear-gradient(110deg, #d71920, #a90f16);
+        background: #2563eb;
         color: #fff;
-        font-size: 0.84rem;
+        font-size: 0.82rem;
         font-weight: 700;
         box-shadow: none !important;
         transition: background-color 0.18s ease, border-color 0.18s ease;
     }
 
-    #modal_traitement_dent .dental-treatment-submit:hover {
-        border-color: #8f0d13;
-        background: #8f0d13;
+    .page-dentaire .dental-treatment-submit:hover {
+        border-color: #1e40af;
+        background: #1d4ed8;
         color: #fff;
     }
 
+    .page-dentaire .dental-treatment-cancel {
+        display: block;
+        margin: 10px auto 0;
+        padding: 5px 8px;
+        border: 0;
+        background: transparent;
+        color: #5e7691;
+        font-size: 0.76rem;
+        font-weight: 650;
+    }
+
+    .page-dentaire .dental-treatment-cancel:hover { color: #1d4ed8; }
+
+    .page-dentaire .dental-treatment-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 18px 8px;
+        color: #49617e;
+        font-size: 0.8rem;
+    }
+
     @media (max-width: 575.98px) {
-        #modal_traitement_dent .modal-dialog { margin: 0.75rem; }
-        #modal_traitement_dent .dental-treatment-header,
-        #modal_traitement_dent .modal-body { padding-right: 17px; padding-left: 17px; }
-        #modal_traitement_dent .dental-selected-tooth { align-items: flex-start; }
+        .page-dentaire .dental-selected-tooth { align-items: flex-start; }
     }
 
     @media (max-width: 767.98px) {
@@ -642,7 +640,7 @@
 </style>
 <div class="container-xxl flex-grow-1 container-p-y page-dentaire">
     <div id="div_retour_demande_envoyee" class="row g-4">
-        <div class="col-12">
+        {{-- <div class="col-12">
             <header class="dental-page-heading">
                 <div>
                     <span class="dental-eyebrow"><i class="ti ti-medical-cross" aria-hidden="true"></i> Parcours de soins</span>
@@ -657,7 +655,7 @@
                     <span class="dental-heading-mark" aria-hidden="true"><i class="ti ti-dental"></i></span>
                 </div>
             </header>
-        </div>
+        </div> --}}
         <div class="col-12">
             <section class="dental-patient-summary" aria-label="Résumé de l’assuré">
                 <img class="dental-patient-avatar" src="{{$image_link}}" alt="Photo de {{$infos_assure->nomassure}}">
@@ -791,9 +789,38 @@
                         </div>
                     </div>
                 </div>
+                <section id="dental-treatment-panel" class="dental-treatment-panel" aria-live="polite" hidden>
+                    <div class="dental-treatment-heading">
+                        <span class="dental-treatment-icon"><i class="ti ti-dental" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="dental-treatment-eyebrow">Étape suivante</span>
+                            <h3 class="dental-treatment-title">Associer un soin</h3>
+                        </div>
+                    </div>
+                    <div class="dental-selected-tooth">
+                        <span class="dental-selected-tooth-label"><i class="ti ti-focus-2" aria-hidden="true"></i> Dent ciblée</span>
+                        <span id="dent_selectionnee" class="badge rounded-pill"></span>
+                    </div>
+                    <div id="div_traitement">
+                        <label for="traitement" class="form-label">Traitement à appliquer <span aria-hidden="true">*</span></label>
+                        <select id="traitement" class="form-select form-select-lg">
+                            <option id="defaut" value="defaut">Choisir un traitement</option>
+                            @foreach($liste_soins_dentaire as $value)
+                                <option value="{{$value->id}} | {{$value->cotation}}">{{$value->traitement}} | {{$value->cotation}}</option>
+                            @endforeach
+                        </select>
+                        <span id="erreur_traitement"></span>
+                        <button onclick="ajoute_dent_temp();" type="button" class="btn dental-treatment-submit">
+                            <i class="ti ti-plus" aria-hidden="true"></i>
+                            Ajouter au plan de soins
+                        </button>
+                        <button onclick="deselectionner_dent();" type="button" class="dental-treatment-cancel">Annuler la sélection</button>
+                    </div>
+                    <div id="div_loader"></div>
+                </section>
                 <div class="dental-workflow-note">
                     <i class="ti ti-info-circle" aria-hidden="true"></i>
-                    <span>Sélectionnez une dent sur le schéma, puis associez-lui le traitement souhaité.</span>
+                    <span>Les coordonnées et le praticien sont requis avant d’ajouter une dent au plan.</span>
                 </div>
             </section>
         </aside>
@@ -802,14 +829,14 @@
 <input type="hidden" id="matricule_verif" value="{{$infos_assure->matricule}}">
 <input type="hidden" id="table_de_tarification" value="{{$table_de_tarification}}">
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
+<script src="/thm/assets/js/forms-selects.js?v={{ filemtime(public_path('thm/assets/js/forms-selects.js')) }}"></script>
 
 <script>
     $(function() {
         var $traitementSelect = $('#traitement');
         if ($traitementSelect.length && $.fn.select2 && !$traitementSelect.hasClass('select2-hidden-accessible')) {
             $traitementSelect.select2({
-                dropdownParent: $('#modal_traitement_dent'),
+                dropdownParent: $('#dental-treatment-panel'),
                 minimumResultsForSearch: 0,
                 width: '100%'
             });
@@ -822,44 +849,3 @@
         $('#contact_assure').focus();
     });
 </script>
-
-<!-- Modal dents ajoutées -->
-<button style="display: none;" id="btn_modal_traitement" data-bs-target="#modal_traitement_dent" data-bs-toggle="modal" data-bs-target></button>
-<div class="modal fade" id="modal_traitement_dent" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header dental-treatment-header">
-        <div class="dental-treatment-heading">
-            <span class="dental-treatment-icon"><i class="ti ti-dental" aria-hidden="true"></i></span>
-            <div>
-                <span class="dental-treatment-eyebrow">Plan de soins</span>
-                <h2 class="dental-treatment-title">Choisir un traitement</h2>
-            </div>
-        </div>
-        <button id="btn_ferme_modal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-      </div>
-      <div class="modal-body">
-        <div class="dental-selected-tooth">
-            <span class="dental-selected-tooth-label"><i class="ti ti-focus-2" aria-hidden="true"></i> Dent sélectionnée</span>
-            <span id="dent_selectionnee" class="badge rounded-pill"></span>
-        </div>
-        <div id="div_traitement">
-            <label for="traitement" class="form-label">Sélectionnez le traitement <span aria-hidden="true">*</span></label>
-            <select id="traitement" class="form-select form-select-lg">
-                <option id="defaut" value="defaut">---</option>
-                @foreach($liste_soins_dentaire as $value)
-                    <option value="{{$value->id}} | {{$value->cotation}}">{{$value->traitement}} | {{$value->cotation}}</option>
-                @endforeach
-            </select>
-            <span id="erreur_traitement"></span>
-            <button onclick="ajoute_dent_temp();" type="button" class="btn dental-treatment-submit">
-                <i class="ti ti-plus" aria-hidden="true"></i>
-                Ajouter le traitement
-            </button>
-        </div>
-        <div id="div_loader"></div>
-      </div>
-    </div>
-  </div>
-</div>
-<!--/ Modal dents ajoutées -->

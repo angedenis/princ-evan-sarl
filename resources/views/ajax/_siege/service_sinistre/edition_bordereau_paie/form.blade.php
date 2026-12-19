@@ -1,242 +1,136 @@
-<?php
-use App\Models\All_model;
-$all_model = new All_model();
-?>
-<div class="container-xxl flex-grow-1 container-p-y">
-    <div class="row">
-        <div class="col-md-6 mb-4" style="font-size: 16pt;">
-            <span class="text-muted fw-light">
-                <a onclick="appelle_page('accueil')" style="cursor: pointer; font-weight: bold;">
-                    Accueil
-                </a> /
-            </span>
-            <i class='menu-icon tf-icons ti ti-plus'></i> {{$bandeau}}
+@php
+    use App\Services\BordereauPaie;
+    $mois_courant = date('m');
+@endphp
+@include('ajax._siege.partials.style_reglement')
+
+<style>
+    /* Bordereau de paie : filtres compacts, séparations claires */
+    .bordereau-paie .bp-filtres .rg-grid { align-items: end; }
+    .bordereau-paie .bp-filtres .select2-selection--multiple { min-height: 42px; border: 1px solid #d9dce1; border-radius: 10px; }
+    .bordereau-paie .bp-filtres .select2-selection--multiple .select2-selection__choice { margin-top: 6px; border: none; border-radius: 6px; background: #fff2f2; color: #a90f16; font-size: .75rem; font-weight: 700; }
+    .bordereau-paie .bp-filtres .select2-container--focus .select2-selection--multiple { border-color: var(--rg-ink); }
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y reglement-factures bordereau-paie">
+    @include('ajax._siege.partials.entete_factures', [
+        'page' => 'bordereau_de_paie',
+        'titre' => 'Bordereau de paie',
+        'sous_titre' => 'Imprimez le bordereau des règlements payés d\'une période de consommation, pour tous les prestataires ou une sélection.',
+        'icone' => 'file-dollar',
+    ])
+
+    <div class="rg-card bp-filtres">
+        <div class="rg-card-head">
+            <div class="rg-icone"><i class="ti ti-filter"></i></div>
+            <div>
+                <h2>Choisir la période et les prestataires</h2>
+                <span>Le bordereau reprend les règlements payés de la période de consommation choisie. Laissez « Prestataires » vide pour les prendre tous.</span>
+            </div>
         </div>
-    </div>
-    <div class="col-12">
-        <div class="card mb-4" style="border-bottom: 2px solid #5bccf6; border-top: 4px solid #5bccf6; border-left: 2px solid #5bccf6; border-right: 2px solid #5bccf6; width:100%; border-radius:5px; box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8);">
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-3">
-                        <center>
-                            <a onclick="imprime_recaputilatif_paie();" data-bs-toggle="modal" data-bs-target="#exLargeModal">
-                                <button style="box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8); width: 100%;" type="button" class="btn rounded-pill btn-facebook waves-effect waves-light">
-                                    <i class="tf-icons ti ti-list ti-xs me-1"></i> Récaputilatif
-                                </button>
-                            </a>
-                        </center>
+        <div class="rg-card-body">
+            <div class="rg-panel">
+                <form onsubmit="event.preventDefault(); bp_rechercher();">
+                    <div class="rg-grid">
+                        <div class="rg-field rg-col-3">
+                            <label for="bp_mois" class="form-label">Mois de consommation</label>
+                            <select id="bp_mois" class="select2 form-select">
+                                <option value="">Toute l'année</option>
+                                @foreach(BordereauPaie::MOIS as $i => $mois)
+                                    @php $m = sprintf('%02d', $i + 1); @endphp
+                                    <option value="{{ $m }}" @selected($m === $mois_courant)>{{ $mois }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="rg-field rg-col-2">
+                            <label for="bp_annee" class="form-label">Année <span class="required">*</span></label>
+                            <select id="bp_annee" class="select2 form-select">
+                                @for($a = (int) date('Y'); $a >= (int) date('Y') - 5; $a--)
+                                    <option value="{{ $a }}">{{ $a }}</option>
+                                @endfor
+                            </select>
+                        </div>
+                        <div class="rg-field rg-col-3">
+                            <label for="bp_type" class="form-label">Type de prestataire</label>
+                            <select id="bp_type" class="select2 form-select">
+                                @foreach(BordereauPaie::TYPES as $code => $libelle)
+                                    <option value="{{ $code }}">{{ $libelle }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="rg-field rg-col-2" id="bp_btn_rechercher">
+                            <button type="submit" class="rg-btn rg-btn--bloc"><i class="ti ti-search"></i> Afficher</button>
+                        </div>
+                        <div class="rg-field rg-col-12">
+                            <label for="bp_prestataires" class="form-label">Prestataires (facultatif)</label>
+                            <select id="bp_prestataires" class="select2 form-select" multiple data-placeholder="Tous les prestataires">
+                                @foreach($presta as $p)
+                                    <option value="{{ $p->codpresta }}">{{ $p->codpresta }} - {{ $p->nompresta }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
-                    <div class="col-md-3">
-                        <center>
-                            <a onclick="imprime_bordereau_paie();" data-bs-toggle="modal" data-bs-target="#exLargeModal">
-                                <button style="box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8); width: 100%;" type="button" class="btn rounded-pill btn-success waves-effect waves-light">
-                                    <i class="tf-icons ti ti-printer ti-xs me-1"></i> Imprimer
-                                </button>
-                            </a>
-                        </center>
-                    </div>
-                    <div class="col-md-3">
-                        <center>
-                            <a onclick="transfert_donnees_bordereau_paie();" data-bs-toggle="modal" data-bs-target="#exLargeModal">
-                                <button style="box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8); width: 100%;" type="button" class="btn rounded-pill btn-warning waves-effect waves-light">
-                                    <i class="tf-icons ti ti-share ti-xs me-1"></i> Transférer
-                                </button>
-                            </a>
-                        </center>
-                    </div>
-                    <div class="col-md-3">
-                        <center>
-                            <a onclick="supprime_donnees_bordereau_paie();" data-bs-toggle="modal" data-bs-target="#exLargeModal">
-                                <button style="box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.8); width: 100%;" type="button" class="btn rounded-pill btn-youtube waves-effect waves-light">
-                                    <i class="tf-icons ti ti-trash ti-xs me-1"></i> Supprimer
-                                </button>
-                            </a>
-                        </center>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>
-    <div id="div_retour" class="col-12"></div>
+
+    <div class="section-title">APERÇU DU BORDEREAU</div>
+    <div id="bp_resultat">
+        <div class="rg-vide">
+            <i class="ti ti-file-search"></i>
+            <strong>Aucune recherche lancée</strong>
+            <span>Choisissez la période, puis cliquez sur « Afficher » pour voir et imprimer le bordereau.</span>
+        </div>
+    </div>
 </div>
 
-<input type="hidden" id="numero_reglement_cache" value="{{URL('')}}">
-<a id="declenche_offcanvas_universel" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_universel" aria-controls="offcanvasEnd">
-<input type="hidden" id="action_form_recap_paie" value="{{('form_recap_paie')}}">
-<input type="hidden" id="action_form_bordereau_paie" value="{{('form_bordereau_paie')}}">
-<input type="hidden" id="action_transfert_donnees_bordereau_paie" value="{{('transfert_donnees_bordereau_paie')}}">
-<input type="hidden" id="action_supprime_donnees_bordereau_paie" value="{{('supprime_donnees_bordereau_paie')}}">
+<input type="hidden" id="bp_action_rechercher" value="{{ url('bordereau_paie/rechercher') }}">
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
 <script>
-    function imprime_bordereau_paie()
-    {
-        var titre_modal = "TYPE DE BORDEREAU DE PAIE";
-
-        $("#titre_modal_historique").html('<div class="alert alert-primary d-flex align-items-center" role="alert"><i class="ti ti-list ti-xs"></i> ' + titre_modal + '</div>');
-        $("#body_modal_historique").html('<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
-        $("#btn_declenche_modal_universel_historique")[0].click();
-
-        var url = $("#action_form_bordereau_paie").val();
-        $.ajax({
-            url: url,
-            data: {},
-            type: 'post',
-            success: function(response) {
-                $("#body_modal_historique").html(response);
-                $("#span_bouton_valider_demande_hospit_matern").show();
-                $("#btn_ferme_offcanvas")[0].click();
-            },
-            statusCode: {
-                404: function() {
-                    Swal.fire({
-                        position: 'top-center',
-                        icon: 'error',
-                        title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                        showConfirmButton: true,
-                        timer: 15000,
-                    })
-                    return;
-                }
-            },
-            error: function(x, xs, xt) {
-                Swal.fire({
-                    position: 'top-center',
-                    icon: 'error',
-                    title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                    showConfirmButton: true,
-                    timer: 15000,
-                })
-                return;
+    // Propre à cette page : select2 pleine largeur, textes en français, liste rattachée au champ
+    $('.bordereau-paie select.select2').each(function () {
+        var $s = $(this);
+        if ($s.data('select2')) { $s.select2('destroy'); }
+        if (!$s.parent().hasClass('position-relative')) { $s.wrap('<div class="position-relative"></div>'); }
+        $s.select2({
+            width: '100%',
+            placeholder: $s.data('placeholder') || undefined,
+            allowClear: !!$s.attr('multiple'),
+            closeOnSelect: !$s.attr('multiple'),
+            minimumResultsForSearch: $s.find('option').length > 8 ? 0 : Infinity,
+            dropdownParent: $s.parent(),
+            language: {
+                noResults: function () { return 'Aucun résultat'; },
+                searching: function () { return 'Recherche...'; }
             }
         });
-    }
+    });
 
-    function imprime_recaputilatif_paie()
-    {
-        var titre_modal = "RECAPUTILATIF BORDEREAU DE PAIE";
+    function bp_rechercher() {
+        var donnees = {
+            annee: $('#bp_annee').val(),
+            mois: $('#bp_mois').val(),
+            type: $('#bp_type').val(),
+            prestataires: $('#bp_prestataires').val() || []
+        };
 
-        $("#titre_modal_historique").html('<div class="alert alert-primary d-flex align-items-center" role="alert"><i class="ti ti-list ti-xs"></i> ' + titre_modal + '</div>');
-        $("#body_modal_historique").html('<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
-        $("#btn_declenche_modal_universel_historique")[0].click();
+        $('#bp_resultat').html('<div class="rg-chargement"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
+        $('#bp_btn_rechercher button').prop('disabled', true);
 
-        var url = $("#action_form_recap_paie").val();
         $.ajax({
-            url: url,
-            data: {},
+            url: $('#bp_action_rechercher').val(),
             type: 'post',
-            success: function(response) {
-                $("#body_modal_historique").html(response);
-                $("#span_bouton_valider_demande_hospit_matern").show();
-                $("#btn_ferme_offcanvas")[0].click();
+            data: donnees,
+            success: function (response) {
+                $('#bp_btn_rechercher button').prop('disabled', false);
+                $('#bp_resultat').html(response);
             },
-            statusCode: {
-                404: function() {
-                    Swal.fire({
-                        position: 'top-center',
-                        icon: 'error',
-                        title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                        showConfirmButton: true,
-                        timer: 15000,
-                    })
-                    return;
-                }
-            },
-            error: function(x, xs, xt) {
-                Swal.fire({
-                    position: 'top-center',
-                    icon: 'error',
-                    title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                    showConfirmButton: true,
-                    timer: 15000,
-                })
-                return;
-            }
-        });
-    }
-
-    function transfert_donnees_bordereau_paie()
-    {
-        var titre_modal = "TRANSFERT DES DONNEES DU BORDEREAU DE PAIE";
-
-        $("#titre_modal_historique").html('<div class="alert alert-primary d-flex align-items-center" role="alert"><i class="ti ti-list ti-xs"></i> ' + titre_modal + '</div>');
-        $("#body_modal_historique").html('<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
-        $("#btn_declenche_modal_universel_historique")[0].click();
-
-        var url = $("#action_transfert_donnees_bordereau_paie").val();
-        $.ajax({
-            url: url,
-            data: {},
-            type: 'post',
-            success: function(response) {
-                $("#body_modal_historique").html(response);
-                $("#span_bouton_valider_demande_hospit_matern").show();
-                $("#btn_ferme_offcanvas")[0].click();
-            },
-            statusCode: {
-                404: function() {
-                    Swal.fire({
-                        position: 'top-center',
-                        icon: 'error',
-                        title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                        showConfirmButton: true,
-                        timer: 15000,
-                    })
-                    return;
-                }
-            },
-            error: function(x, xs, xt) {
-                Swal.fire({
-                    position: 'top-center',
-                    icon: 'error',
-                    title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                    showConfirmButton: true,
-                    timer: 15000,
-                })
-                return;
-            }
-        });
-    }
-
-    function supprime_donnees_bordereau_paie()
-    {
-        var titre_modal = "SUPPRESSION DES DONNEES DU BORDEREAU DE PAIE";
-
-        $("#titre_modal_historique").html('<div class="alert alert-primary d-flex align-items-center" role="alert"><i class="ti ti-list ti-xs"></i> ' + titre_modal + '</div>');
-        $("#body_modal_historique").html('<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
-        $("#btn_declenche_modal_universel_historique")[0].click();
-
-        var url = $("#action_supprime_donnees_bordereau_paie").val();
-        $.ajax({
-            url: url,
-            data: {},
-            type: 'post',
-            success: function(response) {
-                $("#body_modal_historique").html(response);
-                $("#span_bouton_valider_demande_hospit_matern").show();
-                $("#btn_ferme_offcanvas")[0].click();
-            },
-            statusCode: {
-                404: function() {
-                    Swal.fire({
-                        position: 'top-center',
-                        icon: 'error',
-                        title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                        showConfirmButton: true,
-                        timer: 15000,
-                    })
-                    return;
-                }
-            },
-            error: function(x, xs, xt) {
-                Swal.fire({
-                    position: 'top-center',
-                    icon: 'error',
-                    title: '<font style="font-size: 13pt;"><center>Erreur serveur, actualisez la page svp.</center></font>',
-                    showConfirmButton: true,
-                    timer: 15000,
-                })
-                return;
+            error: function (x) {
+                $('#bp_btn_rechercher button').prop('disabled', false);
+                var message = (x.responseJSON && x.responseJSON.message) || 'Erreur serveur, actualisez la page svp.';
+                $('#bp_resultat').html('<div class="rg-vide"><i class="ti ti-alert-triangle"></i><strong>Recherche impossible</strong><span></span></div>');
+                $('#bp_resultat .rg-vide span').text(message);
             }
         });
     }

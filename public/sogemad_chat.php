@@ -3938,9 +3938,13 @@ Tu peux répondre à des questions sur les données SOGEMAD, mais aussi tenir un
     if (resetModal) resetModal.addEventListener('click', (e) => { if (e.target === resetModal) hideResetModal(); });
     if (resetConfirm) resetConfirm.addEventListener('click', () => { hideResetModal(); resetConversation(true); });
 
-    document.getElementById('history').addEventListener('click', () => { toggleHistory(true); });
-    document.getElementById('close-history').addEventListener('click', () => { toggleHistory(false); });
-    document.getElementById('clear-history').addEventListener('click', () => {
+    const historyButton = document.getElementById('history');
+    const closeHistoryButton = document.getElementById('close-history');
+    const clearHistoryButton = document.getElementById('clear-history');
+
+    if (historyButton) historyButton.addEventListener('click', () => { toggleHistory(true); });
+    if (closeHistoryButton) closeHistoryButton.addEventListener('click', () => { toggleHistory(false); });
+    if (clearHistoryButton) clearHistoryButton.addEventListener('click', () => {
       const ok = confirm('Supprimer tout l\'historique ?'); if (!ok) return; clearHistory();
     });
 
@@ -3986,14 +3990,16 @@ Tu peux répondre à des questions sur les données SOGEMAD, mais aussi tenir un
       quickMenu.style.display = 'none';
     }
 
-    quickBtn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      if (quickMenu.style.display === 'block') hideQuickMenu(); else showQuickMenu();
-    });
+    if (quickBtn && quickMenu) {
+      quickBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (quickMenu.style.display === 'block') hideQuickMenu(); else showQuickMenu();
+      });
 
-    document.addEventListener('click', (e) => {
-      if (!quickMenu.contains(e.target) && e.target !== quickBtn) hideQuickMenu();
-    });
+      document.addEventListener('click', (e) => {
+        if (!quickMenu.contains(e.target) && e.target !== quickBtn) hideQuickMenu();
+      });
+    }
 
     // Helper: format date (YYYY-MM-DD)
     function fmtDate(d) { return d.toISOString().split('T')[0]; }

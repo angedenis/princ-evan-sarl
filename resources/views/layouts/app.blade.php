@@ -121,7 +121,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand" href="{{ url('/') }}">
-                <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="" style="width: 110px; height: 40px; border-radius: 5px;">
+                <img src="{{ asset('thm/img/logoweb.png') }}" alt="" style="width: 110px; height: 40px; border-radius: 5px;">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>

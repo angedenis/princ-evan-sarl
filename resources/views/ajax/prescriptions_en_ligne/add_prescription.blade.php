@@ -1384,7 +1384,7 @@ if (typeof window.dashboardScriptsLoaded === 'undefined') {
 
     // Chargement dynamique du script
     var script = document.createElement('script');
-    script.src = "{{config('app.url')}}public/thm/assets/js/dashboard_scripts_du_dashboard_3.js?v={{ time() }}";
+    script.src = "{{config('app.url')}}public/thm/assets/js/dashboard_scripts_du_dashboard_3.min.js?v={{ filemtime(public_path('thm/assets/js/dashboard_scripts_du_dashboard_3.min.js')) }}";
     script.onload = function() {
         console.log("=== FICHIER dashboard_scripts_du_dashboard_3.js CHARGÉ DYNAMIQUEMENT ===");
     };

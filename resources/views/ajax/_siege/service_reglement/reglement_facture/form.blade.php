@@ -1,128 +1,154 @@
+@include('ajax._siege.partials.style_reglement')
 
-<style>
-    .rf2-page {
-        background: radial-gradient(120% 120% at 0% 0%, #f8fafc 0%, #eef2ff 35%, #ffffff 100%);
-        border-radius: 18px;
-        padding: 12px;
-    }
-    .rf2-breadcrumb {
-        font-size: 15pt;
-        color: #0f172a;
-        font-weight: 700;
-    }
-    .rf2-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        box-shadow: 0 12px 28px rgba(2, 8, 23, 0.08);
-        background: #ffffff;
-    }
-    .rf2-title {
-        font-size: 12.5pt;
-        font-weight: 700;
-        color: #0f172a;
-        letter-spacing: 0.2px;
-    }
-    .rf2-btn {
-        border-radius: 999px;
-        font-weight: 700;
-        box-shadow: 0 10px 20px rgba(2, 8, 23, 0.12);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .rf2-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 14px 26px rgba(2, 8, 23, 0.18);
-    }
-    .rf2-actions {
-        background: #f8fafc;
-        border: 1px dashed #e2e8f0;
-        border-radius: 14px;
-        width: 100%;
-        padding: 10px 0;
-    }
-</style>
-<div class="container-xxl flex-grow-1 container-p-y">
-    <div class="row rf2-page">
-        <div class="col-md-12 mb-4 rf2-breadcrumb">
-            <span class="text-muted fw-light">
-                <a onclick="appelle_page('accueil')" style="cursor: pointer; font-weight: bold;">
-                    Accueil
-                </a> /
-            </span>
-            <i class='menu-icon tf-icons ti ti-credit-card'></i> {{@$bandeau}}
+
+<div class="container-xxl flex-grow-1 container-p-y reglement-factures">
+    @include('ajax._siege.partials.entete_factures', [
+        'page' => 'reglement_facture',
+        'titre' => $bandeau ?? 'Règlement des factures',
+        'sous_titre' => 'Réglez les factures validées d\'un prestataire par chèque, virement ou mobile money.',
+        'icone' => 'cash-banknote',
+    ])
+
+    <!-- Étape 1 : recherche -->
+    <div class="rg-card">
+        <div class="rg-card-head">
+            <div class="rg-icone"><i class="ti ti-search"></i></div>
+            <div>
+                <h2>1. Rechercher les factures à régler</h2>
+                <span>Seules les factures validées et pas encore payées sont proposées. Le champ marqué d'un <strong>*</strong> est obligatoire.</span>
+            </div>
         </div>
-    </div>
-    <div class="col-12">
-        <div class="card mb-4 rf2-card">
-            <div class="card-body">
-                <div class="row">
-                    <div class="mb-3 row">
-                        <div style="margin-bottom: 8px;" class="col-md-3">
-                            <label for="prestataire" class="form-label rf2-title"><strong>Prestataire * :</strong></label>
-                            <select id="prestataire" class="select2 form-select form-select-lg">
-                                <option value="0">Sélectionnez *</option>
+        <div class="rg-card-body">
+            <div class="rg-panel">
+                <form onsubmit="event.preventDefault(); recherche_factures_a_regler();">
+                    <div class="rg-grid">
+                        <div class="rg-field rg-col-6">
+                            <label for="prestataire" class="form-label">Prestataire <span class="required">*</span></label>
+                            <select id="prestataire" class="select2 form-select">
+                                <option value="0">Sélectionnez le prestataire</option>
                                 @foreach($presta as $value)
-                                    <option value="{{$value->codpresta}}|{{$value->libelcheq}}|{{$value->nompresta}}|{{$value->adresse}}">{{$value->codpresta}} - {{$value->nompresta}}</option>
+                                    <option value="{{ $value->codpresta }}">{{ $value->codpresta }} - {{ $value->nompresta }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div style="margin-bottom: 8px;" class="col-md-3">
-                            <label for="compagnie" class="form-label rf2-title"><strong>Compagnie :</strong></label>
-                            <select id="compagnie" class="select2 form-select form-select-lg">
-                                <option value="0">Sélectionnez</option>
-                                @foreach($compagnie as $value)
-                                    <option value="{{$value->codcomp}}">{{$value->codcomp}} - {{$value->libcomp}}</option>
+                        {{-- Compagnie masquée : le règlement porte toujours sur la compagnie 1 (codcomp) --}}
+                        <input type="hidden" id="compagnie" value="1">
+                        <div class="rg-field rg-col-2">
+                            <label for="mois_conso" class="form-label">Mois de consommation</label>
+                            <select id="mois_conso" class="select2 form-select">
+                                <option value="0">Tous</option>
+                                @foreach(['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'] as $i => $mois)
+                                    <option value="{{ sprintf('%02d', $i + 1) }}">{{ sprintf('%02d', $i + 1) }} - {{ $mois }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div style="margin-bottom: 8px;" class="col-md-3">
-                            <label for="mois_conso" class="form-label rf2-title"><strong>Mois de consommation :</strong></label>
-                            <select id="mois_conso" class="select2 form-select form-select-lg">
-                                <option value="0">Mois de consommation</option>
-                                <option value="01">01 - Janvier</option>
-                                <option value="02">02 - Février</option>
-                                <option value="03">03 - Mars</option>
-                                <option value="04">04 - Avril</option>
-                                <option value="05">05 - Mai</option>
-                                <option value="06">06 - Juin</option>
-                                <option value="07">07 - Juillet</option>
-                                <option value="08">08 - Août</option>
-                                <option value="09">09 - Septembre</option>
-                                <option value="10">10 - Octobre</option>
-                                <option value="11">11 - Novembre</option>
-                                <option value="12">12 - Décembre</option>
-                            </select>
-                        </div>
-                        <div style="margin-bottom: 8px;" class="col-md-3">
-                            <label for="annee_conso" class="form-label rf2-title"><strong>Année de consommation :</strong></label>
-                            <select id="annee_conso" class="select2 form-select form-select-lg">
-                                <option value="0">Année de consommation</option>
-                                @for($i=0; $i<=4; $i++)
-                                @php $annee = date('Y')-$i; @endphp
-                                <option value="{{$annee}}">{{$annee}}</option>
+                        <div class="rg-field rg-col-2">
+                            <label for="annee_conso" class="form-label">Année</label>
+                            <select id="annee_conso" class="select2 form-select">
+                                <option value="0">Toutes</option>
+                                @for($i = 0; $i <= 4; $i++)
+                                    <option value="{{ date('Y') - $i }}">{{ date('Y') - $i }}</option>
                                 @endfor
                             </select>
                         </div>
-                    </div>
-                    <div id="btn_recherche_facture_reglement" class="divider divider-dashed">
-                        <div class="rf2-actions">
-                            <br>
-                                <center>
-                                    <button onclick="recherche_factures_a_regler();" type="button" class="btn rounded-pill btn-success waves-effect rf2-btn" id="btn_ajout_temp">
-                                        <i class='menu-icon tf-icons ti ti-search'></i>
-                                        Rechercher et afficher
-                                    </button>
-                                </center>
-                            <br>
+                        <div class="rg-field rg-col-2" id="btn_recherche_facture_reglement">
+                            <button type="submit" class="rg-btn rg-btn--bloc"><i class="ti ti-search"></i> Rechercher</button>
                         </div>
                     </div>
-                </div>
+                    <span class="rg-aide">Le mois ne filtre que s'il est choisi avec l'année.</span>
+                </form>
             </div>
         </div>
     </div>
-    <div id="div_retour"></div>
+
+    <!-- Résultats -->
+    <div class="section-title">RÈGLEMENTS PRÊTS À PAYER</div>
+    <div id="div_retour">
+        <div class="rg-vide">
+            <i class="ti ti-file-search"></i>
+            <strong>Aucune recherche lancée</strong>
+            <span>Choisissez un prestataire, puis cliquez sur « Rechercher ».</span>
+        </div>
+    </div>
 </div>
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
+
+<input type="hidden" id="action_ajoute_reglement_pour_paiement" value="{{ url('ajoute_reglement_pour_paiement') }}">
+<input type="hidden" id="action_enregistrer_paiement_reglement" value="{{ url('enregistrer_paiement_reglement') }}">
+
+<script src="{{ config('app.url') }}public/thm/assets/js/forms-selects.js"></script>
 
 <script>
-    $('#numero_cheque').focus();
+// select2 propre à la page Règlement (et au détail injecté dans #div_affiche_details_reglement) :
+// pleine largeur, libellé de la 1re option comme indication, liste rattachée au champ, textes en français.
+window.rf_init_select2 = function (portee) {
+    $(portee || '.reglement-factures').find('select.select2').each(function () {
+        var $s = $(this);
+        if ($s.data('rf-s2')) { return; }
+        if ($s.data('select2')) { $s.select2('destroy'); }
+        if (!$s.parent().hasClass('position-relative')) { $s.wrap('<div class="position-relative"></div>'); }
+        var premiere = $s.find('option').first();
+        var $modal = $s.closest('.modal');
+        $s.select2({
+            width: '100%',
+            placeholder: premiere.val() === '' ? premiere.text() : undefined,
+            allowClear: premiere.val() === '' && !!$s.data('effacable'),
+            minimumResultsForSearch: $s.find('option').length > 8 ? 0 : Infinity,
+            dropdownParent: $modal.length ? $modal : $s.parent(),
+            language: {
+                noResults: function () { return 'Aucun résultat'; },
+                searching: function () { return 'Recherche...'; }
+            }
+        }).data('rf-s2', true);
+    });
+};
+rf_init_select2('.reglement-factures');
+</script>
+
+<script>
+// Propre à cette page : remplace la version du JS global (dashboard_scripts_du_dashboard_3.min.js)
+function recherche_factures_a_regler() {
+
+    var prestataire = $("#prestataire").val();
+    var compagnie = $("#compagnie").val();
+    var mois_conso = $("#mois_conso").val();
+    var annee_conso = $("#annee_conso").val();
+
+    if (!prestataire || prestataire.replace(/\s+/g, '') == '0') {
+        Swal.fire({
+            icon: 'warning',
+            title: '<font style="font-size: 12pt;">Sélectionnez un prestataire svp.</font>',
+            showConfirmButton: true
+        }).then(function () { $("#prestataire").select2('open'); });
+        return;
+    }
+
+    $("#div_retour").html('<div class="rg-chargement"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
+    $("#btn_recherche_facture_reglement button").prop('disabled', true);
+
+    $.ajax({
+        url: $("#action_recherche_factures_a_regler").val(),
+        data: {
+            'prestataire': prestataire,
+            'compagnie': compagnie,
+            'mois_conso': mois_conso,
+            'annee_conso': annee_conso
+        },
+        type: 'post',
+        success: function(response) {
+            $("#btn_recherche_facture_reglement button").prop('disabled', false);
+            $("#div_retour").html(response);
+        },
+        error: function(x) {
+            $("#btn_recherche_facture_reglement button").prop('disabled', false);
+            var message = (x.responseJSON && x.responseJSON.message) || 'Erreur serveur, actualisez la page svp.';
+            $("#div_retour").html('<div class="rg-vide"><i class="ti ti-alert-triangle"></i><strong>Recherche impossible</strong><span></span></div>');
+            $("#div_retour .rg-vide span").text(message);
+            Swal.fire({
+                icon: 'error',
+                title: '<font style="font-size: 12pt;">' + $('<div>').text(message).html() + '</font>',
+                showConfirmButton: true
+            });
+        }
+    });
+}
 </script>

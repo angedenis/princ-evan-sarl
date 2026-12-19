@@ -75,7 +75,6 @@
     </div>
 </div>
 <input type="hidden" id="numcli" value="{{$numcli}}">
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
 <script>
     $(document).ready(function() {
         $('#tableau').DataTable();

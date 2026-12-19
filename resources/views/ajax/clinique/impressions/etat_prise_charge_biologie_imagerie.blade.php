@@ -179,7 +179,7 @@
         <title>Attestation de prise en charge : {{$infos_bon->numbonanal}}</title>
         <div class="bon-container">
             <div class="bon-header">
-                <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+                <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
                 <div></div>
             </div>
             <div class="bon-title">PRISE EN CHARGE MEDICALE (BIOLOGIE OU IMAGERIE)</div>
@@ -528,7 +528,7 @@
     @else
         <div class="bon-container">
             <div class="bon-header">
-                <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+                <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
                 <div></div>
             </div>
             <div class="bon-title">PRISE EN CHARGE MEDICALE (BIOLOGIE OU IMAGERIE)</div>
@@ -541,7 +541,7 @@
 @else
     <div class="bon-container">
         <div class="bon-header">
-            <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+            <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
             <div></div>
         </div>
         <div class="bon-title">PRISE EN CHARGE MEDICALE (BIOLOGIE OU IMAGERIE)</div>

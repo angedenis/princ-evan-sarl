@@ -2,7 +2,7 @@
 <style>
     .request-success-popup {
         padding: 28px 30px 24px;
-        border-top: 5px solid #d71920;
+        border-top: 5px solid #2563eb;
         border-radius: 22px;
         box-shadow: 0 24px 70px rgba(36, 40, 49, 0.2);
     }
@@ -22,8 +22,8 @@
     .request-success-button {
         padding: 11px 20px !important;
         border-radius: 10px !important;
-        background: linear-gradient(110deg, #d71920, #a90f16) !important;
-        box-shadow: 0 8px 18px rgba(169, 15, 22, 0.2) !important;
+        background: linear-gradient(110deg, #2563eb, #1d4ed8) !important;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2) !important;
         font-weight: 700 !important;
     }
 
@@ -1256,112 +1256,741 @@
             position: static;
         }
     }
+
+    .page-hospit.admission-workspace {
+        --admission-blue: #2563eb;
+        --admission-blue-dark: #1d4ed8;
+        --admission-blue-soft: #eff6ff;
+        --admission-line: #dbe6f5;
+        --admission-ink: #172b4d;
+        --admission-muted: #687b95;
+        max-width: 1480px;
+        padding: 28px clamp(14px, 2.5vw, 38px) 52px !important;
+        color: var(--admission-ink);
+    }
+
+    .page-hospit.admission-workspace .admission-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 18px;
+        padding: 0 0 20px;
+        border-bottom: 1px solid var(--admission-line);
+    }
+
+    .page-hospit.admission-workspace .admission-header__identity {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+    }
+
+    .page-hospit.admission-workspace .admission-header__icon {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        flex: 0 0 54px;
+        place-items: center;
+        border-radius: 17px;
+        background: var(--admission-blue-soft);
+        color: var(--admission-blue);
+        font-size: 1.55rem;
+    }
+
+    .page-hospit.admission-workspace .admission-header__eyebrow,
+    .page-hospit.admission-workspace .patient-record__eyebrow,
+    .page-hospit.admission-workspace .admission-form__eyebrow {
+        display: block;
+        margin: 0 0 5px;
+        color: var(--admission-blue);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .page-hospit.admission-workspace .admission-header h1 {
+        margin: 0;
+        color: var(--admission-ink);
+        font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+        font-weight: 780;
+        letter-spacing: -0.035em;
+    }
+
+    .page-hospit.admission-workspace .admission-header__description {
+        margin: 5px 0 0;
+        color: var(--admission-muted);
+        font-size: 0.88rem;
+    }
+
+    .page-hospit.admission-workspace .admission-header__actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 0 0 auto;
+    }
+
+    .page-hospit.admission-workspace .admission-provider {
+        max-width: 260px;
+        color: var(--admission-muted);
+        font-size: 0.8rem;
+        font-weight: 650;
+        text-align: right;
+    }
+
+    .page-hospit.admission-workspace .admission-change-insured {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 8px;
+        padding: 0 14px;
+        border: 1px solid var(--admission-line);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--admission-blue-dark);
+        font-size: 0.82rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .page-hospit.admission-workspace .admission-change-insured:hover {
+        border-color: var(--admission-blue);
+        background: var(--admission-blue-soft);
+    }
+
+    .page-hospit.admission-workspace .patient-record {
+        display: grid;
+        grid-template-columns: minmax(260px, 1.7fr) repeat(4, minmax(120px, 1fr));
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 20px;
+        padding: 17px 20px;
+        border: 1px solid #254f9c;
+        border-radius: 16px;
+        background: linear-gradient(112deg, #173b78, #2458a7 72%, #2f6bc0);
+        color: #fff;
+        box-shadow: 0 12px 28px rgba(30, 75, 145, 0.16);
+    }
+
+    .page-hospit.admission-workspace .patient-record__identity {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .page-hospit.admission-workspace .patient-record__portrait {
+        position: relative;
+        display: grid;
+        width: 58px;
+        height: 58px;
+        flex: 0 0 58px;
+        place-items: center;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        font-size: 1.5rem;
+    }
+
+    .page-hospit.admission-workspace .patient-record__photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .page-hospit.admission-workspace .patient-record__name {
+        margin: 0 0 7px;
+        color: #fff;
+        font-size: 0.94rem;
+        font-weight: 750;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .page-hospit.admission-workspace .patient-record__eyebrow {
+        margin-bottom: 4px;
+        color: #cfe0ff;
+        font-size: 0.62rem;
+    }
+
+    .page-hospit.admission-workspace .patient-record__matricule {
+        display: inline-block;
+        padding: 4px 8px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 7px;
+        background: rgba(8, 31, 72, 0.22);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .page-hospit.admission-workspace .patient-record__detail {
+        min-width: 0;
+        padding-left: 15px;
+        border-left: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .page-hospit.admission-workspace .patient-record__detail span {
+        display: block;
+        margin-bottom: 5px;
+        color: #cfe0ff;
+        font-size: 0.62rem;
+        font-weight: 750;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    .page-hospit.admission-workspace .patient-record__detail strong {
+        display: block;
+        color: #fff;
+        font-size: 0.77rem;
+        font-weight: 650;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .page-hospit.admission-workspace .admission-form {
+        padding: clamp(18px, 3vw, 34px);
+        border: 1px solid var(--admission-line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 12px 34px rgba(27, 55, 96, 0.06);
+    }
+
+    .page-hospit.admission-workspace .admission-form__heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 7px;
+    }
+
+    .page-hospit.admission-workspace .admission-form__heading h2 {
+        margin: 0;
+        color: var(--admission-ink);
+        font-size: 1.2rem;
+        font-weight: 760;
+    }
+
+    .page-hospit.admission-workspace .admission-form__heading p {
+        margin: 5px 0 0;
+        color: var(--admission-muted);
+        font-size: 0.84rem;
+    }
+
+    .page-hospit.admission-workspace .admission-form__count {
+        padding: 7px 10px;
+        border: 1px solid var(--admission-line);
+        border-radius: 8px;
+        background: #f8faff;
+        color: var(--admission-blue-dark);
+        font-size: 0.72rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .page-hospit.admission-workspace #badge_nom_presta {
+        height: 0;
+        margin: 0 !important;
+    }
+
+    .page-hospit.admission-workspace .admission-step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 17px;
+        padding: 23px 0 20px;
+    }
+
+    .page-hospit.admission-workspace .admission-step:not(:last-of-type)::after {
+        position: absolute;
+        top: 67px;
+        bottom: -2px;
+        left: 23px;
+        width: 2px;
+        background: linear-gradient(var(--admission-blue), #dbeafe);
+        content: "";
+    }
+
+    .page-hospit.admission-workspace .admission-step__number {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border: 1px solid #c9dbf8;
+        border-radius: 15px;
+        background: var(--admission-blue-soft);
+        color: var(--admission-blue-dark);
+        font-size: 0.82rem;
+        font-weight: 850;
+    }
+
+    .page-hospit.admission-workspace .admission-step__body {
+        min-width: 0;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #edf1f7;
+    }
+
+    .page-hospit.admission-workspace .admission-step:last-of-type .admission-step__body {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .page-hospit.admission-workspace .admission-step__heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 1px 0 15px;
+    }
+
+    .page-hospit.admission-workspace .admission-step__heading h3 {
+        margin: 0;
+        color: var(--admission-ink);
+        font-size: 0.97rem;
+        font-weight: 760;
+    }
+
+    .page-hospit.admission-workspace .admission-step__heading p {
+        margin: 4px 0 0;
+        color: var(--admission-muted);
+        font-size: 0.79rem;
+    }
+
+    .page-hospit.admission-workspace .admission-required {
+        color: var(--admission-blue);
+        font-size: 0.73rem;
+        font-weight: 700;
+    }
+
+    .page-hospit.admission-workspace .admission-field {
+        min-width: 0;
+    }
+
+    .page-hospit.admission-workspace .admission-field label {
+        display: block;
+        margin: 0 0 7px;
+        color: #314563;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .page-hospit.admission-workspace .admission-field small {
+        display: block;
+        margin-top: 6px;
+        color: var(--admission-muted);
+        font-size: 0.74rem;
+    }
+
+    .page-hospit.admission-workspace .admission-contact-row {
+        display: grid;
+        grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.5fr);
+        align-items: end;
+        gap: 22px;
+    }
+
+    .page-hospit.admission-workspace .admission-contact-note {
+        display: flex;
+        min-height: 46px;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 13px;
+        border-left: 3px solid var(--admission-blue);
+        background: #f5f8fe;
+        color: var(--admission-muted);
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+    .page-hospit.admission-workspace .admission-contact-note i {
+        color: var(--admission-blue);
+        font-size: 1rem;
+    }
+
+    .page-hospit.admission-workspace .form-control,
+    .page-hospit.admission-workspace .form-select {
+        min-height: 46px;
+        border-color: #d7e1ef;
+        border-radius: 9px;
+        background-color: #fff;
+        color: var(--admission-ink);
+        box-shadow: none;
+        font-size: 0.9rem;
+    }
+
+    .page-hospit.admission-workspace .form-control:focus,
+    .page-hospit.admission-workspace .form-select:focus {
+        border-color: var(--admission-blue);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .page-hospit.admission-workspace .class_slide_nature,
+    .page-hospit.admission-workspace #div_type_pch > .admission-choice-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0;
+    }
+
+    .page-hospit.admission-workspace .admission-choice {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .page-hospit.admission-workspace .switch {
+        display: flex;
+        min-height: 62px;
+        margin: 0;
+    }
+
+    .page-hospit.admission-workspace .switch-label {
+        min-height: 62px;
+        padding: 12px 44px 12px 14px;
+        border-color: #dbe5f2;
+        border-radius: 10px;
+        background: #fff;
+        color: #314563;
+        font-size: 0.82rem;
+        font-weight: 650;
+    }
+
+    .page-hospit.admission-workspace .switch-label::after {
+        border-color: #b9c9de;
+    }
+
+    .page-hospit.admission-workspace .switch-input:checked ~ .switch-label {
+        border-color: var(--admission-blue);
+        background: var(--admission-blue-soft);
+        box-shadow: inset 3px 0 0 var(--admission-blue);
+        color: var(--admission-blue-dark);
+    }
+
+    .page-hospit.admission-workspace .switch-input:checked ~ .switch-label::after {
+        border-color: var(--admission-blue);
+        background: var(--admission-blue);
+    }
+
+    .page-hospit.admission-workspace .switch:focus-within .switch-label {
+        outline-color: rgba(37, 99, 235, 0.25);
+    }
+
+    .page-hospit.admission-workspace #div_type_pch {
+        margin: 0;
+        padding: 0;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .page-hospit.admission-workspace #div_type_pch > .admission-choice-grid {
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        padding: 0;
+    }
+
+    .page-hospit.admission-workspace .clinical-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 20px;
+    }
+
+    .page-hospit.admission-workspace .clinical-field {
+        min-width: 0;
+    }
+
+    .page-hospit.admission-workspace .clinical-field--wide {
+        grid-column: 1 / -1;
+    }
+
+    .page-hospit.admission-workspace #div_btn_recherche {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 22px 0 0;
+        padding: 18px 0 0 !important;
+        border-top: 1px solid var(--admission-line) !important;
+        background: transparent !important;
+    }
+
+    .page-hospit.admission-workspace .submit-note {
+        color: var(--admission-muted);
+        font-size: 0.78rem;
+    }
+
+    .page-hospit.admission-workspace #div_btn_recherche button {
+        min-height: 48px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--admission-blue) !important;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2) !important;
+        color: #fff;
+        font-weight: 750;
+    }
+
+    .page-hospit.admission-workspace #div_btn_recherche button:hover {
+        background: var(--admission-blue-dark) !important;
+    }
+
+    .page-hospit.admission-workspace #div_btn_recherche button:focus-visible,
+    .page-hospit.admission-workspace .admission-change-insured:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, 0.28);
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 1100px) {
+        .page-hospit.admission-workspace .patient-record {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .page-hospit.admission-workspace .patient-record__identity {
+            grid-column: 1 / -1;
+        }
+
+        .page-hospit.admission-workspace .patient-record__detail:nth-child(2) {
+            padding-left: 0;
+            border-left: 0;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .page-hospit.admission-workspace {
+            padding: 18px 12px 32px !important;
+        }
+
+        .page-hospit.admission-workspace .admission-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .page-hospit.admission-workspace .admission-header__actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .page-hospit.admission-workspace .admission-provider {
+            text-align: left;
+        }
+
+        .page-hospit.admission-workspace .patient-record {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            padding: 15px;
+        }
+
+        .page-hospit.admission-workspace .patient-record__identity {
+            grid-column: 1 / -1;
+        }
+
+        .page-hospit.admission-workspace .patient-record__detail,
+        .page-hospit.admission-workspace .patient-record__detail:nth-child(n) {
+            padding: 9px 0 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.23);
+            border-left: 0;
+        }
+
+        .page-hospit.admission-workspace .admission-form {
+            padding: 17px 14px;
+        }
+
+        .page-hospit.admission-workspace .admission-step {
+            grid-template-columns: 38px minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .page-hospit.admission-workspace .admission-step__number {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+        }
+
+        .page-hospit.admission-workspace .admission-step:not(:last-of-type)::after {
+            top: 60px;
+            left: 18px;
+        }
+
+        .page-hospit.admission-workspace .admission-contact-row,
+        .page-hospit.admission-workspace .clinical-details-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .page-hospit.admission-workspace .clinical-field--wide {
+            grid-column: auto;
+        }
+
+        .page-hospit.admission-workspace .class_slide_nature,
+        .page-hospit.admission-workspace #div_type_pch > .admission-choice-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .page-hospit.admission-workspace #div_btn_recherche {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .page-hospit.admission-workspace #div_btn_recherche button {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 440px) {
+        .page-hospit.admission-workspace .patient-record {
+            grid-template-columns: 1fr;
+        }
+
+        .page-hospit.admission-workspace .class_slide_nature,
+        .page-hospit.admission-workspace #div_type_pch > .admission-choice-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-hospit.admission-workspace .admission-header__actions {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .page-hospit.admission-workspace .admission-form__heading {
+            flex-direction: column;
+        }
+    }
 </style>
-<div class="container-xxl flex-grow-1 container-p-y page-hospit @if(session()->get('userdata')['user_profil'] == '13') clinic-profile @endif">
-    <header class="page-hospit-heading">
-        <div class="page-hospit-heading__content">
-            <h1 class="page-hospit-heading__title">
-                <span class="page-hospit-heading__icon"><i class="ti ti-heart-plus"></i></span>
-                Nouvelle demande de soins
-            </h1>
-            <p class="page-hospit-heading__note">Renseignez les informations nécessaires à la prise en charge du patient.</p>
+<div class="container-xxl flex-grow-1 container-p-y page-hospit admission-workspace @if(session()->get('userdata')['user_profil'] == '13') clinic-profile @endif">
+    <header class="admission-header">
+        <div class="admission-header__identity">
+            <span class="admission-header__icon"><i class="ti ti-heart-plus" aria-hidden="true"></i></span>
+            <div>
+                <span class="admission-header__eyebrow">Parcours clinique · Admission</span>
+                <h1>Organiser une hospitalisation</h1>
+                <p class="admission-header__description">Préparez les éléments nécessaires à la prise en charge du patient.</p>
+            </div>
         </div>
-        <div class="page-hospit-heading__meta">
-            <button type="button" class="change-insured-button" onclick="appelle_page('hospit_maternite');">
-                <i class="ti ti-arrow-left" aria-hidden="true"></i>
+        <div class="admission-header__actions">
+            <span class="admission-provider"><i class="ti ti-building-hospital me-1" aria-hidden="true"></i>{{$infos_presta->nompresta}}</span>
+            <button type="button" class="admission-change-insured" onclick="appelle_page('hospit_maternite');">
+                <i class="ti ti-user-search" aria-hidden="true"></i>
                 Changer d’assuré
             </button>
-            <span class="page-hospit-heading__step"><i class="ti ti-clipboard-heart me-1"></i> Formulaire de prise en charge</span>
-            <span class="page-hospit-heading__provider"><i class="ti ti-building-hospital me-1"></i>{{$infos_presta->nompresta}}</span>
         </div>
     </header>
 
-    <section class="patient-summary" aria-label="Informations sur le patient">
-        <div class="patient-summary__identity">
-            <img class="patient-summary__avatar" src="{{$image_link}}" alt="Photo de {{$infos_assure->nomassure}}">
-            <div class="patient-summary__person">
-                <span class="patient-summary__label">Patient assuré</span>
-                <h2 class="patient-summary__name">{{$infos_assure->nomassure}}</h2>
-                <span class="patient-summary__matricule">{{$infos_assure->matricule}}</span>
+    <section class="patient-record" aria-label="Dossier du patient">
+        <div class="patient-record__identity">
+            <div class="patient-record__portrait">
+                <span aria-hidden="true"><i class="ti ti-user"></i></span>
+                <img class="patient-record__photo" src="{{$image_link}}" alt="Photo de {{$infos_assure->nomassure}}" onerror="this.hidden = true;">
+            </div>
+            <div>
+                <span class="patient-record__eyebrow">Dossier patient actif</span>
+                <h2 class="patient-record__name">{{$infos_assure->nomassure}}</h2>
+                <span class="patient-record__matricule">Matricule · {{$infos_assure->matricule}}</span>
             </div>
         </div>
-        <div class="patient-summary__detail">
+        <div class="patient-record__detail">
             <span>Date de naissance</span>
             <strong>{{date_fr($infos_assure->datenais)}}</strong>
         </div>
-        <div class="patient-summary__detail">
-            <span>Assuré(e) principal(e)</span>
+        <div class="patient-record__detail">
+            <span>Assuré principal</span>
             <strong>{{$infos_adherent_principal->nomassure}}</strong>
         </div>
-        <div class="patient-summary__detail">
+        <div class="patient-record__detail">
             <span>Souscripteur</span>
             <strong>{{$infos_adherent_principal->nomcli}}</strong>
         </div>
-        <div class="patient-summary__detail">
+        <div class="patient-record__detail">
             <span>Produit</span>
             <strong>{{$infos_assure->codprod}}</strong>
         </div>
     </section>
 
-    <div class="request-layout">
-        <div id="div_retour_demande_envoyee" class="request-layout__form">
-            <section class="request-card">
-            <div class="request-card__header">
-                <div>
-                    <span class="request-card__eyebrow">Prise en charge</span>
-                    <h2 class="request-card__title">Informations de la demande</h2>
-                    <p class="request-card__note">Suivez les étapes et complétez les champs obligatoires.</p>
-                </div>
-                <span class="request-card__required"><span aria-hidden="true">*</span> Champs obligatoires</span>
+    <main id="div_retour_demande_envoyee" class="admission-form">
+        <div class="admission-form__heading">
+            <div>
+                <span class="admission-form__eyebrow">Fiche de prise en charge</span>
+                <h2>Informations d’admission</h2>
+                <p>Suivez le parcours et renseignez chaque élément requis.</p>
             </div>
+            <span class="admission-form__count">4 séquences</span>
+        </div>
 
-            <div id="badge_nom_presta"></div>
+        <div id="badge_nom_presta"></div>
 
-            <div class="request-intro-grid">
-                <section class="section-box patient-contact-box">
-                    <label for="contact_patient"><strong>Contact du patient <span aria-hidden="true">*</span></strong></label>
-                    <input oninput="glisse_vers_nature_pch();" autocomplete="off" class="form-control" type="text" id="contact_patient" placeholder="Ex. : 0700000000" maxlength="10" inputmode="numeric">
-                    <small>Numéro de téléphone à 10 chiffres</small>
-                </section>
-
-                <section class="section-box request-choice-box">
-                    <div class="section-heading">
-                        <span class="section-heading__step">Étape 1</span>
-                        <div>
-                            <h3>Nature de la demande <span aria-hidden="true">*</span></h3>
-                            <p>Sélectionnez la nature de la prise en charge.</p>
-                        </div>
-                    </div>
-                    <div class="row card-header class_slide_nature">
-                        @foreach($nature_prise_charge as $value)
-                        <div class="form-check col-md-4 col-form-label">
-                            <label for="{{$value->id}}" class="switch">
-                                <input onclick="verifie_droit_type_prise_en_charge('{{$infos_assure->matricule}}', '{{$value->radical}}', '{{$value->id}}');" type="radio" class="switch-input nature_prise_en_charge" name="nature_prise_en_charge" id="{{$value->id}}" value="{{$value->id}}|{{$value->radical}}|{{$value->natpch}}">
-                                <span class="switch-toggle-slider">
-                                    <span class="switch-on"></span>
-                                    <span class="switch-off"></span>
-                                </span>
-                                <span class="switch-label"><strong>{{$value->libelle}}</strong></span>
-                            </label>
-                        </div>
-                        @endforeach
-                    </div>
-                    </section>
-                </div>
-
-            <div class="class_slide_type"></div>
-            <section class="class_slide_type type-choice-section">
-                <div class="section-heading">
-                    <span class="section-heading__step">Étape 2</span>
+        <section class="admission-step" aria-labelledby="admission-contact-title">
+            <div class="admission-step__number" aria-hidden="true">01</div>
+            <div class="admission-step__body">
+                <div class="admission-step__heading">
                     <div>
-                        <h3>Type de prise en charge <span aria-hidden="true">*</span></h3>
-                        <p>Précisez le type d'hospitalisation.</p>
+                        <h3 id="admission-contact-title">Coordonnées de suivi</h3>
+                        <p>Ajoutez un numéro permettant de joindre le patient.</p>
+                    </div>
+                    <span class="admission-required">Obligatoire</span>
+                </div>
+                <div class="admission-contact-row">
+                    <div class="admission-field">
+                        <label for="contact_patient">Contact du patient <span aria-hidden="true">*</span></label>
+                        <input oninput="glisse_vers_nature_pch();" autocomplete="off" class="form-control" type="text" id="contact_patient" placeholder="Ex. : 0700000000" maxlength="10" inputmode="numeric">
+                        <small>Numéro de téléphone à 10 chiffres.</small>
+                    </div>
+                    <div class="admission-contact-note">
+                        <i class="ti ti-info-circle" aria-hidden="true"></i>
+                        <span>Ce contact sera associé à la demande de prise en charge.</span>
                     </div>
                 </div>
-                <div id="div_type_pch" class="section-box">
-                    <div class="row card-header">
+            </div>
+        </section>
+
+        <section class="admission-step" aria-labelledby="admission-nature-title">
+            <div class="admission-step__number" aria-hidden="true">02</div>
+            <div class="admission-step__body">
+                <div class="admission-step__heading">
+                    <div>
+                        <h3 id="admission-nature-title">Motif de la prise en charge <span aria-hidden="true">*</span></h3>
+                        <p>Choisissez la nature correspondant au besoin médical.</p>
+                    </div>
+                    <span class="admission-required">Obligatoire</span>
+                </div>
+                <div class="class_slide_nature admission-choice-grid">
+                    @foreach($nature_prise_charge as $value)
+                    <div class="form-check admission-choice">
+                        <label for="{{$value->id}}" class="switch">
+                            <input onclick="verifie_droit_type_prise_en_charge('{{$infos_assure->matricule}}', '{{$value->radical}}', '{{$value->id}}');" type="radio" class="switch-input nature_prise_en_charge" name="nature_prise_en_charge" id="{{$value->id}}" value="{{$value->id}}|{{$value->radical}}|{{$value->natpch}}">
+                            <span class="switch-toggle-slider">
+                                <span class="switch-on"></span>
+                                <span class="switch-off"></span>
+                            </span>
+                            <span class="switch-label"><strong>{{$value->libelle}}</strong></span>
+                        </label>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        <div class="class_slide_type"></div>
+        <section class="admission-step class_slide_type" aria-labelledby="admission-type-title">
+            <div class="admission-step__number" aria-hidden="true">03</div>
+            <div class="admission-step__body">
+                <div class="admission-step__heading">
+                    <div>
+                        <h3 id="admission-type-title">Modalité du séjour <span aria-hidden="true">*</span></h3>
+                        <p>Précisez le type de prise en charge proposé.</p>
+                    </div>
+                    <span class="admission-required">Obligatoire</span>
+                </div>
+                <div id="div_type_pch">
+                    <div class="admission-choice-grid">
                         @foreach($type_prise_charge as $value)
-                        <div class="form-check col-md-4 col-form-label">
+                        <div class="form-check admission-choice">
                             <label for="{{$value->id}}" class="switch">
                                 <input type="radio" class="switch-input type_prise_en_charge" name="type_prise_en_charge" id="{{$value->id}}" value="{{$value->id}}">
                                 <span class="switch-toggle-slider">
@@ -1374,97 +2003,57 @@
                         @endforeach
                     </div>
                 </div>
-            </section>
-
-            <section class="request-clinical-section">
-                <div class="section-heading">
-                    <span class="section-heading__step">Étape 3</span>
-                    <div>
-                        <h3>Informations cliniques</h3>
-                        <p>Indiquez le service, la durée prévue et les coordonnées du médecin.</p>
-                    </div>
-                </div>
-                <div id="div_rensignement_clinique" class="section-box clinical-details-box">
-                    <div class="clinical-details-grid">
-                        <div class="clinical-field">
-                            <label for="service_accueil"><strong>Service d'accueil <span aria-hidden="true">*</span></strong></label>
-                            <input class="form-control" type="text" value="" id="service_accueil" placeholder="Saisir le service d'accueil">
-                        </div>
-                        <div class="clinical-field">
-                            <label for="duree"><strong>Durée probable <span aria-hidden="true">*</span></strong></label>
-                            <select id="duree" class="select2 form-select form-select-lg select2-hidden-accessible" data-select2-id="duree" tabindex="-1" aria-hidden="true">
-                                @for($i=1; $i<=10; $i++)
-                                    <option value="{{$i}}">{{$i}} @if($i>1) jours @else jour @endif</option>
-                                @endfor
-                            </select>
-                            <small>En jours</small>
-                        </div>
-                        <div class="clinical-field clinical-field--wide">
-                            <label for="renseignement_clinique"><strong>Renseignement clinique <span aria-hidden="true">*</span></strong></label>
-                            <input class="form-control" type="text" value="" id="renseignement_clinique" placeholder="Préciser le motif ou les informations cliniques">
-                        </div>
-                        <div class="clinical-field">
-                            <label for="medecin"><strong>Nom et prénoms du médecin <span aria-hidden="true">*</span></strong></label>
-                            <input class="form-control" type="text" value="" id="medecin" placeholder="Nom et prénoms du médecin">
-                        </div>
-                        <div class="clinical-field">
-                            <label for="specialite_medecin"><strong>Spécialité du médecin <span aria-hidden="true">*</span></strong></label>
-                            <input class="form-control" type="text" value="" id="specialite_medecin" placeholder="Saisir la spécialité">
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <div id="div_btn_recherche">
-                <span class="submit-note"><i class="ti ti-shield-check me-1"></i> Vérifiez les informations avant l'envoi.</span>
-                <button onclick="envoyer_demande_hospit_maternite();" type="button" class="btn btn-success waves-effect waves-light">
-                    Envoyer la demande
-                    <i class="ti ti-send ms-2"></i>
-                </button>
             </div>
-            </section>
-        </div>
-        <aside class="request-guide" aria-labelledby="request-guide-title">
-            <div class="request-guide__heading">
-                <span class="request-guide__icon"><i class="ti ti-list-check" aria-hidden="true"></i></span>
-                <div>
-                    <span class="request-guide__eyebrow">Guide rapide</span>
-                    <h2 class="request-guide__title" id="request-guide-title">Compléter la demande</h2>
+        </section>
+
+        <section class="admission-step" aria-labelledby="admission-clinical-title">
+            <div class="admission-step__number" aria-hidden="true">04</div>
+            <div class="admission-step__body">
+                <div class="admission-step__heading">
+                    <div>
+                        <h3 id="admission-clinical-title">Informations cliniques</h3>
+                        <p>Renseignez l’orientation du patient et les détails du séjour.</p>
+                    </div>
+                    <span class="admission-required">Champs requis</span>
+                </div>
+                <div id="div_rensignement_clinique" class="clinical-details-grid">
+                    <div class="admission-field clinical-field">
+                        <label for="service_accueil">Service d’accueil <span aria-hidden="true">*</span></label>
+                        <input class="form-control" type="text" value="" id="service_accueil" placeholder="Saisir le service d’accueil">
+                    </div>
+                    <div class="admission-field clinical-field">
+                        <label for="duree">Durée probable <span aria-hidden="true">*</span></label>
+                        <select id="duree" class="select2 form-select form-select-lg">
+                            @for($i=1; $i<=10; $i++)
+                                <option value="{{$i}}">{{$i}} @if($i>1) jours @else jour @endif</option>
+                            @endfor
+                        </select>
+                        <small>Durée estimée, en jours.</small>
+                    </div>
+                    <div class="admission-field clinical-field clinical-field--wide">
+                        <label for="renseignement_clinique">Renseignement clinique <span aria-hidden="true">*</span></label>
+                        <input class="form-control" type="text" value="" id="renseignement_clinique" placeholder="Préciser le motif ou les informations cliniques">
+                    </div>
+                    <div class="admission-field clinical-field">
+                        <label for="medecin">Nom et prénoms du médecin <span aria-hidden="true">*</span></label>
+                        <input class="form-control" type="text" value="" id="medecin" placeholder="Nom et prénoms du médecin">
+                    </div>
+                    <div class="admission-field clinical-field">
+                        <label for="specialite_medecin">Spécialité du médecin <span aria-hidden="true">*</span></label>
+                        <input class="form-control" type="text" value="" id="specialite_medecin" placeholder="Saisir la spécialité">
+                    </div>
                 </div>
             </div>
-            <ol class="request-guide__steps">
-                <li class="request-guide__step">
-                    <span class="request-guide__number">01</span>
-                    <div>
-                        <strong>Coordonnées du patient</strong>
-                        <p>Saisissez un numéro de téléphone à 10 chiffres.</p>
-                    </div>
-                </li>
-                <li class="request-guide__step">
-                    <span class="request-guide__number">02</span>
-                    <div>
-                        <strong>Nature de la demande</strong>
-                        <p>Choisissez la nature correspondant au besoin du patient.</p>
-                    </div>
-                </li>
-                <li class="request-guide__step">
-                    <span class="request-guide__number">03</span>
-                    <div>
-                        <strong>Type de prise en charge</strong>
-                        <p>Sélectionnez le type d’hospitalisation proposé.</p>
-                    </div>
-                </li>
-                <li class="request-guide__step">
-                    <span class="request-guide__number">04</span>
-                    <div>
-                        <strong>Informations cliniques</strong>
-                        <p>Précisez le service, la durée, le motif et les coordonnées du médecin.</p>
-                    </div>
-                </li>
-            </ol>
-            <p class="request-guide__note"><i class="ti ti-shield-check" aria-hidden="true"></i>Vérifiez les champs obligatoires avant d’envoyer la demande.</p>
-        </aside>
-    </div>
+        </section>
+
+        <footer id="div_btn_recherche">
+            <span class="submit-note"><i class="ti ti-shield-check me-1" aria-hidden="true"></i> Vérifiez les informations avant l’envoi.</span>
+            <button onclick="envoyer_demande_hospit_maternite();" type="button" class="btn btn-success waves-effect waves-light">
+                Envoyer la demande
+                <i class="ti ti-send ms-2" aria-hidden="true"></i>
+            </button>
+        </footer>
+    </main>
 </div>
 
 <div id="div_retour_envoi"></div>
@@ -1472,14 +2061,23 @@
 <input type="hidden" id="matricule" value="{{$infos_assure->matricule}}">
 <input type="hidden" id="sexe" value="{{$infos_assure->sexe}}">
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
+<script src="/thm/assets/js/forms-selects.js?v={{ filemtime(public_path('thm/assets/js/forms-selects.js')) }}"></script>
 
 <script>
-    $('html, body').animate({ scrollTop: $('#badge_nom_presta').position().top }, 500);
     $("#div_type_pch").hide();
     $(".class_slide_type").hide();
     $('#contact_patient').focus();
     $('#div_retour_envoi').hide();
+
+    window.scrollToHospitalCareStep = function(selector) {
+        var $target = $(selector).first();
+        if (!$target.length) {
+            return;
+        }
+
+        var targetTop = Math.max(0, $target.offset().top - 140);
+        $('html, body').stop(true).animate({ scrollTop: targetTop }, 400);
+    };
 
     $('.type_prise_en_charge').click (function(){
         if(($('.type_prise_en_charge').is(':checked'))&&($('#hospitalisation').is(':checked')))
@@ -1499,7 +2097,7 @@
         var contact_patient = $('#contact_patient').val();
         if(contact_patient.length == 10)
         {
-            $('html, body').animate({ scrollTop: $('.class_slide_nature').position().top }, 500);
+            window.scrollToHospitalCareStep('.class_slide_nature');
         }
     }
 
@@ -1508,7 +2106,7 @@
         var contact_patient = $('#contact_patient').val();
         if(contact_patient.length == 10)
         {
-            $('html, body').animate({ scrollTop: $('.class_slide_nature').position().top }, 500);
+            window.scrollToHospitalCareStep('.class_slide_nature');
         }
     }
 

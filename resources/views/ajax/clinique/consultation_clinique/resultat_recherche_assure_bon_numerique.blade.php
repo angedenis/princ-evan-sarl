@@ -1857,20 +1857,418 @@
         .consultation-result .patient-detail-value { text-align: left; }
     }
 
+    .consultation-result {
+        --consultation-ink: #1b3555;
+        --consultation-muted: #61758f;
+        --consultation-accent: #2563eb;
+        --consultation-accent-dark: #1d4ed8;
+        --consultation-accent-soft: #eff6ff;
+        --consultation-line: #dce7f7;
+    }
+
+    .consultation-result-topbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        margin-bottom: 16px;
+        padding: 25px 30px;
+        border: 0;
+        border-radius: 10px 24px 10px 24px;
+        background: linear-gradient(112deg, #173b70 0%, #1e50a5 58%, #2563eb 100%);
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.16);
+    }
+
+    .consultation-result-topbar::after {
+        top: -150px;
+        right: 12%;
+        border-color: rgba(255, 255, 255, 0.18);
+        box-shadow: 0 0 0 25px rgba(255, 255, 255, 0.04), 0 0 0 55px rgba(255, 255, 255, 0.025);
+    }
+
+    .consultation-result-kicker { color: #bfdbfe; }
+    .consultation-result-title { color: #fff; }
+    .consultation-result-description { color: rgba(255, 255, 255, 0.82); }
+
+    .consultation-result-back {
+        border-color: rgba(255, 255, 255, 0.4);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+    }
+
+    .consultation-result-back:hover,
+    .consultation-result-back:focus-visible {
+        border-color: #fff;
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+    }
+
+    .consultation-progress {
+        margin-bottom: 18px;
+        padding: 14px 18px;
+        border: 1px solid #dce7f7;
+        border-radius: 11px;
+        background: #f7faff;
+    }
+
+    .consultation-progress-list {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .consultation-progress-step {
+        display: flex;
+        min-width: 0;
+        flex: 1 1 0;
+        align-items: center;
+        gap: 9px;
+        color: #78889e;
+    }
+
+    .consultation-progress-number {
+        display: grid;
+        width: 29px;
+        height: 29px;
+        flex: 0 0 29px;
+        place-items: center;
+        border: 1px solid #cbd9ed;
+        border-radius: 8px;
+        background: #fff;
+        color: #72839a;
+        font-size: 0.68rem;
+        font-weight: 800;
+    }
+
+    .consultation-progress-step.is-complete,
+    .consultation-progress-step.is-current { color: #214b8e; }
+
+    .consultation-progress-step.is-complete .consultation-progress-number,
+    .consultation-progress-step.is-current .consultation-progress-number {
+        border-color: #2563eb;
+        background: #2563eb;
+        color: #fff;
+    }
+
+    .consultation-progress-step.is-current strong { color: #1d4ed8; }
+
+    .consultation-progress-step strong,
+    .consultation-progress-step small { display: block; }
+
+    .consultation-progress-step strong {
+        font-size: 0.73rem;
+        font-weight: 750;
+    }
+
+    .consultation-progress-step small {
+        margin-top: 2px;
+        color: #8290a4;
+        font-size: 0.64rem;
+    }
+
+    .consultation-progress-connector {
+        height: 1px;
+        flex: 0.45 1 24px;
+        background: #d2deef;
+    }
+
+    .consultation-result .patient-card {
+        grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+        border-color: #dce7f7;
+        border-radius: 14px;
+        box-shadow: 0 6px 20px rgba(30, 58, 95, 0.045);
+    }
+
+    .consultation-result .patient-card-heading {
+        border-right-color: #dce7f7;
+        background: linear-gradient(155deg, #edf4ff 0%, #f8fbff 100%);
+    }
+
+    .consultation-result .patient-card-eyebrow,
+    .consultation-result .patient-details-title,
+    .consultation-result .patient-details-title i {
+        color: #2456a6;
+    }
+
+    .consultation-result .patient-avatar,
+    .consultation-result .patient-photo-fallback {
+        background: #dbeafe;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+
+    .consultation-result .patient-photo-fallback { color: #2563eb; }
+
+    .consultation-result .patient-matricule {
+        border-color: #cbdcf5;
+        background: #fff;
+        color: #2456a6;
+    }
+
+    .consultation-result .patient-summary-icon {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .consultation-result .patient-detail-row { border-color: #e7eef8; }
+
+    .consultation-result .consultation-workspace {
+        grid-template-columns: minmax(0, 1.8fr) minmax(270px, 0.8fr);
+        gap: 16px;
+    }
+
+    .consultation-result .modern-card {
+        border-color: #dce7f7;
+        border-radius: 14px;
+        box-shadow: 0 6px 20px rgba(30, 58, 95, 0.04);
+    }
+
+    .consultation-result #tarif_applique_badge {
+        border-color: #cfe0fb;
+        background: #eff6ff;
+        color: #2456a6;
+    }
+
+    .consultation-result .section-divider {
+        border-color: #e0e9f6;
+        background: #f7faff;
+    }
+
+    .consultation-result .section-divider > i {
+        background: #e6f0ff;
+        color: #2563eb;
+    }
+
+    .consultation-result .form-section {
+        border-color: #dfe8f4;
+        border-left-color: #2563eb;
+        background: #fbfdff;
+    }
+
+    .consultation-result .form-section:hover {
+        border-color: #bfd3f2;
+        border-left-color: #1d4ed8;
+        background: #f7faff;
+    }
+
+    .consultation-result .modern-select,
+    .consultation-result .modern-input,
+    .consultation-result .select2-container--default .select2-selection--single,
+    .consultation-result .select2-container--default .select2-selection--multiple {
+        border-color: #d2deef;
+    }
+
+    .consultation-result .modern-select:focus,
+    .consultation-result .modern-input:focus,
+    .consultation-result .select2-container--focus .select2-selection--single,
+    .consultation-result .select2-container--open .select2-selection--single,
+    .consultation-result .select2-container--focus .select2-selection--multiple,
+    .consultation-result .select2-search--dropdown .select2-search__field:focus {
+        border-color: #7aa7f4;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .consultation-result .select2-container--default .select2-results__option[role="option"][aria-selected="true"] {
+        background-color: #eff6ff !important;
+        color: #1d4ed8 !important;
+    }
+
+    .consultation-result .select2-container--default .select2-results__option--highlighted:not([aria-selected="true"]),
+    .consultation-result .select2-container--default .select2-results__option--highlighted[role="option"][aria-selected="true"] {
+        background-color: #2563eb !important;
+        color: #fff !important;
+    }
+
+    .consultation-result #section_prestations .select2-container--default .select2-selection--single {
+        border-color: #cbdcf5;
+        border-left-color: #2563eb;
+        background: linear-gradient(110deg, #f3f7ff, #fff 62%);
+    }
+
+    .consultation-prestation-selection-icon,
+    .consultation-prestation-option-icon {
+        border-color: #d7e5fb;
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .consultation-prestation-option-code {
+        border-color: #d7e5fb;
+        background: #f4f8ff;
+        color: #2456a6;
+    }
+
+    .consultation-result #section_prestations .select2-dropdown {
+        border-color: #cbdcf5;
+        border-top-color: #2563eb;
+        box-shadow: 0 16px 32px rgba(30, 58, 95, 0.14);
+    }
+
+    .consultation-result #section_prestations .select2-search--dropdown {
+        border-bottom-color: #e3ebf7;
+        background: #f7faff;
+    }
+
+    .consultation-result .prestation-loading:not([hidden]) {
+        border-color: #cfe0fb;
+        background: #f3f8ff;
+        color: #315a91;
+    }
+
+    .consultation-result .prestation-loading-spinner {
+        border-color: #cfe0fb;
+        border-top-color: #2563eb;
+    }
+
+    .consultation-result .pricing-summary {
+        border-color: #cfe0fb;
+        background: linear-gradient(140deg, #f3f8ff, #fff);
+    }
+
+    .consultation-result .pricing-summary-grid > div {
+        border-color: #dce7f7;
+        background: #fff;
+    }
+
+    .consultation-result .pricing-summary-title,
+    .consultation-result .pricing-summary-value { color: #1f55a3; }
+    .consultation-result .pricing-summary-label { color: #5e7594; }
+
+    .consultation-result .btn-modern-primary {
+        border-color: #2563eb;
+        background: #2563eb;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18);
+    }
+
+    .consultation-result .btn-modern-primary:hover {
+        border-color: #1d4ed8;
+        background: #1d4ed8;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.24);
+    }
+
+    .consultation-result #cancel_consultation:hover,
+    .consultation-result #print_bon:hover {
+        border-color: #bfd3f2;
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .consultation-result .consultation-guide {
+        border-color: #dce7f7;
+        border-radius: 14px;
+        background: #f8fbff;
+        box-shadow: 0 6px 20px rgba(30, 58, 95, 0.04);
+    }
+
+    .consultation-result .consultation-guide-icon {
+        background: #e6f0ff;
+        color: #2563eb;
+    }
+
+    .consultation-result .consultation-guide-eyebrow,
+    .consultation-result .consultation-guide-note i { color: #2456a6; }
+
+    .consultation-result .consultation-guide-step:not(:last-child)::after {
+        background: #cbdcf5;
+    }
+
+    .consultation-result .consultation-guide-number {
+        border-color: #bfd3f2;
+        color: #2456a6;
+    }
+
+    .consultation-result .consultation-guide-note {
+        background: #eff6ff;
+        color: #315a91;
+    }
+
+    .consultation-flow-modal .modal-content { border-color: #dce7f7; }
+
+    .consultation-flow-modal .modal-header {
+        border-bottom-color: #e2ebf8;
+        background: #f4f8ff;
+    }
+
+    .consultation-flow-modal .modal-footer { border-top-color: #e2ebf8; }
+
+    .consultation-flow-step { color: #2563eb; }
+
+    .consultation-modal-patient,
+    .consultation-modal-prestation {
+        border-color: #dce7f7;
+        background: #f7faff;
+    }
+
+    .consultation-modal-patient-icon,
+    .consultation-modal-prestation-icon {
+        background: #e6f0ff;
+        color: #2563eb;
+    }
+
+    #consultationSummaryModal #cancel_consultation:hover {
+        border-color: #bfd3f2;
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    #consultationChangePrestation {
+        border-color: #bfd3f2;
+        color: #2456a6;
+    }
+
+    #consultationChangePrestation:hover { background: #eff6ff; }
+
+    @media (max-width: 768px) {
+        .consultation-progress-list { gap: 8px; }
+        .consultation-progress-step { gap: 6px; }
+        .consultation-progress-step small { display: none; }
+    }
+
+    @media (max-width: 575px) {
+        .consultation-progress { padding: 11px; }
+        .consultation-progress-list { align-items: flex-start; }
+        .consultation-progress-connector { margin-top: 14px; }
+        .consultation-progress-step { flex-direction: column; align-items: flex-start; }
+        .consultation-progress-step strong { font-size: 0.65rem; }
+    }
+
 </style>
 
 <div class="container-xxl flex-grow-1 container-p-y consultation-result">
     <header class="consultation-result-topbar">
         <div>
-            <div class="consultation-result-kicker">Menu clinique</div>
-            <h1 class="consultation-result-title">Demande — Consultation</h1>
-            <p class="consultation-result-description">Sélectionnez la prestation et vérifiez les informations de l’assuré avant de créer le bon.</p>
+            <div class="consultation-result-kicker">ESPACE CLINIQUE · CRÉATION DE BON</div>
+            <h1 class="consultation-result-title">Nouvelle consultation</h1>
+            <p class="consultation-result-description">Choisissez l’acte, contrôlez la couverture et préparez le bon de consultation.</p>
         </div>
         <button type="button" class="consultation-result-back" onclick="appelle_page('consultation_clinique_numerique');">
             <i class="ti ti-arrow-left" aria-hidden="true"></i>
             Changer d’assuré
         </button>
     </header>
+    <nav class="consultation-progress" aria-label="Étapes de création du bon">
+        <ol class="consultation-progress-list">
+            <li class="consultation-progress-step is-complete">
+                <span class="consultation-progress-number"><i class="ti ti-check" aria-hidden="true"></i></span>
+                <span><strong>Patient</strong><small>Identifié</small></span>
+            </li>
+            <li class="consultation-progress-connector" aria-hidden="true"></li>
+            <li class="consultation-progress-step is-current" aria-current="step">
+                <span class="consultation-progress-number">02</span>
+                <span><strong>Prestation</strong><small>À sélectionner</small></span>
+            </li>
+            <li class="consultation-progress-connector" aria-hidden="true"></li>
+            <li class="consultation-progress-step">
+                <span class="consultation-progress-number">03</span>
+                <span><strong>Montants</strong><small>À contrôler</small></span>
+            </li>
+            <li class="consultation-progress-connector" aria-hidden="true"></li>
+            <li class="consultation-progress-step">
+                <span class="consultation-progress-number">04</span>
+                <span><strong>Enregistrement</strong><small>Bon à créer</small></span>
+            </li>
+        </ol>
+    </nav>
     <section class="patient-card" aria-labelledby="patient-card-title">
         <div class="patient-card-heading">
             <span class="patient-card-eyebrow">Fiche de l’assuré</span>

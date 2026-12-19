@@ -1,7 +1,5 @@
 /**
- * Styles globaux pour les effets des modals
- * - Overlay avec effet flou
- * - Spinner de chargement
+ * Styles globaux pour les modals, les notifications et les spinners.
  */
 
 /* Overlay flou pour les modals */
@@ -69,38 +67,46 @@
 }
 
 .swal2-popup.swal2-toast {
-    --app-toast-accent: #d71920;
+    --app-toast-accent: #2563eb;
     display: grid !important;
-    width: 360px !important;
+    width: 420px !important;
     max-width: calc(100vw - 24px) !important;
-    grid-template-columns: minmax(0, 1fr) 24px !important;
-    grid-template-rows: auto auto auto auto auto 3px;
-    row-gap: 7px;
-    column-gap: 10px;
-    padding: 16px 19px 18px !important;
+    min-height: 84px;
+    box-sizing: border-box;
+    grid-template-columns: 42px minmax(0, 1fr) 24px !important;
+    grid-template-rows: auto auto auto auto 3px;
+    align-items: center;
+    row-gap: 4px;
+    column-gap: 12px;
+    padding: 13px 15px 17px !important;
     overflow: hidden;
-    border: 1px solid #e5e8ed !important;
-    border-top: 4px solid var(--app-toast-accent) !important;
-    border-radius: 17px !important;
-    background: linear-gradient(145deg, #ffffff 0%, #fbfcfe 100%) !important;
-    box-shadow: 0 18px 44px rgba(27, 35, 48, 0.2) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-left: 4px solid var(--app-toast-accent) !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    box-shadow: 0 14px 36px rgba(23, 36, 59, 0.18) !important;
     color: #20232a;
     font-family: inherit;
 }
 
 .swal2-popup.swal2-toast::before {
-    grid-column: 1 !important;
+    grid-column: 2 !important;
     grid-row: 1 !important;
-    align-self: center;
+    align-self: end;
     color: var(--app-toast-accent);
     content: "NOTIFICATION";
-    font-size: 0.62rem;
-    font-weight: 850;
-    letter-spacing: 0.14em;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
 }
 
 .swal2-popup.swal2-toast.swal2-icon-success {
-    --app-toast-accent: #198754;
+    --app-toast-accent: #16a34a;
+}
+
+.swal2-popup.swal2-toast.swal2-icon-success > .swal2-icon {
+    border-color: transparent !important;
+    background: #ecfdf3 !important;
 }
 
 .swal2-popup.swal2-toast.swal2-icon-success::before {
@@ -108,7 +114,12 @@
 }
 
 .swal2-popup.swal2-toast.swal2-icon-error {
-    --app-toast-accent: #d71920;
+    --app-toast-accent: #dc2626;
+}
+
+.swal2-popup.swal2-toast.swal2-icon-error > .swal2-icon {
+    border-color: transparent !important;
+    background: #fef2f2 !important;
 }
 
 .swal2-popup.swal2-toast.swal2-icon-error::before {
@@ -116,7 +127,12 @@
 }
 
 .swal2-popup.swal2-toast.swal2-icon-warning {
-    --app-toast-accent: #d99116;
+    --app-toast-accent: #d97706;
+}
+
+.swal2-popup.swal2-toast.swal2-icon-warning > .swal2-icon {
+    border-color: transparent !important;
+    background: #fffbeb !important;
 }
 
 .swal2-popup.swal2-toast.swal2-icon-warning::before {
@@ -124,7 +140,12 @@
 }
 
 .swal2-popup.swal2-toast.swal2-icon-info {
-    --app-toast-accent: #137c9b;
+    --app-toast-accent: #0284c7;
+}
+
+.swal2-popup.swal2-toast.swal2-icon-info > .swal2-icon {
+    border-color: transparent !important;
+    background: #eff6ff !important;
 }
 
 .swal2-popup.swal2-toast.swal2-icon-info::before {
@@ -132,7 +153,12 @@
 }
 
 .swal2-popup.swal2-toast.swal2-icon-question {
-    --app-toast-accent: #596579;
+    --app-toast-accent: #64748b;
+}
+
+.swal2-popup.swal2-toast.swal2-icon-question > .swal2-icon {
+    border-color: transparent !important;
+    background: #f1f5f9 !important;
 }
 
 .swal2-popup.swal2-toast.swal2-icon-question::before {
@@ -140,23 +166,24 @@
 }
 
 .swal2-popup.swal2-toast > .swal2-icon {
-    grid-column: 1 / 3 !important;
-    grid-row: 2 !important;
-    justify-self: start;
-    width: 36px !important;
-    height: 36px !important;
-    margin: 3px 0 0 !important;
+    grid-column: 1 !important;
+    grid-row: 1 / 4 !important;
+    justify-self: center;
+    width: 38px !important;
+    height: 38px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
 }
 
 .swal2-popup.swal2-toast > .swal2-title {
-    grid-column: 1 / 3 !important;
-    grid-row: 3 !important;
+    grid-column: 2 !important;
+    grid-row: 2 !important;
     margin: 0 !important;
     padding: 0 !important;
-    color: #20232a !important;
-    font-size: 0.98rem !important;
-    font-weight: 800 !important;
-    line-height: 1.4 !important;
+    color: #17243b !important;
+    font-size: 0.9rem !important;
+    font-weight: 750 !important;
+    line-height: 1.45 !important;
     text-align: left !important;
 }
 
@@ -172,40 +199,40 @@
 }
 
 .swal2-popup.swal2-toast > .swal2-html-container {
-    grid-column: 1 / 3 !important;
-    grid-row: 4 !important;
+    grid-column: 2 !important;
+    grid-row: 3 !important;
     margin: 0 !important;
     padding: 0 !important;
-    color: #707987 !important;
-    font-size: 0.78rem !important;
+    color: #64748b !important;
+    font-size: 0.76rem !important;
     line-height: 1.45 !important;
     text-align: left !important;
 }
 
 .swal2-popup.swal2-toast > .swal2-close {
-    grid-column: 2 !important;
+    grid-column: 3 !important;
     grid-row: 1 !important;
     align-self: center;
     justify-self: end;
     width: 24px;
     height: 24px;
     margin: 0;
-    color: #7a8492;
+    color: #64748b;
     font-size: 1.2rem;
 }
 
 .swal2-popup.swal2-toast > .swal2-actions {
-    grid-column: 1 / 3 !important;
-    grid-row: 5 !important;
+    grid-column: 2 / 4 !important;
+    grid-row: 4 !important;
     justify-content: flex-start;
-    margin: 2px 0 0 !important;
+    margin: 4px 0 0 !important;
 }
 
 .swal2-popup.swal2-toast .swal2-confirm {
-    padding: 7px 12px !important;
-    border-radius: 8px !important;
+    padding: 6px 11px !important;
+    border-radius: 7px !important;
     background: var(--app-toast-accent) !important;
-    font-size: 0.77rem !important;
+    font-size: 0.74rem !important;
     font-weight: 700 !important;
 }
 
@@ -214,8 +241,8 @@
     right: 0;
     bottom: 0;
     left: 0;
-    grid-column: 1 / 3 !important;
-    grid-row: 6 !important;
+    grid-column: 1 / 4 !important;
+    grid-row: 5 !important;
     height: 3px;
     background: transparent;
 }
@@ -225,7 +252,7 @@
 }
 
 .swal2-popup.swal2-toast.swal2-show {
-    animation: global-toast-enter 0.22s ease-out both;
+    animation: global-toast-enter 0.2s ease-out both;
 }
 
 .swal2-popup.swal2-toast.swal2-hide {
@@ -233,21 +260,21 @@
 }
 
 @keyframes global-toast-enter {
-    from { transform: translateY(-8px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from { transform: translateX(12px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
 }
 
 @keyframes global-toast-leave {
-    to { transform: translateY(-5px); opacity: 0; }
+    to { transform: translateX(8px); opacity: 0; }
 }
 
 @media (max-width: 480px) {
     .swal2-popup.swal2-toast {
         width: calc(100vw - 24px) !important;
-        grid-template-columns: minmax(0, 1fr) 22px !important;
-        row-gap: 7px;
-        column-gap: 8px;
-        padding: 14px 15px 17px !important;
+        grid-template-columns: 38px minmax(0, 1fr) 22px !important;
+        row-gap: 4px;
+        column-gap: 9px;
+        padding: 12px 12px 16px !important;
     }
 
     .swal2-popup.swal2-toast > .swal2-icon {

@@ -3,7 +3,7 @@
         <table class="report-header" width="100%">
             <tr>
                 <td class="header-logo">
-                    <img class="logo" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                    <img class="logo" src="{{ asset('thm/img/logoweb.png') }}">
                 </td>
                 <td class="header-title">
                     <div class="title">Etat des cartes editees</div>
@@ -47,7 +47,7 @@
     <table class="report-header" width="100%">
         <tr>
             <td valign="top">
-                <img class="logo" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img class="logo" src="{{ asset('thm/img/logoweb.png') }}">
             </td>
         </tr>
         <tr>

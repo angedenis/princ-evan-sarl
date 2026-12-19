@@ -243,6 +243,28 @@
         margin: 0;
         padding: 0.85rem 1rem;
     }
+    .invoice-bon-detache td {
+        background: #f6f7f9;
+    }
+    .invoice-bon-detache .invoice-bon-number,
+    .invoice-bon-detache .invoice-amount,
+    .invoice-bon-detache .invoice-assure-name,
+    .invoice-bon-detache .invoice-bon-date {
+        opacity: .5;
+        text-decoration: line-through;
+    }
+    .invoice-detache-badge {
+        display: none;
+        margin-top: 4px;
+        font-size: 8.5pt;
+        color: #8a5a00;
+        background: #fff3d6;
+        border-radius: 6px;
+        padding: 2px 8px;
+    }
+    .invoice-bon-detache .invoice-detache-badge {
+        display: inline-block;
+    }
     .invoice-validated-badge {
         display: inline-flex;
         align-items: center;
@@ -282,6 +304,38 @@
         border: 1px solid #d1e2ed;
         background: #eaf3f8;
         color: #245c7e;
+    }
+    /* Détacher / rattacher un bon : même gabarit que les autres actions de la ligne */
+    .invoice-row-actions .bouton-detacher-bon {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.35rem 0.55rem;
+        border: 1px solid #f1dfbf;
+        border-radius: 6px;
+        background: #fffaf0;
+        color: #775a2c;
+        font-size: 0.7rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+    .invoice-row-actions .bouton-detacher-bon:hover,
+    .invoice-row-actions .bouton-detacher-bon:focus {
+        border-color: #775a2c;
+        background: #775a2c;
+        color: #fff;
+    }
+    .invoice-bon-detache .invoice-row-actions .bouton-detacher-bon {
+        border-color: #d2e7dc;
+        background: #f2faf5;
+        color: #315d47;
+    }
+    .invoice-bon-detache .invoice-row-actions .bouton-detacher-bon:hover,
+    .invoice-bon-detache .invoice-row-actions .bouton-detacher-bon:focus {
+        border-color: #315d47;
+        background: #315d47;
+        color: #fff;
     }
     .invoice-empty-row td {
         padding: 2rem 1rem !important;
@@ -550,6 +604,8 @@
         if (!isset($un_bon_sans_montant)) { $un_bon_sans_montant = 'non'; }
         if (!isset($total_cumul)) { $total_cumul = 0; }
         if (!isset($nomcli1)) { $nomcli1 = ''; }
+        // Cliniques, hôpitaux et cabinets dentaires : un bon peut être détaché de la facture en cours pour une facturation ultérieure
+        $detachement_possible = in_array((string) ($profil_facturation ?? ''), ['13', '14', '17'], true);
     @endphp
     @php
         $__hasRows = false;
@@ -561,6 +617,27 @@
             }
         }
     @endphp
+    @if(isset($factures_deposees) && count($factures_deposees) > 0)
+    <div class="invoice-notice invoice-notice-info" role="status">
+        <i class="ti ti-file-invoice" aria-hidden="true"></i>
+        <div>
+            <strong>Facture{{ count($factures_deposees) > 1 ? 's' : '' }} déjà déposée{{ count($factures_deposees) > 1 ? 's' : '' }} pour cette période</strong>
+            @foreach($factures_deposees as $facture_deposee)
+            <p class="mb-1">
+                N° {{ $facture_deposee->refact }} du {{ date_fr(substr((string) $facture_deposee->datfact, 0, 10)) }}
+                · {{ $facture_deposee->nb_bons }} bon{{ $facture_deposee->nb_bons > 1 ? 's' : '' }}
+                · {{ number_format($facture_deposee->montant_reclame ?? 0, 0, ',', '.') }} F.CFA
+                <a href="{{ url('facturation/bordereau/pdf/facture/'.$facture_deposee->id) }}" target="_blank" rel="noopener" class="ms-2">
+                    <i class="ti ti-printer" aria-hidden="true"></i> Bordereau
+                </a>
+            </p>
+            @endforeach
+            @if($__hasRows)
+            <p class="mb-0">Les bons ci-dessous n'ont pas encore été facturés.</p>
+            @endif
+        </div>
+    </div>
+    @endif
     @if($__hasRows)
     <div class="invoice-table-panel">
         <div class="invoice-table-toolbar">
@@ -629,9 +706,28 @@
                         @endif
                         @php
                             $date_jour = date('Y-m-d');
+                            $source_bon = $value->source ?? '';
                             $radical = \App\Support\RequestNumber::radicalFromNumber($value->numbon);
                             $partie_numerique = \App\Support\RequestNumber::isRequestNumber($value->numbon);
-                            if($partie_numerique)
+                            if($source_bon === 'bondanalyse' || $source_bon === 'prischar')
+                            {
+                                $table_annule_reporte = $source_bon;
+                                $champ_numbon = $source_bon === 'bondanalyse' ? 'numbonanal' : 'numpch';
+                                $champ_daterattrapage = 'daterattrapage';
+                                $champ_annule = 'annule';
+                                $champ_date_annule = 'date_annule';
+                                $champ_user_annule = 'user_annule';
+                                $champ_motif_annule = 'motif_annule';
+                            }elseif($source_bon === 'bon' || $source_bon === 'medicservis')
+                            {
+                                $table_annule_reporte = $source_bon;
+                                $champ_numbon = 'numbon';
+                                $champ_daterattrapage = '';
+                                $champ_annule = 'annule';
+                                $champ_date_annule = 'dateannule';
+                                $champ_user_annule = 'userannule';
+                                $champ_motif_annule = $source_bon === 'bon' ? 'motif_annulation' : '';
+                            }elseif($partie_numerique)
                             {
                                 if(($radical == 'ANA')||($radical == 'RAD'))
                                 {
@@ -675,9 +771,14 @@
                                 }
                             }
                         @endphp
-                        <tr>
+                        <tr class="invoice-bon-row" data-bon-source="{{ $source_bon }}" data-bon-numbon="{{ $value->numbon }}" data-bon-montant="{{ (float) ($value->montant ?? 0) }}">
                             <td>
                                 <div class="invoice-row-actions">
+                                    @if($detachement_possible)
+                                    <button onclick="basculer_detachement_bon(this);" title="Retirer le bon N° {{$value->numbon}} de cette facture : il restera disponible pour une facturation ultérieure" type="button" class="btn btn-sm btn-outline-secondary bouton-detacher-bon">
+                                        <i class="ti ti-unlink" aria-hidden="true"></i> <span>Détacher</span>
+                                    </button>
+                                    @endif
                                     <button onclick="supprimer_bon_facturation_mensuelle('{{$table_annule_reporte}}', '{{$champ_numbon}}', '{{$champ_annule}}', '{{$champ_date_annule}}', '{{$champ_user_annule}}', '{{$champ_motif_annule}}', '{{$value->numbon}}');" title="Supprimer le bon N° {{$value->numbon}}" aria-label="Supprimer le bon {{$value->numbon}}" type="button" class="btn btn-sm btn-youtube">
                                         <i class="ti ti-trash" aria-hidden="true"></i> Supprimer
                                     </button>
@@ -693,7 +794,10 @@
                                     @endif
                                 </div>
                             </td>
-                            <td><span class="invoice-bon-number">{{$value->numbon}}</span></td>
+                            <td>
+                                <span class="invoice-bon-number">{{$value->numbon}}</span>
+                                <span class="invoice-detache-badge">Détaché · facturation ultérieure</span>
+                            </td>
                             <td><span class="invoice-amount">{{number_format($value->montant ?? "0", 0, ',', '.')}} F.CFA</span></td>
                             <td>
                                 <span class="invoice-assure-code">{{$value->matricule}}</span>
@@ -731,17 +835,15 @@
         <strong class="invoice-total-value">{{number_format($total_cumul ?? "0", 0, ',', '.')}} F.CFA</strong>
     </div>
     @endif
-    @if($un_bon_sans_montant == 'oui')
-    <div class="invoice-notice invoice-notice-warning" role="alert">
-        <i class="ti ti-alert-triangle" aria-hidden="true"></i>
-        <div>
-            <strong>Des montants sont manquants</strong>
-            <p>Renseignez le montant des bons concernés avant de valider la facture.</p>
-            <p>Besoin d’aide ? Contactez SOGEMAD au 27 20 22 09 71, 01 53 43 44 45 ou 07 57 35 95 19.</p>
+    @if(isset($facture_validee) && $facture_validee == true && empty($id_facture))
+        <div class="invoice-notice invoice-notice-info" role="status">
+            <i class="ti ti-circle-check" aria-hidden="true"></i>
+            <div>
+                <strong>Tous les bons de cette période ont été facturés</strong>
+                <p>Utilisez les liens « Bordereau » ci-dessus pour réimprimer.</p>
+            </div>
         </div>
-    </div>
-    @else
-    @if(isset($facture_validee) && $facture_validee == true)
+    @elseif(isset($facture_validee) && $facture_validee == true)
         <div class="invoice-notice invoice-notice-info" role="status">
             <i class="ti ti-circle-check" aria-hidden="true"></i>
             <div>
@@ -769,6 +871,18 @@
             </button>
         </div>
     @else
+        {{-- Montants manquants : la validation est bloquée tant qu'un bon à 0 reste rattaché
+             (en clinique/hôpital, détacher ces bons débloque la validation) --}}
+        <div id="avertissement_montants_manquants" class="invoice-notice invoice-notice-warning" role="alert" @if($un_bon_sans_montant != 'oui') style="display:none" @endif>
+            <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+            <div>
+                <strong>Des montants sont manquants</strong>
+                <p>Renseignez le montant des bons concernés{{ $detachement_possible ? ' ou détachez-les pour une facturation ultérieure' : '' }} avant de valider la facture.</p>
+                <p>Besoin d’aide ? Contactez SOGEMAD au 27 20 22 09 71, 01 53 43 44 45 ou 07 57 35 95 19.</p>
+            </div>
+        </div>
+        @if($un_bon_sans_montant != 'oui' || $detachement_possible)
+        <div id="bloc_validation_facture" @if($un_bon_sans_montant == 'oui') style="display:none" @endif>
         <div class="invoice-notice invoice-notice-success" role="note">
             <i class="ti ti-info-circle" aria-hidden="true"></i>
             <div>
@@ -795,14 +909,15 @@
                         <i class="ti ti-x" aria-hidden="true"></i>
                         Annuler
                     </button> --}}
-                    <button onclick="valider_imprimer_facture_mensuelle('{{round($total_cumul, 0, PHP_ROUND_HALF_UP)}}');" type="button" class="modern-facture-btn">
+                    <button id="bouton_valider_facture" data-total="{{round($total_cumul, 0, PHP_ROUND_HALF_UP)}}" onclick="valider_imprimer_facture_mensuelle(this.getAttribute('data-total'));" type="button" class="modern-facture-btn">
                         <i class="ti ti-printer" aria-hidden="true"></i>
                         Valider et imprimer
                     </button>
                 </div>
             </div>
         </div>
-    @endif
+        </div>
+        @endif
     @endif
 </div>
 </div>
@@ -919,6 +1034,54 @@
         });
     });
 
+    // Détacher / rattacher un bon : il n'est pas annulé, il est seulement exclu de la facture en cours
+    function basculer_detachement_bon(bouton) {
+        var $ligne = $(bouton).closest('tr.invoice-bon-row');
+        var detache = !$ligne.hasClass('invoice-bon-detache');
+        $ligne.toggleClass('invoice-bon-detache', detache);
+        $(bouton).find('span').text(detache ? 'Rattacher' : 'Détacher');
+        $(bouton).find('i').attr('class', detache ? 'ti ti-link' : 'ti ti-unlink');
+        recalculer_totaux_facture();
+    }
+
+    function formater_montant_facture(montant) {
+        return Math.round(montant).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' F.CFA';
+    }
+
+    function recalculer_totaux_facture() {
+        var total = 0, sous_total = 0, nb_rattaches = 0, nb_detaches = 0, montant_manquant = false;
+
+        $('#tableau tbody tr').each(function() {
+            var $ligne = $(this);
+            if ($ligne.hasClass('invoice-client-heading')) {
+                sous_total = 0;
+            } else if ($ligne.hasClass('invoice-bon-row')) {
+                if ($ligne.hasClass('invoice-bon-detache')) {
+                    nb_detaches++;
+                    return;
+                }
+                var montant = parseFloat($ligne.attr('data-bon-montant')) || 0;
+                sous_total += montant;
+                total += montant;
+                nb_rattaches++;
+                if (montant <= 0) { montant_manquant = true; }
+            } else if ($ligne.hasClass('invoice-client-subtotal')) {
+                $ligne.find('.invoice-client-subtotal-content strong').text(formater_montant_facture(sous_total));
+            }
+        });
+
+        total = Math.round(total);
+        $('.invoice-total-value').text(formater_montant_facture(total));
+        $('#montant_facture_presta').val(total);
+        $('#bouton_valider_facture').attr('data-total', total);
+        $('.invoice-table-description').text(
+            nb_rattaches + ' bon' + (nb_rattaches > 1 ? 's' : '') + ' à facturer'
+            + (nb_detaches > 0 ? ' · ' + nb_detaches + ' détaché' + (nb_detaches > 1 ? 's' : '') + ' pour plus tard' : '')
+        );
+        $('#avertissement_montants_manquants').toggle(montant_manquant);
+        $('#bloc_validation_facture').toggle(!montant_manquant);
+    }
+
     // Clic sur "Réimprimer le bordereau" => coller automatiquement le numrecep dans le champ
     function reimprimer_bordereau_facture(id_facture) {
         // Tente d'extraire le numrecep depuis la fin de l'URL '/facturation/bordereau/pdf/...'
@@ -980,3 +1143,5 @@
         }
     }
 </script>
+
+@include('ajax.facturation_mensuelle._script_validation_facture')

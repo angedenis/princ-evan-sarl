@@ -106,7 +106,7 @@
 
 <div class="code-container">
   <div class="code-header">
-    <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+    <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
     <div></div>
   </div>
   <div class="code-title">CODE DE VALIDATION DE L’ATTESTATION DE PRISE EN CHARGE</div>
@@ -129,7 +129,7 @@
   <hr class="code-divider">
 
   <div class="code-header">
-    <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+    <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
     <div></div>
   </div>
   <div class="code-title">CODE DE VALIDATION DE L’ATTESTATION DE PRISE EN CHARGE</div>

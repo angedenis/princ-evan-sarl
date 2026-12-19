@@ -28,6 +28,12 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ContactMail;
 use App\Services\EtatClient;
+use App\Services\ErreurFacturation;
+use App\Services\FacturationPrestataire;
+use App\Services\TraitementFacturesSinistre;
+use App\Services\ReglementFactures;
+use App\Services\QuittanceReglement;
+use App\Services\RemboursementIndividuel;
 use Mockery\Generator\StringManipulation\Pass\Pass;
 use Spatie\Browsershot\Browsershot;
 
@@ -926,7 +932,9 @@ class dashboard extends Controller
             break;
             case "visualisation":
                 $page_data['bandeau'] = "Visualisation des demandes";
-                return view('ajax/formulaires_universels/visualisation', $page_data);
+                $page_data['status'] = "toutes_demandes";
+                $page_data['class'] = "primary";
+                return view('ajax/visualisation/form', $page_data);
             break;
             case "information_bon":
                 Log::info('📋 [appelle_page] CASE information_bon exécuté');
@@ -936,7 +944,12 @@ class dashboard extends Controller
             break;
             case "tableau_bord":
                 $page_data['bandeau'] = "Tableau de bord";
-                $cacheKey = "appelle_page:tableau_bord:".$codpresta;
+                $dashboardProfile = (string) (session()->get('userdata')['user_profil'] ?? '');
+                $dashboardProviderCode = (string) ($codpresta ?? '');
+                if (in_array($dashboardProfile, ['12', '13', '14', '16', '17'], true)) {
+                    $page_data['dashboardRequests'] = $this->getDashboardRequestOverview($dashboardProviderCode);
+                }
+                $cacheKey = "appelle_page:tableau_bord:".$dashboardProfile.":".$dashboardProviderCode;
                 $html = Cache::remember($cacheKey, 30, function() use ($page_data) {
                     return view('ajax/formulaires_universels/tableau_bord', $page_data)->render();
                 });
@@ -1349,6 +1362,7 @@ class dashboard extends Controller
                 $page_data['bandeau'] = "Modifier un bon";
                 $page_data['donnees_presta'] = $all_model->get_table('presta');
                 $page_data['rattrapageDeBon'] = 'non';
+                $page_data['numero_bon_modification'] = $id;
                 return view('ajax/pharmacie/modifier_bon/form', $page_data);
             break;
             case "rattrapage_bon":
@@ -1700,17 +1714,8 @@ class dashboard extends Controller
                 return view('ajax/_siege/service_production/factures_societes/form_point_facture_societe_privee', $page_data);
             break;
             case "encaissements":
-                $page_data['bandeau'] = "Effectuer une opération de caisse";
-                $page_data['infos_ouverture_fermeture_caisse'] = $all_model->get_table_where('caisse', 'datecaisse', date('Y-m-d'));
-                $page_data['operations'] = $all_model->get_table('operations');
-                $page_data['typencais'] = $all_model->get_table('typencais');
-                $page_data['branche'] = $all_model->get_table('branche');
-                $page_data['client'] = $all_model->get_table('client');
-                $page_data['sousclients'] = $all_model->get_table('sousclients');
-                $page_data['banque'] = $all_model->get_table('banque');
-                $page_data['numero_operation'] = $background;
-                Session::forget('encaissement_temp');
-                return view('ajax/_siege/service_comptabilite/encaissement/form_encaissement', $page_data);
+                // Caisse sans ouverture ni fermeture : entrées, sorties, journal, fonds maladie
+                return app(\App\Http\Controllers\CaisseController::class)->page('Gestion Caisse', (string) $background);
             break;
             case "edition_etats_comptabilite":
                 $page_data['bandeau'] = "Editer des états de la comptabilité";
@@ -1756,7 +1761,7 @@ class dashboard extends Controller
             break;
             case "reglement_facture":
                 $page_data['bandeau'] = "Effectuer un règlement de factures d'un prestataire";
-                $page_data['presta'] = $all_model->get_table('presta');
+                $page_data['presta'] = DB::table('presta')->where('codpresta', '!=', RemboursementIndividuel::CODPRESTA)->get() /* SINDIV : page Remboursement individuel */;
                 $page_data['compagnie'] = $all_model->get_table('compagnie');
                 return view('ajax/_siege/service_reglement/reglement_facture/form', $page_data);
             break;
@@ -1792,12 +1797,15 @@ class dashboard extends Controller
             break;
             case "saisie_des_factures_manuelles":
                 $page_data['bandeau'] = "Réception et saisie des factures manuelles";
-                $page_data['presta'] = $all_model->get_table('presta');
+                $page_data['presta'] = DB::table('presta')->where('codpresta', '!=', RemboursementIndividuel::CODPRESTA)->get() /* SINDIV : page Remboursement individuel */;
                 return view('ajax/_siege/service_sinistre/factures_manuelles/form', $page_data);
+            break;
+            case "remboursement_individuel":
+                return (new RemboursementIndividuelController())->page("Remboursement individuel");
             break;
             case "saisie_des_bons":
                 $page_data['bandeau'] = "Saisie et modification des bons";
-                $page_data['presta'] = $all_model->get_table('presta');
+                $page_data['presta'] = DB::table('presta')->where('codpresta', '!=', RemboursementIndividuel::CODPRESTA)->get() /* SINDIV : page Remboursement individuel */;
                 return view('ajax/_siege/service_sinistre/saisir_bon/form', $page_data);
             break;
             case "cheques_reedites":
@@ -1819,6 +1827,7 @@ class dashboard extends Controller
             break;
             case "bordereau_de_paie":
                 $page_data['bandeau'] = "Imprimer le bordeareau de paie";
+                $page_data['presta'] = DB::table('presta')->where('codpresta', '!=', RemboursementIndividuel::CODPRESTA)->orderBy('nompresta')->get(['codpresta', 'nompresta']);
                 return view('ajax/_siege/service_sinistre/edition_bordereau_paie/form', $page_data);
             break;
             case "remise_cartes":
@@ -2231,6 +2240,12 @@ class dashboard extends Controller
 
         # CHARGEMENT DE LA VUE
         $page_data['sinistres'] = $sinistres = $all_model->get_reception_factures_systeme($numregle);
+
+        # FACTURES DU PORTAIL : EN-TETE DE FACTURE, BONS FACTURES ET STATUT PAR LIGNE
+        $traitement = new TraitementFacturesSinistre();
+        $page_data['nouveau_circuit'] = $traitement->est_nouveau_circuit($numregle);
+        $page_data['lignes_portail'] = $page_data['nouveau_circuit'] ? $traitement->lignes_du_reglement($numregle)->keyBy('numrecep') : collect();
+
         if(count($sinistres) > 0)
         {
             # SERIALISATION DES DONNEES DE SINISTRE ET MISE EN SESSION
@@ -2238,7 +2253,10 @@ class dashboard extends Controller
 
             $page_data['codpresta'] = $page_data['sinistres'][0]->codpresta;
             $page_data['medecins'] = $all_model->get_table_where('medecin','codpresta','1');
-            if($page_data['sinistres'][0]->traite == 1 )
+            $deja_traite = $page_data['nouveau_circuit']
+                ? collect($sinistres)->every(fn ($s) => (int) $s->traite === 1)   // portail : toutes les lignes
+                : $page_data['sinistres'][0]->traite == 1;                        // ancien circuit : inchangé
+            if($deja_traite)
             {
                 return 'traite';
             }else{
@@ -2252,6 +2270,9 @@ class dashboard extends Controller
     public function commencer_saisie_factures_manuelles(Request $req)
     {
         $all_model = new All_model();
+        if (trim((string) $req->input('codpresta')) === RemboursementIndividuel::CODPRESTA) {
+            return '<input type="hidden" id="status" value="erreur"><input type="hidden" id="message" value="Les remboursements individuels se traitent dans la page « Remboursement individuel ».">';
+        }
         $codpresta = $req->input('codpresta') ?? "";
 
         # CHARGEMENT DE LA VUE
@@ -2285,13 +2306,30 @@ class dashboard extends Controller
         $numregle = $req->input('numregle');
         $codpresta = $req->input('codpresta');
 
+        # FACTURES DU PORTAIL : SEULS LES BONS FACTURES SONT RECOPIES DANS LE DECOMPTE
+        $traitement = new TraitementFacturesSinistre();
+        if ($traitement->est_nouveau_circuit((string) $numregle)) {
+            try {
+                $traitement->receptionner(
+                    (string) $numregle,
+                    (string) $req->input('datedep', ''),
+                    (int) $req->input('codmed', 0),
+                    $req->input('observation'),
+                    (string) (session()->get('userdata')['user_name'] ?? '')
+                );
+            } catch (ErreurFacturation $erreur) {
+                return response()->json(['status' => 'error', 'message' => $erreur->getMessage()], $erreur->statut());
+            }
+            return "ok";
+        }
+
         $coup = substr(trim($codpresta), -1);
 		if (($coup=='P')||($coup=='p')){$centre='PHARMACIE';}else{$centre='AUTRES';}
         $datedep = ($req->input('datedep') ?? "2023-11-28");
         $codmed = $req->input('codmed') ?? 0;
         $result = $all_model->get_reception_factures_systeme($numregle);
-        
-        $dateDuJour = date('Y-m-d');
+
+                $dateDuJour = date('Y-m-d');
 
         foreach ($result as $value)
         {
@@ -2303,7 +2341,7 @@ class dashboard extends Controller
                 ], 422);
             }
         }
-DB::enableQueryLog();
+
         switch ($centre)
         {
             case 'PHARMACIE':
@@ -2328,10 +2366,8 @@ DB::enableQueryLog();
                     $refact = $req->input('refact_'.$numrecep);
 
                     //MIGRATION DES BONS DE CONSULTATION DANS LA TABLE DECOMPT
-                   $all_model->saisie_des_bons_consultation($numrecep, $refact, $new_gestion);
+                    $all_model->saisie_des_bons_consultation($numrecep, $refact, $new_gestion);
 
-                   
-                   
                     //MIGRATION DES BONS DE D'ANALYSE DANS LA TABLE DECOMPT
                     $all_model->saisie_des_bons_analyses($numrecep, $refact);
 
@@ -2352,9 +2388,28 @@ DB::enableQueryLog();
         return "ok";
     }
 
+    /** Facture du portail dont le dossier papier est incomplet : elle reste en attente, rien n'est saisi. */
+    public function signaler_pieces_manquantes_reception(Request $req)
+    {
+        try {
+            $nb = (new TraitementFacturesSinistre())->signaler_pieces_manquantes(
+                (string) $req->input('numregle', ''),
+                (string) $req->input('observation', ''),
+                (string) (session()->get('userdata')['user_name'] ?? '')
+            );
+        } catch (ErreurFacturation $erreur) {
+            return response()->json(['success' => false, 'message' => $erreur->getMessage()], $erreur->statut());
+        }
+
+        return response()->json(['success' => true, 'message' => $nb.' ligne(s) marquée(s) « pièces manquantes ». La facture reste en attente de réception.']);
+    }
+
     public function traiter_reception_factures_manuelles(Request $req)
     {
         $all_model = new All_model();
+        if (trim((string) $req->input('codpresta')) === RemboursementIndividuel::CODPRESTA) {
+            return '<input type="hidden" id="status" value="erreur"><input type="hidden" id="message" value="Les remboursements individuels se traitent dans la page « Remboursement individuel ».">';
+        }
         $codpresta = $req->input('codpresta');
         $typfact = $req->input('typfact');
         $periode = $req->input('periodconso');
@@ -2431,6 +2486,9 @@ DB::enableQueryLog();
     public function liste_des_sinistres_du_prestataire(Request $req)
     {
         $all_model = new All_model();
+        if (trim((string) $req->input('codpresta')) === RemboursementIndividuel::CODPRESTA) {
+            return '<input type="hidden" id="status" value="erreur"><input type="hidden" id="message" value="Les remboursements individuels se traitent dans la page « Remboursement individuel ».">';
+        }
         $page_data['codpresta'] = $codpresta = $req->input('codpresta') ?? "";
         $page_data['mode'] = "INSERTION";
         $page_data['codgarans'] = '';
@@ -2474,6 +2532,9 @@ DB::enableQueryLog();
     public function affichage_du_sinistre(Request $req)
     {
         $all_model = new All_model();
+        if (trim((string) $req->input('codpresta')) === RemboursementIndividuel::CODPRESTA) {
+            return '<input type="hidden" id="status" value="erreur"><input type="hidden" id="message" value="Les remboursements individuels se traitent dans la page « Remboursement individuel ».">';
+        }
 
         $page_data['codpresta'] = $codpresta = $req->input('codpresta') ?? "";
         $page_data['num_sinistre'] = $num_sinistre = $req->input('num_sinistre') ?? "";
@@ -2581,6 +2642,9 @@ DB::enableQueryLog();
     public function enregistre_bon_manuel(Request $req)
     {
         $all_model = new All_model();
+        if (trim((string) $req->input('codpresta')) === RemboursementIndividuel::CODPRESTA) {
+            return '<input type="hidden" id="status_enreg_decompt" value="erreur"><input type="hidden" id="message" value="Les remboursements individuels se traitent dans la page « Remboursement individuel ».">';
+        }
         $matricule = $req->input('matricule');
 		$refact = $req->input('refact');
 		$typebon = $req->input('typebon');
@@ -4314,9 +4378,264 @@ DB::enableQueryLog();
         $affichage_par = $req->input('affichage_par') ?? "";
         $type_selectionnee = $req->input('type_selectionnee') ?? "";
         $decoup = explode('|', $type_selectionnee);
-        $page_data['type_affichage'] = $type_affichage = $decoup[0];
-        $table = $decoup[1];
-        $userCodpresta = session()->get('userdata')['user_codpresta'] ?? 1;
+        $page_data['type_affichage'] = $type_affichage = $decoup[0] ?? '';
+        $table = $decoup[1] ?? '';
+        $userData = session()->get('userdata', []);
+        $userCodpresta = $userData['user_codpresta'] ?? 1;
+
+        if ($status === 'toutes_demandes') {
+            $userProfile = isset($userData['user_profil']) ? (int) $userData['user_profil'] : null;
+            $includeGeneral = $userProfile !== null && $userProfile < 16;
+            $includeDental = $userProfile !== null && ($userProfile === 17 || $userProfile < 16);
+            $includeOptique = $userProfile !== null && ($userProfile === 16 || $userCodpresta == 1);
+            $validated = $req->validate([
+                'date_debut' => ['required', 'date_format:Y-m-d'],
+                'date_fin' => ['required', 'date_format:Y-m-d', 'after_or_equal:date_debut'],
+            ]);
+
+            $dateDebut = $validated['date_debut'];
+            $dateFinExclusive = (new \DateTimeImmutable($validated['date_fin']))->modify('+1 day')->format('Y-m-d');
+            $makeDateFilters = function (string $prestaColumn, string $dateColumn) use ($userCodpresta, $dateDebut, $dateFinExclusive) {
+                $prestaFilter = '';
+                $bindings = ['date_debut' => $dateDebut, 'date_fin' => $dateFinExclusive];
+                if ($userCodpresta != 1) {
+                    $prestaFilter = " AND {$prestaColumn} = :codpresta ";
+                    $bindings['codpresta'] = $userCodpresta;
+                }
+
+                return [$prestaFilter, " AND {$dateColumn} >= :date_debut AND {$dateColumn} < :date_fin ", $bindings];
+            };
+
+            $statusLabels = [
+                'accordee' => 'Accordée',
+                'refusee' => 'Refusée',
+                'en_attente' => 'En attente',
+            ];
+            $categoryLabels = [
+                'hospit_maternite' => 'Hospitalisation / maternité',
+                'analyse_radio' => 'Analyse / radiologie',
+                'soins_dentaires' => 'Soins dentaires',
+                'optique' => 'Optique',
+            ];
+            $allowedCategories = [];
+            if ($includeGeneral) {
+                $allowedCategories = array_merge($allowedCategories, ['hospit_maternite', 'analyse_radio']);
+            }
+            if ($includeDental) {
+                $allowedCategories[] = 'soins_dentaires';
+            }
+            if ($includeOptique) {
+                $allowedCategories[] = 'optique';
+            }
+            $results = collect();
+            $appendResults = function ($rows, string $requestStatus, string $category) use (&$results, $all_model, $statusLabels, $categoryLabels, $allowedCategories) {
+                if (!in_array($category, $allowedCategories, true)) {
+                    return;
+                }
+
+                foreach ($rows as $row) {
+                    $number = $row->numbon ?? '';
+                    $requestDate = $row->datedemande ?? null;
+                    $requestTime = $row->heuredemande ?? null;
+                    $contact = $row->contact_patient ?? '';
+
+                    if ($number && (!$requestDate || !$contact)) {
+                        $submitted = $category === 'soins_dentaires'
+                            ? $all_model->informations_de_la_demande_soumise_soins_dentaires($number)
+                            : $all_model->informations_de_la_demande_soumise($number);
+                        if (!empty($submitted)) {
+                            $requestDate = $requestDate ?: ($submitted[0]->datedemande ?? null);
+                            $requestTime = $requestTime ?: ($submitted[0]->heuredemande ?? null);
+                            $contact = $contact ?: ($submitted[0]->contact_patient ?? '');
+                        }
+                    }
+
+                    $results->push((object) [
+                        'numbon' => $number,
+                        'matricule' => $row->matricule ?? '',
+                        'nomassure' => $row->nomassure ?? '',
+                        'contact_patient' => $contact,
+                        'nompresta' => $row->nompresta ?? '',
+                        'nomcli' => $row->nomcli ?? '',
+                        'datedemande' => $requestDate ?: ($row->datetraite ?? null),
+                        'heuredemande' => $requestTime ?: ($row->heuretraite ?? null),
+                        'datetraite' => $row->datetraite ?? null,
+                        'heuretraite' => $row->heuretraite ?? null,
+                        'motifrefus' => $row->motifrefus ?? '',
+                        'statut' => $requestStatus,
+                        'statut_libelle' => $statusLabels[$requestStatus],
+                        'categorie' => $categoryLabels[$category],
+                    ]);
+                }
+            };
+
+            if ($includeGeneral) {
+                [$prestaFilter, $dateFilter, $bindings] = $makeDateFilters('prischar.codpresta', 'prischar.datepch');
+                $appendResults(
+                    $all_model->visualisation_hospitalisation_maternite_accordee(
+                        $prestaFilter,
+                        $dateFilter,
+                        " AND ((prischar.annule = 0) OR (prischar.annule IS NULL))
+                          AND numpch NOT LIKE 'ANA%' AND numpch NOT LIKE 'RAD%'
+                          AND numpch NOT LIKE 'DENT%' AND numpch NOT LIKE 'SD/%'
+                          AND numpch NOT LIKE 'OPTIQ%' AND numpch NOT LIKE 'OP/%' ",
+                        $bindings
+                    ),
+                    'accordee',
+                    'hospit_maternite'
+                );
+
+                [$prestaFilter, $dateFilter, $bindings] = $makeDateFilters('bondanalyse.codpresta', 'bondanalyse.datebon');
+                $appendResults(
+                    $all_model->visualisation_analyse_radio_accordee(
+                        $prestaFilter,
+                        $dateFilter,
+                        " AND ((bondanalyse.annule = 0) OR (bondanalyse.annule IS NULL)) ",
+                        $bindings
+                    ),
+                    'accordee',
+                    'analyse_radio'
+                );
+            }
+
+            if ($includeDental) {
+                [$prestaFilter, $dateFilter, $bindings] = $makeDateFilters('prischar.codpresta', 'prischar.datepch');
+                $appendResults(
+                    $all_model->visualisation_soins_dentaires_accordee(
+                        $prestaFilter,
+                        $dateFilter,
+                        " AND ((prischar.annule = 0) OR (prischar.annule IS NULL))
+                          AND (numpch LIKE 'DENT%' OR numpch LIKE 'SD/%') ",
+                        $bindings
+                    ),
+                    'accordee',
+                    'soins_dentaires'
+                );
+            }
+
+            if ($includeOptique) {
+                [$prestaFilter, $dateFilter, $bindings] = $makeDateFilters('prischar.codpresta', 'prischar.datepch');
+                $appendResults(
+                    $all_model->visualisation_optique_accordee(
+                        $prestaFilter,
+                        $dateFilter,
+                        " AND ((prischar.annule = 0) OR (prischar.annule IS NULL))
+                          AND (numpch LIKE 'OPTIQ%' OR numpch LIKE 'OP/%') ",
+                        $bindings
+                    ),
+                    'accordee',
+                    'optique'
+                );
+            }
+
+            if ($includeGeneral || $includeOptique) {
+                [$prestaFilter, $dateFilter, $bindings] = $makeDateFilters('demandeprischar.codpresta', 'demandeprischar.date');
+
+                if ($includeGeneral) {
+                    $appendResults(
+                        $all_model->visualisation_hospitalisation_maternite_analyse_radio_attente(
+                            $prestaFilter,
+                            $dateFilter,
+                            " AND numdemande NOT LIKE 'ANA%' AND numdemande NOT LIKE 'RAD%'
+                              AND numdemande NOT LIKE 'DENT%' AND numdemande NOT LIKE 'SD/%'
+                              AND numdemande NOT LIKE 'OP%' ",
+                            $bindings
+                        ),
+                        'en_attente',
+                        'hospit_maternite'
+                    );
+                    $appendResults(
+                        $all_model->visualisation_hospitalisation_maternite_analyse_radio_attente(
+                            $prestaFilter,
+                            $dateFilter,
+                            " AND (numdemande LIKE 'ANA%' OR numdemande LIKE 'RAD%') ",
+                            $bindings
+                        ),
+                        'en_attente',
+                        'analyse_radio'
+                    );
+                }
+
+                if ($includeOptique) {
+                    $appendResults(
+                        $all_model->visualisation_hospitalisation_maternite_analyse_radio_attente(
+                            $prestaFilter,
+                            $dateFilter,
+                            " AND numdemande LIKE 'OP%' ",
+                            $bindings
+                        ),
+                        'en_attente',
+                        'optique'
+                    );
+                }
+
+                if ($includeGeneral) {
+                    $appendResults(
+                        $all_model->visualisation_hospitalisation_maternite_analyse_radio_refusees(
+                            $prestaFilter,
+                            $dateFilter,
+                            " AND numdemande NOT LIKE 'ANA%' AND numdemande NOT LIKE 'RAD%'
+                              AND numdemande NOT LIKE 'DENT%' AND numdemande NOT LIKE 'SD/%'
+                              AND numdemande NOT LIKE 'OP%' ",
+                            $bindings
+                        ),
+                        'refusee',
+                        'hospit_maternite'
+                    );
+                    $appendResults(
+                        $all_model->visualisation_hospitalisation_maternite_analyse_radio_refusees(
+                            $prestaFilter,
+                            $dateFilter,
+                            " AND (numdemande LIKE 'ANA%' OR numdemande LIKE 'RAD%') ",
+                            $bindings
+                        ),
+                        'refusee',
+                        'analyse_radio'
+                    );
+                }
+
+                if ($includeOptique) {
+                    $appendResults(
+                        $all_model->visualisation_hospitalisation_maternite_analyse_radio_refusees(
+                            $prestaFilter,
+                            $dateFilter,
+                            " AND numdemande LIKE 'OP%' ",
+                            $bindings
+                        ),
+                        'refusee',
+                        'optique'
+                    );
+                }
+            }
+
+            if ($includeDental) {
+                [$dentairePrestaFilter, $dentaireDateFilter, $dentaireBindings] = $makeDateFilters('dentaire.prestataire', 'dentaire.datedemande');
+                $appendResults(
+                    $all_model->visualisation_dentaire_attente($dentairePrestaFilter, $dentaireDateFilter, ' ', $dentaireBindings),
+                    'en_attente',
+                    'soins_dentaires'
+                );
+                $appendResults(
+                    $all_model->visualisation_dentaire_refusees($dentairePrestaFilter, $dentaireDateFilter, ' ', $dentaireBindings),
+                    'refusee',
+                    'soins_dentaires'
+                );
+            }
+
+            $results = $results->sortByDesc(function ($row) {
+                return trim(($row->datedemande ?? '') . ' ' . ($row->heuredemande ?? ''));
+            })->values();
+            $page_data['donnees'] = $results;
+            $page_data['date_debut'] = $validated['date_debut'];
+            $page_data['date_fin'] = $validated['date_fin'];
+            $page_data['nombre_par_statut'] = [
+                'accordee' => $results->where('statut', 'accordee')->count(),
+                'refusee' => $results->where('statut', 'refusee')->count(),
+                'en_attente' => $results->where('statut', 'en_attente')->count(),
+            ];
+
+            return view('ajax/visualisation/resultat_recherche_centre', $page_data);
+        }
 
         // Optimisation : early return pour le cas le plus fréquent
         if ($status === 'bons_analyse') {
@@ -4456,6 +4775,10 @@ DB::enableQueryLog();
         $date_debut = $req->input('date_debut') ?? "";
         $date_fin = $req->input('date_fin') ?? "";
         $type_de_bon = $req->input('type_de_bon') ?? "";
+        $page_data = [
+            'date_debut' => $date_debut,
+            'date_fin' => $date_fin,
+        ];
 
         # CONSULTATION
         if(($type_de_bon == 'consultations_clinique')||($type_de_bon == 'consultation_dentaires'))
@@ -4559,226 +4882,51 @@ DB::enableQueryLog();
 
     public function affiche_donnees_facturation_mensuelle(Request $req)
     {
-        $all_model = new All_model();
+        $service = new FacturationPrestataire();
 
-        // Permettre l'accès en fournissant `codpresta` en paramètre
-        $codpresta_from_req = trim($req->input('codpresta') ?? '');
-        $userdata = session()->get('userdata') ?? [];
-        $codpresta_connecte = trim((string) ($userdata['user_codpresta'] ?? ''));
-        $codpresta_facturation = $codpresta_connecte;
-
-        if ($codpresta_connecte === '1') {
-            if ($codpresta_from_req === '') {
-                return response()->json(['success' => false, 'message' => 'Sélectionnez un prestataire.'], 422);
-            }
-
-            $presta = DB::table('presta')->where('codpresta', $codpresta_from_req)->first();
-            if (!$presta) {
-                return response()->json(['success' => false, 'message' => 'Prestataire sélectionné introuvable.'], 404);
-            }
-
-            $codpresta_facturation = trim((string) $presta->codpresta);
-            $userdata['user_codpresta'] = $codpresta_facturation;
-            $profil_prestataire = DB::table('user')
-                ->where('user_codpresta', $codpresta_facturation)
-                ->whereIn('user_profil_id', [12, 13, 14, 16, 17])
-                ->value('user_profil_id');
-
-            if ($profil_prestataire === null) {
-                $lastChar = strtoupper(substr($codpresta_facturation, -1));
-                $codtypets = (int) ($presta->codtypets ?? 0);
-                $profil_prestataire = ($lastChar === 'P' || $codtypets === 5)
-                    ? 12
-                    : ($codtypets === 2 ? 14 : ($codtypets === 1 ? 13 : 0));
-            }
-
-            $userdata['user_profil'] = (string) $profil_prestataire;
-        }
-        $page_data['codpresta_facturation'] = $codpresta_facturation;
-
-
-        #INITIALISATION DES RESULTATS DES REQUETES
-        $bons_consultation = [];
-        $bons_prischar = [];
-        $bons_analyse_radio = [];
-        $bons_complementaires = [];
-        $bons_non_complementaires = [];
-        $page_data['acte_interne'] = "";
-        $page_data['libelle_facture'] = "";
-        $bordereau_valide = "";
-
-        #INITIALISATION DE LA FUSION DES RESULTATS DES REQUETES
-        $fusion_des_donnees = collect([]);
-
-        $page_data['mois'] = $mois = $req->input('mois') ?? "";
-        $page_data['annee'] = $annee = $req->input('annee') ?? "";
-        $page_data['type_de_facturation'] = $type_de_facturation = $req->input('type_de_facturation') ?? "";
-        $page_data['periode_facture'] = $periode_facture = $annee.'-'.$mois;
-        // $periode_facture = '2023-06';
-
-        if ($codpresta_connecte === '1') {
-            $filtre_type_facture = [
-                'facturation_externe' => ' AND type = 1 ',
-                'facturation_interne' => ' AND type = 2 ',
-                'bon_complementaires' => ' AND complement = 1 ',
-                'bon_non_complementaires' => ' AND complement = 0 ',
-                'dentaire_optique' => ' AND type = 0 AND complement = 0 ',
-            ][$type_de_facturation] ?? null;
-
-            if ($filtre_type_facture !== null) {
-                $facture_existante = $all_model->verif_bordereau_valide(
-                    $codpresta_from_req,
-                    $periode_facture,
-                    $filtre_type_facture
-                );
-
-                if (count($facture_existante) > 0) {
-                    $page_data['facture_validee'] = true;
-                    $page_data['id_facture'] = $facture_existante[0]->numrecep ?? '';
-                    $page_data['donnees'] = collect([]);
-                    return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
-                }
-            }
+        try {
+            $contexte = $service->contexte(session()->get('userdata') ?? [], $req->input('codpresta'));
+            $type = $service->type($contexte, $req->input('type_de_facturation'));
+            $periode = $service->periode($req->input('annee'), $req->input('mois'));
+        } catch (ErreurFacturation $erreur) {
+            return response()->json(['success' => false, 'message' => $erreur->getMessage()], $erreur->statut());
         }
 
-        # CLINIQUE
-        if ((($userdata['user_profil'] ?? '') == '13') || (($userdata['user_profil'] ?? '') == '14'))
-        {
-            $codpresta_for_queries = $userdata['user_codpresta'] ?? '';
-            if ($type_de_facturation == 'facturation_externe')
-            {
-                $type = " AND type = 1 ";
-                $verif_bordereau_valide = $all_model->verif_bordereau_valide($codpresta_for_queries, $periode_facture, $type);
-                if (count($verif_bordereau_valide) > 0)
-                {
-                    $page_data['facture_validee'] = true;
-                    $page_data['id_facture'] = isset($verif_bordereau_valide[0]->numrecep) ? $verif_bordereau_valide[0]->numrecep : '';
-                    $page_data['libelle_facture'] = " DES ACTES EXTERNES";
-                    $page_data['donnees'] = collect([]);
-                    $page_data['periode_facture'] = $periode_facture;
-                    return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
-                }
+        $page_data = [
+            'codpresta_facturation' => $contexte['codpresta'],
+            'profil_facturation'    => $contexte['profil'],
+            'mois'                  => $req->input('mois') ?? '',
+            'annee'                 => $req->input('annee') ?? '',
+            'type_de_facturation'   => $req->input('type_de_facturation') ?? '',
+            'periode_facture'       => $periode,
+            'libelle_facture'       => $type['libelle'],
+            'acte_interne'          => $type['acte_interne'],
+            'factures_deposees'     => $service->factures_deposees($contexte, $type, $periode),
+        ];
 
-                # ACTES EXTERNES
-                $page_data['libelle_facture'] = " DES ACTES EXTERNES";
-                $suite_prischar = " AND natpch NOT IN (1, 2, 4) ";
-                $bons_consultation = $all_model->facture_bons_consultation($codpresta_for_queries, $periode_facture);
-                $bons_prischar = $all_model->facture_prises_charge($codpresta_for_queries, $periode_facture, $suite_prischar);
-                $bons_analyse_radio = $all_model->facture_pch_analyse_radio($codpresta_for_queries, $periode_facture);
-            }
-
-            if ($type_de_facturation == 'facturation_interne')
-            {
-                $type = " AND type = 2 ";
-                $verif_bordereau_valide = $all_model->verif_bordereau_valide($codpresta_for_queries, $periode_facture, $type);
-                if (count($verif_bordereau_valide) > 0)
-                {
-                    $page_data['facture_validee'] = true;
-                    $page_data['id_facture'] = isset($verif_bordereau_valide[0]->numrecep) ? $verif_bordereau_valide[0]->numrecep : '';
-                    $page_data['libelle_facture'] = " DES ACTES INTERNES";
-                    $page_data['acte_interne'] = "oui";
-                    $page_data['donnees'] = collect([]);
-                    $page_data['periode_facture'] = $periode_facture;
-                    return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
-                }
-                # ACTES INTERNES
-                $page_data['libelle_facture'] = " DES ACTES INTERNES";
-                $page_data['acte_interne'] = "oui";
-                $suite_prischar = " AND natpch IN (1, 2, 4) ";
-                $bons_prischar = $all_model->facture_prises_charge($codpresta_for_queries, $periode_facture, $suite_prischar);
-            }
-        }
-
-        # OPTIQUE
-        if (($userdata['user_profil'] ?? '') == '16')
-        {
-            $page_data['libelle_facture'] = "";
-            $suite_prischar = " AND natpch = 3 ";
-            $bons_prischar = $all_model->facture_prises_charge($userdata['user_codpresta'] ?? '', $periode_facture, $suite_prischar);
-        }
-
-        # CABINET DENTAIRE
-        if (($userdata['user_profil'] ?? '') == '17')
-        {
-            $type = "";
-            $verif_bordereau_valide = $all_model->verif_bordereau_valide($userdata['user_codpresta'] ?? '', $periode_facture, $type);
-            if (count($verif_bordereau_valide) > 0)
-            {
-                $page_data['facture_validee'] = true;
-                $page_data['id_facture'] = isset($verif_bordereau_valide[0]->numrecep) ? $verif_bordereau_valide[0]->numrecep : '';
-                $page_data['libelle_facture'] = "";
-                $page_data['donnees'] = collect([]);
-                $page_data['periode_facture'] = $periode_facture;
-                return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
-            }
-            $page_data['libelle_facture'] = "";
-            $suite_prischar = " AND natpch = 8 ";
-            $bons_prischar = $all_model->facture_prises_charge($userdata['user_codpresta'] ?? '', $periode_facture, $suite_prischar);
-            $bons_consultation = $all_model->facture_bons_consultation($userdata['user_codpresta'] ?? '', $periode_facture);
-        }
-
-        # PHARMACIE
-        if (($userdata['user_profil'] ?? '') == '12')
-        {
-            $codpresta_for_queries = $userdata['user_codpresta'] ?? '';
-            if ($type_de_facturation == 'bon_complementaires')
-            {
-                $type = " AND complement = 1 ";
-                $verif_bordereau_valide = $all_model->verif_bordereau_valide($codpresta_for_queries, $periode_facture, $type);
-                if (count($verif_bordereau_valide) > 0)
-                {
-                    $page_data['facture_validee'] = true;
-                    $page_data['id_facture'] = isset($verif_bordereau_valide[0]->numrecep) ? $verif_bordereau_valide[0]->numrecep : '';
-                    $page_data['libelle_facture'] = " DES BONS COMPLEMENTAIRES";
-                    $page_data['donnees'] = collect([]);
-                    $page_data['periode_facture'] = $periode_facture;
-                    return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
-                }
-                # PHARMACIE (BONS COMPLEMENTAIRES)
-                $page_data['libelle_facture'] = " DES BONS COMPLEMENTAIRES";
-                $suite_pharmacie = " AND complementaire = 1 ";
-                $bons_complementaires = $all_model->facture_bons_pharmacie($codpresta_for_queries, $periode_facture, $suite_pharmacie);
-            }
-
-            if ($type_de_facturation == 'bon_non_complementaires')
-            {
-                $type = " AND complement = 0 ";
-                $verif_bordereau_valide = $all_model->verif_bordereau_valide($codpresta_for_queries, $periode_facture, $type);
-                if (count($verif_bordereau_valide) > 0)
-                {
-                    $page_data['facture_validee'] = true;
-                    $page_data['id_facture'] = isset($verif_bordereau_valide[0]->numrecep) ? $verif_bordereau_valide[0]->numrecep : '';
-                    $page_data['libelle_facture'] = "DES BONS SIMPLES";
-                    $page_data['donnees'] = collect([]);
-                    $page_data['periode_facture'] = $periode_facture;
-                    return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
-                }
-                # PHARMACIE (BON NON COMPLEMENTAIRES)
-                $page_data['libelle_facture'] = "DES BONS SIMPLES";
-                $suite_pharmacie = " AND complementaire = 0 ";
-                $bons_non_complementaires = $all_model->facture_bons_pharmacie($codpresta_for_queries, $periode_facture, $suite_pharmacie);
-            }
-        }
-
-        # FUSION ET TRI DE TOUS LES RESULTATS DES REQUETES
-        $fusion_des_donnees = $fusion_des_donnees->concat($bons_consultation);
-        $fusion_des_donnees = $fusion_des_donnees->concat($bons_prischar);
-        $fusion_des_donnees = $fusion_des_donnees->concat($bons_analyse_radio);
-        $fusion_des_donnees = $fusion_des_donnees->concat($bons_complementaires);
-        $fusion_des_donnees = $fusion_des_donnees->concat($bons_non_complementaires);
-        $resultat_trie_par_client = $fusion_des_donnees->sortBy('numcli')->values();
-        $page_data['donnees'] = $resultat_trie_par_client;
-        # SERIALISATION DE L'OBJET POUR LA VALIDATION
-        Session::put('donnees_facturation', serialize($resultat_trie_par_client));
-        Session::put('bordereau_deja_valide', $bordereau_valide);
-
-        if(session()->get('userdata')['user_profil'] == '16')
-        {
+        # OPTIQUE : l'opticien choisit ses bons ; la liste montre aussi ceux déjà facturés (réimpression)
+        if ($type['cle'] === 'optique') {
+            $page_data['donnees'] = collect((new All_model())->facture_prises_charge($contexte['codpresta'], $periode, ' AND natpch = 3 ', $contexte['profil']))
+                ->sortBy('numcli')->values();
             return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle_optique', $page_data);
-        }else
-        {
+        }
+
+        # PERIODE DEJA FACTUREE DANS L'ANCIEN CIRCUIT
+        $historique = $service->facture_historique($contexte, $type, $periode);
+        if ($historique !== null) {
+            $page_data['facture_validee'] = true;
+            $page_data['id_facture'] = $historique->numrecep;
+            $page_data['donnees'] = collect();
             return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
         }
+
+        # BONS PAS ENCORE FACTURES (ceux déjà rattachés à une facture sont exclus)
+        $page_data['donnees'] = $service->bons_a_facturer($contexte, $type, $periode);
+        if ($page_data['donnees']->isEmpty() && $page_data['factures_deposees']->isNotEmpty()) {
+            $page_data['facture_validee'] = true;
+        }
+
+        return view('ajax/facturation_mensuelle/tableau_donnees_facturation_mensuelle', $page_data);
     }
 
     // public function affiche_donnees_facturation_mensuelle(Request $req)
@@ -5227,272 +5375,114 @@ DB::enableQueryLog();
 
     public function valider_imprimer_facturation_mensuelle(Request $req)
     {
-        $all_model = new All_model();
+        $service = new FacturationPrestataire();
         $userdata = session()->get('userdata') ?? [];
-        $codpresta_connecte = trim((string) ($userdata['user_codpresta'] ?? ''));
-        $codpresta_facturation = $codpresta_connecte;
-        $profil_facturation = (string) ($userdata['user_profil'] ?? '');
-        $facture_email_facturation = (string) ($userdata['facture_email'] ?? '0');
-        $nompresta_facturation = (string) ($userdata['nompresta'] ?? '');
 
-        if ($codpresta_connecte === '1') {
-            $codpresta_facturation = trim((string) $req->input('codpresta', ''));
-            if ($codpresta_facturation === '') {
-                return response()->json(['success' => false, 'message' => 'Le prestataire sélectionné est manquant. Rechargez le bordereau.'], 422);
+        try {
+            $contexte = $service->contexte($userdata, $req->input('codpresta'));
+            $type = $service->type($contexte, $req->input('type_de_facturation'));
+            $periode = $service->periode_texte($req->input('periode_facture'));
+
+            // Bons affichés à l'écran (source + numbon) et total affiché : contrôlés contre la base
+            // La liste est obligatoire : sans elle on facturerait tous les bons, y compris ceux que le prestataire a détachés
+            $bons_vus = $req->input('bons');
+            if (!is_array($bons_vus) || count($bons_vus) === 0) {
+                throw new ErreurFacturation('Aucun bon sélectionné pour cette facture. Actualisez la liste avant de valider.', 422);
             }
+            $bons_vus = array_values(array_filter($bons_vus, 'is_array'));
+            $montant_vu = is_numeric($req->input('montant_total')) ? (int) round((float) $req->input('montant_total')) : null;
 
-            $presta_facturation = DB::table('presta')->where('codpresta', $codpresta_facturation)->first();
-            if (!$presta_facturation) {
-                return response()->json(['success' => false, 'message' => 'Prestataire sélectionné introuvable.'], 404);
-            }
-
-            $profil_selectionne = DB::table('user')
-                ->where('user_codpresta', $codpresta_facturation)
-                ->whereIn('user_profil_id', [12, 13, 14, 16, 17])
-                ->value('user_profil_id');
-            if ($profil_selectionne === null) {
-                $lastChar = strtoupper(substr($codpresta_facturation, -1));
-                $codtypets = (int) ($presta_facturation->codtypets ?? 0);
-                $profil_selectionne = ($lastChar === 'P' || $codtypets === 5)
-                    ? 12
-                    : ($codtypets === 2 ? 14 : ($codtypets === 1 ? 13 : 0));
-            }
-
-            $profil_facturation = (string) $profil_selectionne;
-            $facture_email_facturation = (string) ($presta_facturation->facture_email ?? '0');
-            $nompresta_facturation = (string) ($presta_facturation->nompresta ?? '');
+            $facture = $service->valider(
+                $contexte,
+                $type,
+                $periode,
+                (string) $req->input('numero_facture_presta', ''),
+                $bons_vus,
+                $montant_vu,
+                (string) ($userdata['user_name'] ?? $contexte['codpresta'])
+            );
+        } catch (ErreurFacturation $erreur) {
+            return response()->json(['success' => false, 'message' => $erreur->getMessage()], $erreur->statut());
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $erreur) {
+            // Course entre deux validations : l'index unique (source, numbon) a refusé un bon déjà facturé
+            return response()->json(['success' => false, 'message' => 'Un des bons vient d\'être facturé par ailleurs. Actualisez la liste avant de valider.'], 409);
         }
-
-        $type_de_facturation = trim((string) $req->input('type_de_facturation', ''));
-        if ($type_de_facturation === '' && $codpresta_connecte === '1') {
-            return response()->json(['success' => false, 'message' => 'Le type de facturation sélectionné est manquant. Rechargez le bordereau.'], 422);
-        }
-        $page_data['type_de_facturation'] = $type_de_facturation;
-        $page_data['periode_facture'] = $periode_facture = $req->input('periode_facture') ?? "";
-        $numero_facture_presta = $req->input('numero_facture_presta') ?? "";
-
-        $type = "0";
-                $libelle_type = null;
-
-        $complementaire = 0;
-        # RECUPERATION DE L'OBJET SERIALISE
-        $donnees_facturation = Session::get('donnees_facturation');
-        # DESERIALISATION DE L'OBJET RECUPERE
-                try {
-            $donnees_facturation_deserialise = is_string($donnees_facturation)
-                ? unserialize($donnees_facturation)
-                : null;
-        } catch (\Throwable $exception) {
-            $donnees_facturation_deserialise = null;
-        }
-
-        if (!is_iterable($donnees_facturation_deserialise)
-            || !is_countable($donnees_facturation_deserialise)
-            || count($donnees_facturation_deserialise) === 0) {
-            return response()->json([
-                'success' => false,
-                'message' => 'La session de facturation a expiré ou les données sont invalides. Rechargez le bordereau avant de le valider.',
-            ], 409);
-        }
-
-        Session::forget('libelle_type');
-        if ($codpresta_connecte === '1') {
-            switch ($type_de_facturation) {
-                case 'facturation_interne':
-                    $type = "2";
-                    $libelle_type = "FACTURE DES ACTES INTERNES";
-                    break;
-                case 'facturation_externe':
-                    $type = "1";
-                    $libelle_type = "FACTURE DES ACTES EXTERNES";
-                    break;
-                case 'bon_complementaires':
-                    $complementaire = 1;
-                    $libelle_type = "FACTURE DES BONS COMPLEMENTAIRES";
-                    break;
-                case 'bon_non_complementaires':
-                    $complementaire = 0;
-                    $libelle_type = "FACTURE DES BONS NON COMPLEMENTAIRES";
-                    break;
-                case 'dentaire_optique':
-                    $libelle_type = "FACTURE MENSUELLE DENTAIRE / OPTIQUE";
-                    break;
-            }
-        } else {
-            # CLINIQUE
-            if(in_array($profil_facturation, ['13', '14'], true))
-            {
-                if($type_de_facturation == 'facturation_interne'){$type = "2"; $libelle_type = "FACTURE DES ACTES INTERNES";}
-                if($type_de_facturation == 'facturation_externe'){$type = "1"; $libelle_type = "FACTURE DES ACTES EXTERNES";}
-            }
-
-            # PHARMACIE
-            if($profil_facturation === '12')
-            {
-                if($type_de_facturation == 'bon_complementaires'){$complementaire = 1; $libelle_type = "FACTURE DES BONS COMPLEMENTAIRES";}
-                if($type_de_facturation == 'bon_non_complementaires'){$complementaire = 0; $libelle_type = "FACTURE DES BONS NON COMPLEMENTAIRES";}
-            }
-
-            # CABINET DENTAIRE
-            if($profil_facturation === '17')
-            {
-                $libelle_type = "FACTURE DES ACTES EXTERNES";
-            }
-
-            # OPTIQUE
-            if($profil_facturation === '16')
-            {
-                $libelle_type = "FACTURE DES PRISES EN CHARGE D'OPTIQUE";
-            }
-        }
-
-        $codcomp1 = '';
-        $numcli1 = '';
-        $temp_data['refact'] = '';
-        $montant_update = 0;
-        $differents_reglements = [];
-        $premier_numrecep = null;
-        Session::forget('donnees_etat_bordereau');
-        foreach($donnees_facturation_deserialise as $value)
-        {
-            $temp_data['type'] = $type;
-            $temp_data['datcrea'] = dateheure(3);
-            $temp_data['datfact'] = dateheure(3);
-            $temp_data['typfact'] = 4;
-            $numcli2 = $temp_data['numcli'] = $value->numcli;
-            $temp_data['complement'] = $complementaire;
-            $temp_data['codpresta'] = $codpresta_facturation;
-            $temp_data['periodconso'] = $periode_facture;
-            $temp_data['annee'] = date('Y');
-            $codcomp2 = $value->codcomp;
-            $nomcli2 = substr($value->nomcli, 0, 5);
-            // $refact = $temp_data['refact'] = 'F'.$value->codpresta.substr($temp_data['periodconso'],-5).'-'.$nomcli2;
-            $refact = $temp_data['refact'] = $numero_facture_presta;
-
-            if($codcomp1 != $codcomp2)
-            {
-                # CREATION DU REGLEMENT
-                $numregle = $data['numregle'] = $temp_data['numregle'] = generer_code('reglement', 'numregle', 'CO');
-                $data['datecrea'] = $temp_data['datcrea'];
-                $all_model->add_ligne('reglement', $data);
-                $differents_reglements[] = $numregle;
-
-                $codcomp1 = $value->codcomp;
-                $temp_data['montpaye'] = $value->montant;
-                $temp_data['montantsin'] = $value->montant;
-                $temp_data['montdepot'] = $value->montant;
-            }
-
-            if($numcli2 == $numcli1)
-            {
-                $montant_update = $montant_update + $value->montant;
-                $donnees_montant = array(
-                                        'montpaye' => $montant_update,
-                                        'montantsin' => $montant_update,
-                                        'montdepot' => $montant_update
-                                        );
-                $all_model->update_ligne('recepsin', $donnees_montant, 'numrecep', $numrecep ?? "");
-            }else
-            {
-                $temp_data['montpaye'] = $value->montant;
-                $temp_data['montantsin'] = $value->montant;
-                $temp_data['montdepot'] = $value->montant;
-                $numrecep = $temp_data['numrecep'] = generer_code('recepsin', 'numrecep', 'SI');
-                if ($premier_numrecep === null) {
-                    $premier_numrecep = $numrecep;
-                }
-                $all_model->add_ligne('recepsin', $temp_data);
-
-                $montant_update = $value->montant;
-            }
-            $numcli1 = $numcli2;
-
-            # OPTIQUE (MAJ DANS LA TABLE CODEVALDEMANDE)
-            if($profil_facturation === '16')
-            {
-                $donnees = array(
-                    'facture' => 1,
-                    'numregle' => $numregle
-                    );
-                $all_model->update_ligne('codevaldemande', $donnees, 'numdemande', $value->numbon);
-            }
-        }
-        # Supprimer la variable de session 'donnees_facturation'
-        Session::forget('donnees_facturation');
-
-        # SERIALISATION DES DONNEES DU BORDEREAU (LES DIFFRENTS NUMEROS DE REGLEMENT)
-        Session::put('libelle_type', $libelle_type);
-        Session::put('refact', $refact);
-        Session::put('periode_facture', $periode_facture);
-        Session::put('donnees_etat_bordereau', serialize($differents_reglements));
 
         # SI LE BORDEREAU DOIT ETRE ENVOYE PAR EMAIL
-        if($facture_email_facturation === '1')
-        {
-            $page_data['titre'] = "BORDEREAU RECAPUTILATIF DES FACTURES";
-            # RECUPERATION DE L'OBJET SERIALISE
-            $periode_facture = $page_data['periode_facture'] = Session::get('periode_facture');
-            $page_data['libelle_type'] = Session::get('libelle_type');
-            $page_data['refact'] = Session::get('refact');
-            $donnees_etat_bordereau = Session::get('donnees_etat_bordereau');
-            # DESERIALISATION DE L'OBJET RECUPERE
-            $page_data['numeros_reglement'] = unserialize($donnees_etat_bordereau);
-            // var_dump($periode_facture); exit;
-
-            if(!empty($periode_facture))
-            {
-                $mois = explode('-', $periode_facture)[1] ?? date('m');
-            }else
-            {
-                $mois = date('m');
-            }
-
-            // Définition du chemin de stockage dans "storage/app/public/bodereau_piece_jointe"
-            $chemin_stockage_bordereau = storage_path('app/public/bodereau_piece_jointe/bordereau_'.$codpresta_facturation.'.pdf');
-
-            // Assurer que le dossier existe
-            if (!file_exists(dirname($chemin_stockage_bordereau))) {
-                mkdir(dirname($chemin_stockage_bordereau), 0775, true);
-            }
-
-            // Génération du PDF
-            $pdf = PDF::loadView('ajax/facturation_mensuelle/etat_bordereau/bordereau_de_facturation_mensuelle', $page_data);
-
-            // Sauvegarde du fichier
-            $pdf->save($chemin_stockage_bordereau);
-
-            # EMAIL
-            $_SESSION['objet'] = "TRANSMISSION DU BORDEREAU RECAPUTILATIF DES FACTURES DE ".libelle_periode($periode_facture)." ( ".$codpresta_facturation." - ".$nompresta_facturation.")";
-            $contenu = [
-                        'title' => '',
-                        'body' => "
-                        <br>
-                        <span style='font-size: 12pt;'>
-                            Bonjour,<br>
-                            Veuillez trouver en pièce jointe le bordereau récapitulatif des bons de la période de <strong>".libelle_periode($periode_facture)."</strong>,
-                            transmis par <strong>".$codpresta_facturation." - ".$nompresta_facturation."</strong> pour votre traitement.<br>
-                            Merci d'en prendre connaissance et de nous faire part de toute observation si nécessaire.<br><br>
-                            Cordialement,
-                        </span>
-                        <br>
-                        -----
-                        <br>
-
-                        <div style='color: #073460; font-size: 8pt;'>
-                            Cet e-mail est envoyé de manière automatique. Il n'est donc pas nécessaire d'y répondre en retour.</a>
-                        </div>"
-                        ];
-            //\Mail::to("lobouebeugrewilliams55@gmail.com")->send(new ContactMail($contenu, $chemin_stockage_bordereau));
-
-            # Suppression du fichier après envoi
-            unlink($chemin_stockage_bordereau);
+        if ($contexte['facture_email'] === '1') {
+            $this->envoyer_bordereau_par_email($service->donnees_bordereau($facture->id, $contexte), $contexte);
         }
 
         return response()->json([
-            'success' => true,
-            'message' => 'Le bordereau a été validé et généré avec succès.',
-            'pdf_url' => url('facturation/bordereau/pdf/numrecep/' . rawurlencode($premier_numrecep)),
+            'success'  => true,
+            'message'  => 'La facture n° '.$facture->refact.' ('.$facture->nb_bons.' bon'.($facture->nb_bons > 1 ? 's' : '').', '
+                          .number_format($facture->montant, 0, ',', '.').' F.CFA) a été enregistrée.',
+            'id_facture' => $facture->id,
+            'pdf_url'  => url('facturation/bordereau/pdf/facture/'.$facture->id),
         ]);
+    }
+
+    /** Bordereau d'une facture du nouveau circuit, réimprimable à tout moment à partir de son id. */
+    public function imprimer_bordereau_facture(Request $req, $id_facture)
+    {
+        $service = new FacturationPrestataire();
+
+        try {
+            $contexte = $service->contexte(session()->get('userdata') ?? [], null);
+        } catch (ErreurFacturation $erreur) {
+            // Agent : pas de prestataire à choisir pour une réimpression, le contrôle porte sur la facture elle-même
+            $contexte = ['est_agent' => trim((string) (session()->get('userdata')['user_codpresta'] ?? '')) === '1', 'codpresta' => ''];
+            if (!$contexte['est_agent']) {
+                abort($erreur->statut(), $erreur->getMessage());
+            }
+        }
+
+        try {
+            $page_data = $service->donnees_bordereau((int) $id_facture, $contexte);
+        } catch (ErreurFacturation $erreur) {
+            abort($erreur->statut(), $erreur->getMessage());
+        }
+
+        $pdf = PDF::loadView('ajax/facturation_mensuelle/etat_bordereau/bordereau_de_facturation_mensuelle', $page_data);
+        return $pdf->stream('Bordereau de facturation mensuelle.pdf');
+    }
+
+    /** Ancien comportement conservé : PDF généré puis supprimé ; l'envoi reste désactivé comme avant. */
+    private function envoyer_bordereau_par_email(array $page_data, array $contexte): void
+    {
+        $periode_facture = $page_data['periode_facture'];
+        $chemin_stockage_bordereau = storage_path('app/public/bodereau_piece_jointe/bordereau_'.$contexte['codpresta'].'.pdf');
+
+        if (!file_exists(dirname($chemin_stockage_bordereau))) {
+            mkdir(dirname($chemin_stockage_bordereau), 0775, true);
+        }
+
+        PDF::loadView('ajax/facturation_mensuelle/etat_bordereau/bordereau_de_facturation_mensuelle', $page_data)
+            ->save($chemin_stockage_bordereau);
+
+        $_SESSION['objet'] = "TRANSMISSION DU BORDEREAU RECAPUTILATIF DES FACTURES DE ".libelle_periode($periode_facture)." ( ".$contexte['codpresta']." - ".$contexte['nompresta'].")";
+        $contenu = [
+                    'title' => '',
+                    'body' => "
+                    <br>
+                    <span style='font-size: 12pt;'>
+                        Bonjour,<br>
+                        Veuillez trouver en pièce jointe le bordereau récapitulatif des bons de la période de <strong>".libelle_periode($periode_facture)."</strong>,
+                        transmis par <strong>".$contexte['codpresta']." - ".$contexte['nompresta']."</strong> pour votre traitement.<br>
+                        Merci d'en prendre connaissance et de nous faire part de toute observation si nécessaire.<br><br>
+                        Cordialement,
+                    </span>
+                    <br>
+                    -----
+                    <br>
+
+                    <div style='color: #073460; font-size: 8pt;'>
+                        Cet e-mail est envoyé de manière automatique. Il n'est donc pas nécessaire d'y répondre en retour.</a>
+                    </div>"
+                    ];
+        //\Mail::to("lobouebeugrewilliams55@gmail.com")->send(new ContactMail($contenu, $chemin_stockage_bordereau));
+
+        unlink($chemin_stockage_bordereau);
     }
 
     public function imprimer_bordereau(Request $req, $refact = null)
@@ -7339,17 +7329,17 @@ public function upload_document_prise_en_charge(Request $req)
         } else {
             $dossier = $candidate3;
         }
-
+        
         if ($numrecep == "" || $numbon == "") {
             echo "Erreur : Numéro de sinistre ou numéro de bon manquant.";
             return;
         }
-
+        
         if (!$req->hasFile('fichier_document')) {
             echo "Erreur : Aucun fichier reçu.";
             return;
         }
-
+        
         $fichier = $req->file('fichier_document');
 
         if (!$fichier->isValid()) {
@@ -7390,7 +7380,7 @@ public function upload_document_prise_en_charge(Request $req)
             echo "Erreur: dossier non inscriptible: " . $dossier;
             return;
         }
-
+              
         try {
             if ($fichier->move($dossier, $fichier_renomme)) {
                 // Retourner ok et le chemin complet pour vérification côté client/dev
@@ -8954,8 +8944,7 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
         # CHARGEMENT DE LA VUE
         return view('ajax/_siege/service_sinistre/saisir_bon/tableau_affiche_bons_saisies_pour_fin_saisie', $page_data);
     }
-     
-    
+
     public function valider_terminer_saisie(Request $req)
     {
         $all_model = new All_model();
@@ -11238,8 +11227,7 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
             $montant_total = $montant_total + $value['montant'];
         }
 
-        echo $numenreg;
-
+        
         # ENREGISTREMENT DANS recu_comptabilite (nouvelle table pour les reçus groupés)
         $donnees = [
                     'montant' => $montant_total,
@@ -11247,72 +11235,6 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                     'numenreg' => $numoperation_groupe
                     ];
         $all_model->add_ligne('recu_comptabilite', $donnees);
-
-        # ENVOI DU MESSAGE
-        $sms = $libelle_encaissement." / ".$ndest." : ".number_format($montant_total, 0, ',', '.')." F.CFA";
-        #envoyer_sms_indice('0707696592', $sms, 2);
-
-        # LES OPERATIONS DE LA JOURNEE
-        $lignes = "";
-        $les_operations_encaissement_de_la_journee = $all_model->les_operations_encaissement_de_la_journee(dateheure(3));
-        $total_entree = 0;
-        $total_sortie = 0;
-        foreach($les_operations_encaissement_de_la_journee as $value)
-        {
-            if($value->action == 'enc'){$montant_entree = number_format($value->mtpreleve, 0, ',', '.'); $total_entree = $total_entree + $value->mtpreleve; $montant_sortie = "";}
-            if($value->action == 'sortie'){$montant_entree = ""; $montant_sortie = number_format($value->mtpreleve, 0, ',', '.'); $total_sortie = $total_sortie + $value->mtpreleve;;}
-            if($montant_entree == ""){}else{$montant_entree = "+".$montant_entree;}
-            if($montant_sortie == ""){}else{$montant_sortie = "-".$montant_sortie;}
-
-            $lignes = $lignes. "<tr style='font-size: 10pt;'>
-                                    <td>".$value->libel." / ".$value->ndest."</td>
-                                    <td><span style='color: green;'><strong>".$montant_entree."</strong></span></td>
-                                    <td><span style='color: red;'><strong>".$montant_sortie."</strong></span></td>
-                                </tr>";
-        }
-
-        # EMAIL
-        $_SESSION['objet'] = $objet = "SOGEMAD : NOUVELLE OPERATION DE CAISSE";
-        $contenu = [
-                    'title' => '',
-                    'body' => "
-                    <br>
-                    <span style='font-size: 12pt;'>
-                        <strong>".$libelle_encaissement." / ".$ndest." : ".number_format($montant_total, 0, ',', '.')." F.CFA</strong>, le ".date_fr(dateheure(3))." à ".dateheure(5).".
-                    </span><br><br>
-                    <span style='font-size: 12pt;'>Ci-dessous toutes les opérations de la journée :</span>
-                    <table border='1' style='font-size: 12pt; width: 100%; border-collapse: collapse; border-radius: 5px;'>
-                        <tr style='font-size: 12pt; background: #031a47; color: white;'>
-                            <td>OPERATIONS</td>
-                            <td>ENTREES (F.CFA)</td>
-                            <td>SORTIES (F.CFA)</td>
-                        </tr>
-                        ".$lignes."
-                        <tr style='font-size: 13pt;'>
-                            <td><span style='font-weight: bold;'>TOTAUX</td>
-                            <td><span style='color: green; font-weight: bold;'><strong>+".number_format($total_entree, 0, ',', '.')."</strong></span></td>
-                            <td><span style='color: red; font-weight: bold;'><strong>-".number_format($total_sortie, 0, ',', '.')."</strong></span></td>
-                        </tr>
-                        <tr style='font-size: 13pt; background: #031a47; color: white;'>
-                            <td>BILAN DES OPERATIONS</td>
-                            <td colspan='2'><center>".number_format($total_entree - $total_sortie, 0, ',', '.')." F.CFA</center></td>
-                        </tr>
-                    </table>
-                    <br>
-                    -----
-                    <br>
-                    <div style='color: #073460; font-size: 8pt;'>
-                        Cet e-mail est envoyé de manière automatique. Il n'est donc pas possible d'y répondre en retour.</a>
-                    </div>"
-                    ];
-
-        Mail::to([
-            'lukdio@hotmail.fr',
-            'noreply@sogemadgestion.com',
-            'lukdio@caresogemad.net',
-            'lucien.kouadio@sogemad.com',
-            'kouamegerardphilippe@gmail.com'
-        ])->send(new \App\Mail\ContactMail($contenu, '', $objet));
     }
 
     public function rechercher_afficher_resultat_etat_comptabilite(Request $req)
@@ -12076,89 +11998,153 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
     {
         $all_model = new All_model();
 
-        $prestataire = $req->input('prestataire');
-        $compagnie = $req->input('compagnie');
-        $mois_conso = $req->input('mois_conso');
-        $annee_conso = $req->input('annee_conso');
-        $periode_conso = $annee_conso."-".$mois_conso;
-        $suite_periode = "";
-        $suite_compagnie = "";
+        $decoup = explode('|', (string) $req->input('prestataire'));
+        $codpresta = trim($decoup[0] ?? '');
+        if ($codpresta === '' || $codpresta === '0') {
+            return response()->json(['message' => 'Sélectionnez un prestataire.'], 422);
+        }
 
-        $decoup = explode('|', $prestataire);
-        $codpresta = $page_data['codpresta'] = $decoup[0];
-        $page_data['libelcheq'] = $decoup[1];
-        $page_data['nompresta'] = $nompresta = $decoup[2];
-        $page_data['adresse'] = $decoup[3];
+        $presta = DB::table('presta')->where('codpresta', $codpresta)->first(['codpresta', 'nompresta', 'libelcheq', 'adresse']);
+        if (!$presta) {
+            return response()->json(['message' => 'Prestataire introuvable.'], 404);
+        }
 
-        # VERIFICATION DE L'OUVERTURE DE CAISSE SI C'EST UN REMBOURSEMENT INDIVIDUEL
-        if($codpresta == 'SINDIV')
-        {
-            if(session()->get('userdata')['user_profil'] == '6')
-            {
-                $dernieres_operations = $all_model->derniere_ouverture_fermeture_caisse();
-                if((count($dernieres_operations) > 0)&&($dernieres_operations[0]->datecaisse != date('Y-m-d')))
-                {
-                    echo '
-                        <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="La caisse n\'est pas encore ouverte pour aujourd\'hui.<br>Veuillez procéder à son ouverture d\'abord.">
-                    ';
-                    exit();
+        if ($codpresta === RemboursementIndividuel::CODPRESTA) {
+            return response()->json(['message' => 'Les remboursements individuels se paient dans la page « Remboursement individuel » (onglet Suivi, dossiers à payer).'], 422);
+        }
 
-                }
-            }else
-            {
-                echo '
-                        <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="Cette opération doit s\'effectuer avec un compte qui a le profil de la comptabilité.">
-                    ';
-                exit();
+        # (ancien contrôle de caisse SINDIV, conservé pour mémoire)
+        if ($codpresta == 'SINDIV') {
+            if (session()->get('userdata')['user_profil'] != '6') {
+                return response()->json(['message' => 'Cette opération doit s\'effectuer avec un compte qui a le profil de la comptabilité.'], 403);
+            }
+            $dernieres_operations = $all_model->derniere_ouverture_fermeture_caisse();
+            if ((count($dernieres_operations) > 0) && ($dernieres_operations[0]->datecaisse != date('Y-m-d'))) {
+                return response()->json(['message' => 'La caisse n\'est pas encore ouverte pour aujourd\'hui. Veuillez procéder à son ouverture d\'abord.'], 409);
             }
         }
 
-        if(($mois_conso)&&($annee_conso)){$suite_periode = " AND recepsin.periodconso = '$periode_conso' ";}
-        if($compagnie){$suite_compagnie = " AND client.codcomp = '$compagnie' ";}
+        $mois = (string) $req->input('mois_conso');
+        $annee = (string) $req->input('annee_conso');
+        $periode = (preg_match('/^\d{2}$/', $mois) && $mois !== '00' && preg_match('/^\d{4}$/', $annee)) ? $annee.'-'.$mois : null;
+        $compagnie = (string) $req->input('compagnie');
+        $compagnie = ($compagnie !== '' && $compagnie !== '0') ? $compagnie : null;
 
-        # SERIALISATION DU CODPRESTA ET MISE EN SESSION
+        # MISE EN SESSION (lu par le traitement historique SINDIV)
         Session::put('codpresta_reglement', serialize($codpresta));
-        Session::put('nompresta', serialize($nompresta));
+        Session::put('nompresta', serialize($presta->nompresta));
+        Session::forget(['numeros_reglement', 'tableau_fusionne_des_donnees']);
 
-        # RECHERCHE DES INFORMATIONS
-        $page_data['infos_factures'] = $all_model->factures_non_reglees($codpresta, $suite_periode, $suite_compagnie);
+        $page_data['codpresta'] = $codpresta;
+        $page_data['nompresta'] = $presta->nompresta;
+        $page_data['libelcheq'] = $presta->libelcheq ?: $presta->nompresta;
+        $page_data['adresse'] = $presta->adresse;
+        $page_data['periode'] = $periode;
+        $page_data['libelle_compagnie'] = $compagnie ? (DB::table('compagnie')->where('codcomp', $compagnie)->value('libcomp') ?: $compagnie) : null;
+        $page_data['reglements'] = (new ReglementFactures())->reglements_a_payer($codpresta, $periode, $compagnie);
 
-        # CHARGEMENT DE LA VUE
         return view('ajax/_siege/service_reglement/reglement_facture/resultat_recherche_factures_a_regler', $page_data);
     }
 
     public function ajoute_reglement_pour_paiement(Request $req)
     {
-        $all_model = new All_model();
-        $page_data['numeros_reglement'] = $numeros_reglement = $req->input('numeros_reglement');
-        $page_data['libelcheq'] = $req->input('libelcheq');
-        $page_data['adresse'] = $req->input('adresse');
-        $tableau_fusionne_des_donnees = [];
-        $les_clients = [];
+        $codpresta = unserialize(Session::get('codpresta_reglement', serialize('')));
+        $numeros = array_values(array_unique(array_filter(array_map(
+            fn ($v) => trim(explode('|', (string) $v)[0]),
+            (array) $req->input('numeros_reglement', [])
+        ))));
 
-        foreach($numeros_reglement as $value)
-        {
-            $numregle = explode('|', $value)[0];
-            $tableau_fusionne_des_donnees[] = $all_model->les_factures_du_reglement($numregle);
+        if ($codpresta === '' || !$numeros) {
+            return response()->json(['message' => 'Sélectionnez au moins un règlement à payer.'], 422);
         }
 
-        // var_dump($numeros_reglement); exit;
+        $service = new ReglementFactures();
+        $lignes = $service->lignes_des_reglements($numeros);
+        if ($lignes->isEmpty() || $lignes->contains(fn ($l) => (string) $l->codpresta !== (string) $codpresta)) {
+            return response()->json(['message' => 'Ces règlements n\'appartiennent pas au prestataire recherché. Relancez la recherche.'], 422);
+        }
 
-        # SERIALISATION DES NUMEROS DE REGLEMENT ET MISE EN SESSION
+        $deja_payes = DB::table('reglement')->whereIn('numregle', $numeros)->where('regler', 1)->pluck('numregle');
+        if ($deja_payes->isNotEmpty()) {
+            return response()->json(['message' => 'Déjà payé : '.$deja_payes->implode(', ').'. Relancez la recherche.'], 409);
+        }
+
+        $presta = DB::table('presta')->where('codpresta', $codpresta)->first(['nompresta', 'libelcheq', 'adresse']);
+        $groupes = $lignes->groupBy('numregle');
+
+        # MISE EN SESSION (traitement historique SINDIV : valider_reglement)
+        $numeros_reglement = $groupes->map(fn ($g, $numregle) => $numregle.'|'.(int) $g->sum('montpaye'))->values()->all();
+        $tableau_fusionne_des_donnees = $groupes->map(fn ($g) => $g->all())->values()->all();
         Session::put('numeros_reglement', serialize($numeros_reglement));
         Session::put('tableau_fusionne_des_donnees', serialize($tableau_fusionne_des_donnees));
 
-        $page_data['tableau_fusionne_des_donnees'] = $tableau_fusionne_des_donnees;
-        $page_data['banque'] = $all_model->get_table('banque');
+        $page_data['codpresta'] = $codpresta;
+        $page_data['nompresta'] = $presta->nompresta ?? '';
+        $page_data['libelcheq'] = ($presta->libelcheq ?? '') ?: ($presta->nompresta ?? '');
+        $page_data['adresse'] = $presta->adresse ?? '';
+        $page_data['groupes'] = $groupes;
+        $page_data['numeros'] = $groupes->keys()->all();
+        $page_data['total_depose'] = (int) $lignes->sum('montdepot');
+        $page_data['total_paye'] = (int) $lignes->sum('montpaye');
+        $page_data['total_rejet'] = (int) $lignes->sum('montrejet');
+        $page_data['banques'] = DB::table('banque')->orderBy('libbanq')->get(['codbanq', 'libbanq']);
+        $page_data['procurations'] = DB::table('procuration')->where('codpresta', $codpresta)->where('valide', '1')->get(['nomproc', 'cni']);
+        $page_data['modes'] = ReglementFactures::MODES;
+        $page_data['operateurs'] = ReglementFactures::OPERATEURS;
+        $page_data['remboursement_individuel'] = $codpresta === 'SINDIV';
 
-        $codpresta = $tableau_fusionne_des_donnees[0][0]->codpresta;
-        $suite_req = " AND procuration.codpresta = '$codpresta' AND valide = '1' ";
-        $page_data['procuration'] = $all_model->les_mandates_du_prestataire($suite_req);
-
-        # CHARGEMENT DE LA VUE
         return view('ajax/_siege/service_reglement/reglement_facture/resultat_details_factures_a_regler', $page_data);
+    }
+
+    /** Paiement des règlements choisis par chèque, virement ou mobile money (hors remboursement individuel). */
+    public function enregistrer_paiement_reglement(Request $req)
+    {
+        $codpresta = unserialize(Session::get('codpresta_reglement', serialize('')));
+        if ($codpresta === '') {
+            return response()->json(['message' => 'Session expirée : relancez la recherche.'], 419);
+        }
+        if ($codpresta === 'SINDIV') {
+            return response()->json(['message' => 'Le remboursement individuel passe par la caisse.'], 422);
+        }
+
+        try {
+            $resultat = (new ReglementFactures())->payer(
+                $codpresta,
+                (array) $req->input('numeros', []),
+                $req->only(['mode', 'reference', 'codbanq', 'operateur', 'telephone', 'mandate', 'date_paiement']),
+                (string) (session()->get('userdata')['user_name'] ?? '')
+            );
+        } catch (ErreurFacturation $e) {
+            return response()->json(['message' => $e->getMessage()], $e->statut());
+        }
+
+        Session::forget(['numeros_reglement', 'tableau_fusionne_des_donnees']);
+
+        return response()->json([
+            'message'       => 'Règlement enregistré.',
+            'lot'           => $resultat->lot,
+            'mode'          => $resultat->mode,
+            'libelle_mode'  => ReglementFactures::MODES[$resultat->mode]['libelle'],
+            'montant'       => $resultat->montant,
+            'numeros'       => $resultat->numeros,
+            'bordereau_url' => url('imprimer_bordereau_paiement/'.$resultat->lot),
+            'cheque_url'    => $resultat->mode === 'cheque'
+                ? url('impression_cheques/'.$codpresta.'/'.$resultat->codbanq.'/'.$resultat->date.'/'.$resultat->montant)
+                : null,
+        ]);
+    }
+
+    /** Bordereau de règlement d'une opération de paiement (chèque, virement ou mobile money). */
+    public function imprimer_bordereau_paiement(Request $req, $lot)
+    {
+        try {
+            $page_data = (new ReglementFactures())->donnees_bordereau((string) $lot);
+        } catch (ErreurFacturation $e) {
+            abort($e->statut(), $e->getMessage());
+        }
+
+        $pdf = PDF::loadView('ajax/_siege/service_reglement/impressions/etat_bordereau_reglement_facture', $page_data);
+        return $pdf->stream('Etat du bordereau de reglement.pdf');
     }
 
     public function valider_reglement(Request $req)
@@ -12588,6 +12574,9 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
     public function ajoute_sinistre(Request $req)
     {
         $all_model = new All_model();
+        if (trim((string) $req->input('codpresta')) === RemboursementIndividuel::CODPRESTA) {
+            return '<input type="hidden" id="status" value="erreur"><input type="hidden" id="message" value="Les remboursements individuels se traitent dans la page « Remboursement individuel ».">';
+        }
 
         $numero_reglement = $req->input('numero_reglement');
         $facture_complementaire = $req->input('facture_complementaire');
@@ -12686,132 +12675,70 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
         $all_model = new All_model();
         $numrecep = $req->input('numrecep') ?? "";
 
+        # FACTURE DU PORTAIL (NOUVEAU CIRCUIT) : CONTROLES + LIQUIDATION PAR BON
+        if (DB::table('recepsin')->where('numrecep', $numrecep)->whereNotNull('id_facture')->exists()) {
+            try {
+                (new TraitementFacturesSinistre())->valider($numrecep, (string) (session()->get('userdata')['user_name'] ?? ''));
+            } catch (ErreurFacturation $erreur) {
+                return response()->json(['success' => false, 'message' => $erreur->getMessage()], $erreur->statut());
+            }
+            return 'ok';
+        }
+
         # MAJ DE RECEPSIN
         $all_model->valider_facture($numrecep);
     }
 
     public function recherche_informations_quittance(Request $req)
     {
-        $all_model = new All_model();
-        $page_data['numregle'] = $numregle = $req->input('numregle') ?? "";
-
-        # RECHERCHE DES SINISTRES
-        $verif = $all_model->verif_niveau_traitement_facture($numregle);
-
-        if(count($verif) > 0)
-        {
-            if(($verif[0]->valide != 1)||($verif[0]->traite != 1))
-            {
-                echo '
-                    <input type="hidden" id="status" value="erreur">
-                    <input type="hidden" id="message" value="Certains sinistres de ce règlement n\'ont pas encore été validés, impossible de continuer.">
-                ';
-                exit();
-            }
-
-            $page_data['reception'] = $all_model->verif_point_des_factures_a_payer($numregle);
-			$page_data['decompt'] = $all_model->point_des_factures_a_payer($numregle);
-            // var_dump($page_data['reception']); exit;
-            return view('ajax/_siege/service_sinistre/edition_quittance_reglement/resultat_recherche_donnees_quittance', $page_data);
-        }else
-        {
-            echo '
-                <input type="hidden" id="status" value="erreur">
-                <input type="hidden" id="message" value="Numéro de règlement incorrect. Aucune facture trouvée sur ce numéro.">
-            ';
-            exit();
+        $service = new QuittanceReglement();
+        try {
+            $quittance = $service->donnees((string) $req->input('numregle'));
+        } catch (ErreurFacturation $e) {
+            return response()->json(['message' => $e->getMessage()], $e->statut());
         }
+
+        $page_data['q'] = $quittance;
+        $page_data['numregle'] = $quittance->numregle;
+        $page_data['bons'] = $service->bons($quittance->numregle);
+        $page_data['dans_bordereau_paie'] = DB::table('tmpbordereau')->where('numregle', $quittance->numregle)->exists();
+        $page_data['periode_libelle'] = $quittance->periodes->map(fn ($p) => libelle_periode($p))->implode(', ');
+
+        return view('ajax/_siege/service_sinistre/edition_quittance_reglement/resultat_recherche_donnees_quittance', $page_data);
     }
 
     public function imprime_quittance_reglement(Request $req, $numregle)
     {
-        $all_model = new All_model();
-        $page_data['numregle'] = $numregle;
-
-        $result = $page_data['result'] = $all_model->etat_quittance($numregle, 1);
-
-        // Si aucune donnée n'est trouvée, générer quand même la vue PDF avec un message explicite
-        if(count($result) === 0)
-        {
-            $userdata = session()->get('userdata');
-            $page_data['nomuser'] = is_array($userdata) && isset($userdata['user_first_name']) ? $userdata['user_first_name'] : '';
-            $page_data['today'] = dateheure(3);
-            $page_data['nom_affiche'] = '';
-            $page_data['som_montremb'] = 0;
-            // Passer codpresta utilisateur à la vue (avec valeur par défaut sûre)
-            $page_data['user_codpresta'] = is_array($userdata) && isset($userdata['user_codpresta']) ? $userdata['user_codpresta'] : 1;
-
-            try{
-                @ini_set('memory_limit', '1024M');
-                $pdf = PDF::loadView('ajax/_siege/service_sinistre/impressions/etat_quittance_de_reglement', $page_data);
-                return $pdf->stream('Quittance de règlement '.$numregle.'.pdf');
-            }catch(\Throwable $e){
-                \Log::error('imprime_quittance_reglement EMPTY error', [
-                    'numregle' => $numregle,
-                    'message' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString(),
-                ]);
-                return response('Erreur génération PDF (empty)', 500);
-            }
-        }
-
-        // Validateur (fallback si absent)
-        $page_data['validateur'] = '';
-        if(isset($result[0]) && isset($result[0]->user_valide)){
-            $page_data['validateur'] = $all_model->get_field_by_id('user', 'user_first_name', 'user_username', $result[0]->user_valide) ?? '';
-        }
-
-        // Nom utilisateur en session (fallback si non connecté via cette route)
         $userdata = session()->get('userdata');
-        $page_data['nomuser'] = is_array($userdata) && isset($userdata['user_first_name']) ? $userdata['user_first_name'] : '';
-        $page_data['today'] = dateheure(3);
-        // Passer codpresta utilisateur à la vue (avec valeur par défaut sûre)
-        $page_data['user_codpresta'] = is_array($userdata) && isset($userdata['user_codpresta']) ? $userdata['user_codpresta'] : 1;
-
-        $info = $all_model->info_etat_quittance($numregle);
-        $som_montremb = $all_model->som_montremb_etat_quittance($numregle);
-        // var_dump($info); exit;
-        $page_data['codpresta'] = isset($info[0]) ? ($info[0]->codpresta ?? '') : '';
-        $page_data['datcrea'] = isset($info[0]) ? ($info[0]->datcrea ?? '') : '';
-        $page_data['som_montremb'] = isset($som_montremb[0]) ? ($som_montremb[0]->montremb ?? 0) : 0;
-        $numrecep = isset($info[0]) ? ($info[0]->numrecep ?? null) : null;
-
-        if($page_data['codpresta'] !== 'SINDIV'){
-            $page_data['libelcheq'] = isset($info[0]) ? ($info[0]->libelcheq ?? '') : '';
-            $page_data['destinataire'] = isset($info[0]) ? ($info[0]->nompresta ?? '') : '';
-            $page_data['soussigne'] = isset($info[0]) ? ($info[0]->nompresta ?? '') : '';
-            $page_data['nom_affiche'] = isset($info[0]) ? ($info[0]->nompresta ?? '') : '';
-        }else{
-            $page_data['destinataire'] =  'SINISTRE MALADIE';
-            $page_data['nom_affiche'] = '';
-            if($numrecep){
-                $assure0 = $all_model->recup_nomassure_etat_quittance($numrecep);
-                if(isset($assure0[0]) && isset($assure0[0]->numfam)){
-                    $numfam = $assure0[0]->numfam;
-                    $assure = $all_model->membre1_par_num_famille($numfam);
-                    if(isset($assure[0]) && isset($assure[0]->nomassure)){
-                        $page_data['nom_affiche'] = $assure[0]->nomassure;
-                    }
-                }
-            }
+        if (!is_array($userdata) || (string) ($userdata['user_codpresta'] ?? '') !== '1') {
+            abort(403, 'Quittance réservée aux agents du siège.');
         }
-        // var_dump($result); exit;
-        # MARQUER COMME IMPRIME
-        DB::table('recepsin')->where('numregle', $numregle)->update(['imprime' => 1]);
 
-        # GENERATION DU PDF
-        try{
-            @ini_set('memory_limit', '1024M');
+        $service = new QuittanceReglement();
+        try {
+            $quittance = $service->donnees((string) $numregle);
+        } catch (ErreurFacturation $e) {
+            abort($e->statut(), $e->getMessage());
+        }
+
+        $page_data['q'] = $quittance;
+        $page_data['numregle'] = $quittance->numregle;
+        $page_data['nomuser'] = $userdata['user_first_name'] ?? '';
+        $page_data['duplicata'] = $quittance->deja_imprimee;
+
+        @ini_set('memory_limit', '1024M');
+        try {
             $pdf = PDF::loadView('ajax/_siege/service_sinistre/impressions/etat_quittance_de_reglement', $page_data);
-            return $pdf->stream('Quittance de règlement '.$numregle.'.pdf');
-        }catch(\Throwable $e){
-            \Log::error('imprime_quittance_reglement error', [
-                'numregle' => $numregle,
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
+            $sortie = $pdf->stream('Quittance de règlement '.$quittance->numregle.'.pdf');
+        } catch (\Throwable $e) {
+            \Log::error('imprime_quittance_reglement error', ['numregle' => $quittance->numregle, 'message' => $e->getMessage()]);
             return response('Erreur génération PDF', 500);
         }
+
+        # MARQUER COMME IMPRIMEE (seulement si le PDF a pu être produit)
+        $service->marquer_imprimee($quittance->numregle);
+
+        return $sortie;
     }
 
     public function ajoute_medicament_declare(Request $req)
@@ -15727,7 +15654,7 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                 {
                     echo '
                         <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="Cette facture est déjà archivée. L\'anulation de la validation est donc impossible.">
+                        <input type="hidden" id="message" value="Cette facture est déjà archivée. L\'annulation de la validation est donc impossible.">
                     ';
                     exit();
                 }
@@ -15736,7 +15663,7 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                 {
                     echo '
                         <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="Cette facture est déjà réglée. L\'anulation de la validation est donc impossible.">
+                        <input type="hidden" id="message" value="Cette facture est déjà réglée. L\'annulation de la validation est donc impossible.">
                     ';
                     exit();
                 }
@@ -15745,18 +15672,13 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                 {
                     echo '
                         <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="Cette facture est déjà réglée et le chèque est déjà remis au prestataire. L\'anulation de la validation est donc impossible.">
+                        <input type="hidden" id="message" value="Cette facture est déjà réglée et le chèque est déjà remis au prestataire. L\'annulation de la validation est donc impossible.">
                     ';
                     exit();
                 }
 
                 # ANNULATION DE LA VALIDATION
-                $donnees = [
-                            'traite' => 0,
-                            'valide' => 0,
-                            'typfact' => 3
-                            ];
-                $all_model->update_ligne('recepsin', $donnees, 'numrecep', $valeur_option);
+                $this->annuler_validation_sinistres(DB::table('recepsin')->where('numrecep', $valeur_option)->pluck('numrecep')->all());
 
                 echo '
                     <input type="hidden" id="status" value="success">
@@ -15782,7 +15704,7 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                 {
                     echo '
                         <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="Cette facture est déjà archivée. L\'anulation de la validation est donc impossible.">
+                        <input type="hidden" id="message" value="Cette facture est déjà archivée. L\'annulation de la validation est donc impossible.">
                     ';
                     exit();
                 }
@@ -15791,7 +15713,7 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                 {
                     echo '
                         <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="Cette facture est déjà réglée. L\'anulation de la validation est donc impossible.">
+                        <input type="hidden" id="message" value="Cette facture est déjà réglée. L\'annulation de la validation est donc impossible.">
                     ';
                     exit();
                 }
@@ -15800,18 +15722,13 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                 {
                     echo '
                         <input type="hidden" id="status" value="erreur">
-                        <input type="hidden" id="message" value="Cette facture est déjà réglée et le chèque est déjà remis au prestataire. L\'anulation de la validation est donc impossible.">
+                        <input type="hidden" id="message" value="Cette facture est déjà réglée et le chèque est déjà remis au prestataire. L\'annulation de la validation est donc impossible.">
                     ';
                     exit();
                 }
 
                 # ANNULATION DE LA VALIDATION
-                $donnees = [
-                    'traite' => 0,
-                    'valide' => 0,
-                    'typfact' => 3
-                    ];
-                $all_model->update_ligne('recepsin', $donnees, 'numregle', $valeur_option);
+                $this->annuler_validation_sinistres(DB::table('recepsin')->where('numregle', $valeur_option)->pluck('numrecep')->all());
 
                 echo '
                     <input type="hidden" id="status" value="success">
@@ -15826,6 +15743,28 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
                 exit();
             }
         }
+    }
+
+    /**
+     * Ancien circuit : la ligne repasse en saisie manuelle (typfact 3, non traitée), comme avant.
+     * Nouveau circuit (facture du portail) : la ligne reste réceptionnée avec ses bons ; seule la validation
+     * est retirée, pour corriger le décompte et revalider.
+     */
+    private function annuler_validation_sinistres(array $numreceps): void
+    {
+        if (!$numreceps) {
+            return;
+        }
+
+        DB::transaction(function () use ($numreceps) {
+            DB::table('recepsin')->whereIn('numrecep', $numreceps)->whereNull('id_facture')
+                ->update(['traite' => 0, 'valide' => 0, 'typfact' => 3]);
+
+            DB::table('recepsin')->whereIn('numrecep', $numreceps)->whereNotNull('id_facture')
+                ->update(['valide' => 0]);
+
+            (new TraitementFacturesSinistre())->apres_annulation_validation($numreceps);
+        });
     }
 
     public function creer_prestataire(Request $req)
@@ -16748,7 +16687,12 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
         $action = $req->input('action') ?? 0;
         $infos_reglement = $all_model->infos_bordereau_paie($numregle);
 
-        if($action == 'ajouter')
+        if(($action == 'ajouter') && count($infos_reglement) === 0)
+        {
+            return response()->json(['message' => 'Règlement introuvable.'], 404);
+        }
+
+        if(($action == 'ajouter') && !DB::table('tmpbordereau')->where('numregle', $numregle)->exists())
         {
             $donnees = [
                         'numregle' => $infos_reglement[0]->numregle,
@@ -17013,13 +16957,35 @@ private function envoyerSmsEncaissementImpaye(string $numencais): array
 
     public function supprime_facture_societe_privee(Request $req)
     {
-        $all_model = new All_model();
+        # SEUL LE PROFIL QUI GERE LES FACTURES DES SOCIETES PEUT SUPPRIMER
+        if((string) (session()->get('userdata')['user_profil'] ?? '') !== '7')
+        {
+            return response()->json(['message' => "Vous n'êtes pas autorisé à supprimer une facture."], 403);
+        }
 
-        $numfacture = $req->input('numfacture') ?? "";
+        $numfacture = trim((string) $req->input('numfacture'));
 
-        # SUPPRESSION DE LA FACTURE ET SES DETAILS
-        $all_model->delete_ligne('factureclient', 'numfacture', $numfacture);
-        $all_model->delete_ligne('factureclient_detail', 'numfacture', $numfacture);
+        return DB::transaction(function () use ($numfacture) {
+            $facture = $numfacture !== '' ? DB::table('factureclient')->where('numfacture', $numfacture)->lockForUpdate()->first() : null;
+            if(!$facture)
+            {
+                return response()->json(['message' => 'Cette facture est introuvable ou déjà supprimée.'], 422);
+            }
+
+            # UNE FACTURE REGLEE, MEME EN PARTIE, NE SE SUPPRIME PAS
+            $encaissee = DB::table('encaissement')->where('num_facture_societe_privee', $numfacture)
+                ->where(fn ($q) => $q->whereNull('etatanul')->orWhere('etatanul', '<>', 1))->exists();
+            if((int) $facture->regle === 1 || (int) $facture->montant_regle > 0 || $encaissee)
+            {
+                return response()->json(['message' => 'La facture '.$numfacture.' est réglée, en totalité ou en partie : elle ne peut pas être supprimée.'], 409);
+            }
+
+            # SUPPRESSION DE LA FACTURE ET SES DETAILS
+            DB::table('factureclient_detail')->where('numfacture', $numfacture)->delete();
+            DB::table('factureclient')->where('numfacture', $numfacture)->delete();
+
+            return response()->json(['message' => 'Suppression effectuée avec succès.']);
+        });
     }
 
     public function afficher_resultat_cheque_global(Request $req)

@@ -185,9 +185,9 @@
         height: 36px;
         place-items: center;
         padding: 0;
-        border: 1px solid #f0c5c7;
+        border: 1px solid transparent;
         border-radius: 9px;
-        background: #fff2f2;
+        background: #fdecec;
         color: var(--vbd-red);
         font-size: 1.1rem;
         cursor: pointer;

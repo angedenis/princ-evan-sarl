@@ -61,7 +61,7 @@
         </div>
     </div>
 </div>
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
+<script>fs_init_select2();</script>
 <script>
     $(document).ready(function() {
         tableauListing = $('#tableau_listing').DataTable();

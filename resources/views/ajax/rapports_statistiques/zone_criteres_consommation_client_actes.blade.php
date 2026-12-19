@@ -235,7 +235,7 @@ window.lancerConsosActesClient = function(btn){
                         .text-end { text-align:right; }
                     </style>
                     <div style="margin-bottom:16px; overflow:hidden;">
-                        <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo" style="height:60px; float:left; margin-right:16px;">
+                        <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo" style="height:60px; float:left; margin-right:16px;">
                         <div style="float:left; line-height:1.35;">
                             <h1>État des consommations par actes</h1>
                             <div class="meta"><span class="muted">Client:</span> <b>${clientRef}</b></div>

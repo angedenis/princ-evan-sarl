@@ -1,132 +1,154 @@
 <?php
+    /**
+     * Bordereau de règlement de facture (PDF dompdf, paysage) : données de ReglementFactures::donnees_bordereau().
+     * Charte PRINC'EVAN SARL (noir #20232a / rouge #d71920), comme la quittance de règlement.
+     * Logo lu en chemin local : pas de requête HTTP vers APP_URL (le serveur de dev ne peut pas se répondre à lui-même).
+     */
     use App\Models\All_model; $all_model = new All_model();
-?>
+    $libelle_reference = $libelle_reference ?? 'N° DE CHEQUE';
+    $libelle_mode = $libelle_mode ?? 'CHEQUE';
+    $precision_mode = $precision_mode ?? '';
 
-<title>Etat du bordereau de règlement</title>
-<!-- ORIENTATION DE LA PAGE EN PAYSAGE -->
+    $societe = config('app.societe_nom', "PRINC'EVAN SARL");
+    $f = fn ($n) => number_format((float) ($n ?? 0), 0, ',', '.');
+    $e = fn ($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
+    $d = fn ($date) => ($date && strpos((string) $date, '0000-00-00') !== 0) ? date('d/m/Y', strtotime($date)) : '—';
+
+    $chemin_logo = public_path('logope.png');
+    $logo = is_file($chemin_logo) ? str_replace('\\', '/', $chemin_logo) : '';
+
+    $autorise = (string) (session()->get('userdata')['user_codpresta'] ?? '') === '1' && !empty($num_cheque);
+    $utilisateur = session()->get('userdata')['user_name'] ?? '';
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bordereau de règlement de facture</title>
 <style>
-    @page { size: landscape; }
+    @page { size: landscape; margin: 10mm 10mm 16mm 10mm; }
+    body { margin: 0; color: #20232a; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-size: 8.5pt; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { vertical-align: top; }
+
+    .entete td { padding: 0; vertical-align: middle; }
+    .logo { width: 70px; height: 52px; }
+    .titre { padding: 6px 10px; border-left: 3px solid #d71920; background: #20232a; color: #ffffff; text-align: right; }
+    .titre strong { display: block; font-size: 11pt; letter-spacing: 0.03em; }
+    .titre span { display: block; margin-top: 1px; color: #c2c6ce; font-size: 7pt; }
+
+    .infos { margin-top: 8px; border: 1px solid #e5e7eb; }
+    .infos td { width: 25%; padding: 5px 8px; }
+    .libelle { display: block; color: #a90f16; font-size: 6.5pt; font-weight: bold; letter-spacing: 0.05em; text-transform: uppercase; }
+    .valeur { font-size: 9pt; font-weight: bold; }
+
+    .reglement { margin-top: 10px; page-break-inside: auto; }
+    .reglement .numero td { padding: 5px 6px; border-bottom: 1px solid #f0c5c7; background: #fff2f2; color: #a90f16; font-size: 8.5pt; font-weight: bold; }
+    .reglement th { padding: 4px 6px; background: #20232a; color: #ffffff; font-size: 7pt; text-align: left; text-transform: uppercase; }
+    .reglement td { padding: 3px 6px; border-bottom: 1px solid #eceef1; font-size: 8pt; }
+    .reglement tr.pair td { background: #fafafb; }
+    .reglement .num { text-align: right; white-space: nowrap; }
+    .reglement tr.sous-total td { padding: 4px 6px; border-top: 1px solid #d71920; border-bottom: none; background: #fafafb; font-weight: bold; }
+
+    .pied-tab { margin-top: 10px; }
+    .pied-tab td { padding: 0; vertical-align: middle; }
+    .compte { color: #707783; font-size: 7pt; font-style: italic; }
+    .total { padding: 6px 12px; background: #d71920; color: #ffffff; font-size: 10pt; font-weight: bold; text-align: right; white-space: nowrap; }
+
+    .vide { margin-top: 20px; padding: 10px; border: 1px solid #f0c5c7; background: #fff2f2; color: #a90f16; }
+
+    .pied { position: fixed; bottom: -10mm; left: 0; right: 0; padding-top: 4px; border-top: 1.5px solid #d71920; color: #707783; font-size: 6.5pt; }
+    .pied td { padding: 0; }
 </style>
-<?php if((session()->get('userdata')['user_codpresta'] == 1)&&($num_cheque)){ ?>
-    <table width="100%" border="0" align="center">
+</head>
+<body>
+
+<div class="pied">
+    <table><tr>
+        <td><strong><?=$e($societe);?></strong> · Bordereau de règlement de facture<?= $autorise ? ' · '.$e($libelle_mode).' '.$e($num_cheque) : '';?></td>
+        <td style="text-align: right;">Édité le <?=date('d/m/Y à H:i');?><?= $utilisateur ? ' par '.$e($utilisateur) : '';?></td>
+    </tr></table>
+</div>
+
+<table class="entete">
+    <tr>
+        <td style="width: 85px;"><?php if ($logo) { ?><img class="logo" src="<?=$logo;?>" alt="<?=$e($societe);?>"><?php } ?></td>
+        <td>
+            <div class="titre">
+                <strong>BORDEREAU DE RÈGLEMENT DE FACTURE</strong>
+                <span><?=$e($societe);?> · Gestion des règlements prestataires</span>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<?php if ($autorise) { ?>
+    <table class="infos">
         <tr>
-            <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="<?=config('app.url');?>/public/thm/img/logoweb.png">
-                <font size="+1" color="#0000CC"><center></center></font>
-            </td>
-            <td>
-                <table width="100%" border="1" align="center" style="border-collapse: collapse; border: 1px dashed black; background: #e1f4fb;">
-                    <tr>
-                        <td>
-                            <span style="font-size: 13pt;">
-                                <strong><center>BORDEREAU DE REGLEMENT DE FACTURE</center></strong>
-                            </span>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-            <td align="right">
-                <font style="font-size: 10pt;"><?=date_fr(dateheure(3));?> </font>
-            </td>
+            <td><span class="libelle">Prestataire</span><span class="valeur"><?=$e($nompresta);?></span></td>
+            <td><span class="libelle">Mode de règlement</span><span class="valeur"><?=$e($libelle_mode);?></span></td>
+            <td><span class="libelle"><?=$e($libelle_reference);?></span><span class="valeur"><?=$e($num_cheque);?></span></td>
+            <td><span class="libelle"><?= $libelle_mode === 'MOBILE MONEY' ? 'Opérateur · téléphone' : 'Banque';?></span><span class="valeur"><?=$e($precision_mode ?: '—');?></span></td>
         </tr>
     </table>
-    <br>
-    <table width="100%" border="0" align="center">
-        <tr style="font-size: 11pt;">
-            <td colspan="3" valign="top">
-                N° DE CHEQUE : <strong><?=$num_cheque;?></strong>
-            </td>
-        </tr>
-        <tr style="font-size: 11pt;">
-            <td colspan="3" valign="top">
-                PRESTATAIRE : <strong><?=$nompresta;?></strong>
-            </td>
-        </tr>
-    </table>
-    <br>
-        <?php
-            $i = 0;
-            $total_cheque = 0;
-            $total_regle = 0;
-            foreach($tableau_fusionne_des_donnees as $value0)
-            {
-        ?>
-        <table width="100%" border="1" style="border-collapse: separate; border: 0px solid black; border-spacing: 0;">
-            <tr style="background: #e1f4fb; font-weight: bold; font-size: 11pt;">
-                <td colspan="9"><center>N° DE REGLEMENT : <?=$value0[0]->numregle;?></center></td>
-            </tr>
-            <tr style="background: #e1f4fb; font-weight: bold; font-size: 11pt;">
-                <td width="200px">Client</td>
-                <td width="120px">Référence Facture</td>
-                <td width="90px">N° Sinistre</td>
-                <td width="100px">N° Règlement</td>
-                <td width="80px">Date Dépôt</td>
-                <td width="110px">Montant Sinistre</td>
-                <td width="100px">Montant Payé</td>
-                <td width="100px">Montant Rejet</td>
-                <td width="90px">Date Chèque</td>
-            </tr>
-        <?php
-                foreach($value0 as $value)
-                {
-                    $date_cheque = $all_model->get_field_by_id('reglement', 'datecheq', 'numregle', $value->numregle);
-        ?>
-                    <tr style="font-size:9pt;">
-                        <td><?=$value->nomcli;?></td>
-                        <td><?=$value->refact;?></td>
-                        <td><?=$value->numrecep;?></td>
-                        <td><?=$value->numregle;?></td>
-                        <td><?=date_fr($value->datdep);?></td>
-                        <td><?=number_format($value->montantsin, 0, ',', '.') ?? "0";?></td>
-                        <td><?=number_format($value->montpaye, 0, ',', '.') ?? "0";?></td>
-                        <td><?=number_format($value->montrejet, 0, ',', '.') ?? "0";?></td>
-                        <td><?=date_fr($date_cheque);?></td>
-                    </tr>
-        <?php 
-                    $total_regle += $value->montpaye;
-                    $i++;
-                }
-        ?>
-            <tr style="background: #e1f4fb; font-weight: bold; font-size: 11pt;">
-                <td colspan="6"><center>MONTANT TOTAL DU REGLEMENT N° <?=$value->numregle;?></center></td>
-                <td><?=number_format($total_regle, 0, ',', '.') ?? "0";?></td>
-                <td colspan="2"></td>
-            </tr>
-        </table>
-        <?php
-            $total_cheque += $total_regle;
-            $total_regle = 0;
-        ?>
-        <br>
-        <?php
-            } 
-        ?>
-        <span style="font-size: 10pt;"><i>Nombre de ligne(s) : <?=$i;?>.</i></span>
-        <br>
-        <br>
-        <table width="100%" border="0" align="center" style="border-collapse: collapse; border: 1px dashed black; background: #e1f4fb;">
+
+    <?php
+        $nb_lignes = 0;
+        $total_general = 0;
+        foreach ($tableau_fusionne_des_donnees as $lignes) {
+            $total_reglement = 0;
+            $numregle = $lignes[0]->numregle;
+            $date_reglement = $all_model->get_field_by_id('reglement', 'datecheq', 'numregle', $numregle);
+    ?>
+    <table class="reglement">
+        <thead>
+            <tr class="numero"><td colspan="7">Règlement n° <?=$e($numregle);?> · réglé le <?=$d($date_reglement);?></td></tr>
             <tr>
-                <td>
-                    <span style="font-size: 13pt;">
-                        <center>MONTANT TOTAL DU CHEQUE <?=$num_cheque;?> : <strong><?=number_format($total_cheque, 0, ',', '.') ?? "0";?> F.CFA</strong></center>
-                    </span>
-                </td>
+                <th style="width: 26%;">Client</th>
+                <th>Référence facture</th>
+                <th>N° sinistre</th>
+                <th>Date dépôt</th>
+                <th class="num">Montant sinistre</th>
+                <th class="num">Montant payé</th>
+                <th class="num">Montant rejeté</th>
             </tr>
-        </table>
-<?php }else{ ?>
-    <table width="100%" border="0" align="center">
+        </thead>
+        <tbody>
+        <?php foreach ($lignes as $i => $l) {
+                $total_reglement += $l->montpaye;
+                $nb_lignes++;
+        ?>
+            <tr class="<?= $i % 2 ? 'pair' : '';?>">
+                <td><?=$e($l->nomcli);?></td>
+                <td><?=$e($l->refact);?></td>
+                <td><?=$e($l->numrecep);?></td>
+                <td><?=$d($l->datdep);?></td>
+                <td class="num"><?=$f($l->montantsin);?></td>
+                <td class="num"><strong><?=$f($l->montpaye);?></strong></td>
+                <td class="num"><?=$f($l->montrejet);?></td>
+            </tr>
+        <?php } ?>
+            <tr class="sous-total">
+                <td colspan="5">Total du règlement n° <?=$e($numregle);?> (<?=count($lignes);?> ligne(s))</td>
+                <td class="num"><?=$f($total_reglement);?></td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+    <?php
+            $total_general += $total_reglement;
+        }
+    ?>
+
+    <table class="pied-tab">
         <tr>
-            <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="<?=config('app.url');?>/public/thm/img/logoweb.png">
-                <font size="+1" color="#0000CC"><center></center></font>
-            </td>
-            <td align="right"></td>
-        </tr>
-        <tr>
-            <td valign="top">
-                <br>
-                Aucun bordereau trouvé.
-            </td>
+            <td class="compte"><?=count($tableau_fusionne_des_donnees);?> règlement(s) · <?=$nb_lignes;?> ligne(s)</td>
+            <td style="width: 55%;"><div class="total">MONTANT TOTAL RÉGLÉ (<?=$e($libelle_mode);?> <?=$e($num_cheque);?>) : <?=$f($total_general);?> F CFA</div></td>
         </tr>
     </table>
+<?php } else { ?>
+    <div class="vide">Aucun bordereau trouvé.</div>
 <?php } ?>
+
+</body>
+</html>

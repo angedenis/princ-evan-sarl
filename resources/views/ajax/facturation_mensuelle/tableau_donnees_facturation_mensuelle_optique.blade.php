@@ -75,6 +75,8 @@
 <div id="div_retour_bon_optique" class="col-12 custom-card-retour"></div>
 
 <input type="hidden" id="periode_facture" value="{{$periode_facture ?? ''}}">
+<input type="hidden" id="codpresta_facturation_selectionne" value="{{ $codpresta_facturation ?? '' }}">
+<input type="hidden" id="type_facturation_selectionne" value="{{ $type_de_facturation ?? '' }}">
 <script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
 <input type="hidden" id="action_ajout_bon_facturation_mensuelle_optique" value="{{('ajout_bon_facturation_mensuelle_optique')}}">
 <script>

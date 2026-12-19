@@ -2,7 +2,7 @@
 <div align="center" style="height:auto;width:100%; margin-left:auto; margin-right:auto">
     <table>
       <tr>
-        <td width="23%" ><img src="{{config('app.url')}}public/thm/img/logoweb.png" width="160" height="50" style="margin-bottom:0;"/></td>
+        <td width="23%" ><img src="{{ asset('thm/img/logoweb.png') }}" width="160" height="50" style="margin-bottom:0;"/></td>
         <td width="42%" style="text-align:center">
             <p>Abidjan Plateau Bd Delafosse,</p>
             <p>SICOGI CIté Esculape 2 Bat G</p>
@@ -80,7 +80,7 @@
 
       <table>
         <tr>
-          <td width="23%" ><img src="{{config('app.url')}}public/thm/img/logoweb.png" width="160" height="50" style="margin-bottom:0;"/></td>
+          <td width="23%" ><img src="{{ asset('thm/img/logoweb.png') }}" width="160" height="50" style="margin-bottom:0;"/></td>
           <td width="42%" style="text-align:center">
               <p>Abidjan Plateau Bd Delafosse,</p>
               <p>SICOGI CIté Esculape 2 Bat G</p>

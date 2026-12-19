@@ -298,8 +298,16 @@
     }
 
     .vf-resultats .vfr-icon-btn--cut {
+        /* Même taille que le bouton « œil » */
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
         background: #fff2f2;
         color: var(--vfr-red);
+    }
+
+    .vf-resultats .vfr-icon-btn--cut i {
+        font-size: 1.35rem;
     }
 
     .vf-resultats .vfr-icon-btn--cut:hover,
@@ -425,7 +433,7 @@
         $collection_donnees = collect($donnees);
         $total_depot = $collection_donnees->sum(function ($s) { return (float) ($s->montdepot ?? 0); });
         $nb_validees = $collection_donnees->where('valide', 1)->count();
-        $acces_detachement = (session()->get('userdata')['user_acces'] ?? null) == 4;
+        $acces_detachement = in_array(session()->get('userdata')['user_acces'] ?? null, [4, 1]);
     ?>
     <div class="vfr-card">
         <!-- En-tête -->
@@ -492,11 +500,18 @@
                                 <td><span class="vfr-client">{{$sinistre->nomcli}}</span></td>
                                 <td class="vfr-amount" data-order="{{ (float) ($sinistre->montdepot ?? 0) }}">
                                     {{number_format($sinistre->montdepot ?? 0, 0, ',', '.')}} F.CFA
+                                    @if(!empty($sinistre->id_facture) && $sinistre->valide == 1 && $sinistre->montant_liquide !== null)
+                                        <br><small class="text-muted">Liquidé {{ number_format((float) $sinistre->montant_liquide, 0, ',', '.') }}
+                                        @if((float) $sinistre->montant_rejete > 0) · rejeté {{ number_format((float) $sinistre->montant_rejete, 0, ',', '.') }} @endif</small>
+                                    @endif
                                 </td>
                                 <td><span class="vfr-period">{{libelle_periode($sinistre->periodconso)}}</span></td>
                                 <td>
                                     @if($sinistre->valide == 1)
                                     <span class="vfr-status vfr-status--ok"><i class="ti ti-circle-check"></i> Validée</span>
+                                    @elseif(!empty($sinistre->id_facture) && $sinistre->traite != 1)
+                                    {{-- Facture du portail pas encore réceptionnée : la validation sera refusée --}}
+                                    <span class="vfr-status vfr-status--wait"><i class="ti ti-inbox"></i> {{ ($sinistre->statut ?? '') === 'pieces_manquantes' ? 'Pièces manquantes' : 'À réceptionner' }}</span>
                                     @else
                                     <span class="vfr-status vfr-status--wait"><i class="ti ti-clock"></i> À valider</span>
                                     @endif

@@ -662,19 +662,19 @@ WHERE annule = 0
         $donnees = ['matricule' => $matricule];
         if($parametre == 0){
             $sql = "SELECT idville
-                    FROM bon,presta
-                    WHERE matricule = :matricule
-                    and DATEDIFF( NOW(),datebon) <=15
-                    and bon.codpresta = presta.codpresta
-                    and annule =0
-                    and partsog >0";
+                    FROM bon
+                    INNER JOIN presta ON bon.codpresta = presta.codpresta
+                    WHERE bon.matricule = :matricule
+                    AND bon.datebon >= DATE_SUB(CURDATE(), INTERVAL 15 DAY)
+                    AND bon.annule = 0
+                    AND bon.partsog > 0";
         }else{
             $sql = "SELECT idville
-                    FROM bon,presta
-                    WHERE matricule = :matricule
-                    and DATEDIFF( NOW(),datebon) <=15
-                    and bon.codpresta = presta.codpresta
-                    and annule =0";
+                    FROM bon
+                    INNER JOIN presta ON bon.codpresta = presta.codpresta
+                    WHERE bon.matricule = :matricule
+                    AND bon.datebon >= DATE_SUB(CURDATE(), INTERVAL 15 DAY)
+                    AND bon.annule = 0";
         }
 
 
@@ -691,7 +691,7 @@ WHERE annule = 0
                 WHERE matricule = :matricule
                 AND codgaran = :codegaran
                 AND partsog > 0
-                AND DATEDIFF(NOW(),datebon) <= 14
+                AND datebon >= DATE_SUB(CURDATE(), INTERVAL 14 DAY)
                 AND annule =0";
 
         $result = DB::SELECT($sql, $donnees);
@@ -708,7 +708,7 @@ WHERE annule = 0
                 WHERE codgaran = :codegaran
                 and annule = :annule
                 and matricule = :matricule
-                and DATEDIFF(NOW(),datebon) < 4";
+                and datebon >= DATE_SUB(CURDATE(), INTERVAL 3 DAY)";
 
         $row = DB::selectOne($sql, $donnees);
 
@@ -717,9 +717,27 @@ WHERE annule = 0
 
     public function getConsultationIdem(string $matricule, string $codgaran) : array
     {
-        $donnees = ['matricule' => $matricule,'codgaran' => $codgaran,'dateDuJour' => date('Y-m-d').'%','annule' => 0,'montant' => 0,'partsog' => 0];
+        $dateDuJour = date('Y-m-d');
+        $dateDuLendemain = date('Y-m-d', strtotime($dateDuJour.' +1 day'));
+        $donnees = [
+            'matricule' => $matricule,
+            'codgaran' => $codgaran,
+            'dateDebut' => $dateDuJour,
+            'dateFin' => $dateDuLendemain,
+            'annule' => 0,
+            'montant' => 0,
+            'partsog' => 0,
+        ];
 
-        $sql = "SELECT * FROM bon WHERE matricule = :matricule and codgaran = :codgaran and datebon like :dateDuJour and annule = :annule and montant > :montant and partsog > :partsog";
+        $sql = "SELECT numbon,codpresta,codgaran
+                FROM bon
+                WHERE matricule = :matricule
+                AND codgaran = :codgaran
+                AND datebon >= :dateDebut
+                AND datebon < :dateFin
+                AND annule = :annule
+                AND montant > :montant
+                AND partsog > :partsog";
 
         $result = DB::SELECT($sql, $donnees);
 
@@ -797,9 +815,19 @@ WHERE annule = 0
     public function getNbreDeBonJournalier(string $matricule)
     {
         $dateDuJour = date('Y-m-d');
-        $donnees = ['matricule' => $matricule, 'datebon' => $dateDuJour.'%'];
+        $dateDuLendemain = date('Y-m-d', strtotime($dateDuJour.' +1 day'));
+        $donnees = [
+            'matricule' => $matricule,
+            'dateDebut' => $dateDuJour,
+            'dateFin' => $dateDuLendemain,
+        ];
 
-        $sql = "SELECT count(numbon) as nbreDeBonJour,max(datebon) as dateMax FROM bon WHERE matricule = :matricule and datebon like :datebon and annule = 0";
+        $sql = "SELECT count(numbon) as nbreDeBonJour,max(datebon) as dateMax
+                FROM bon
+                WHERE matricule = :matricule
+                AND datebon >= :dateDebut
+                AND datebon < :dateFin
+                AND annule = 0";
 
         $row = DB::selectOne($sql, $donnees);
 
@@ -821,7 +849,12 @@ WHERE annule = 0
     {
         $donnees = ['matricule' => $matricule];
 
-        $sql = "SELECT count(numbon) as nbreDeBon,max(datebon) as dateMax FROM bon WHERE matricule = :matricule and EXTRACT(YEAR_MONTH FROM datebon) = EXTRACT(YEAR_MONTH FROM now()) and annule = 0";
+        $sql = "SELECT count(numbon) as nbreDeBon,max(datebon) as dateMax
+                FROM bon
+                WHERE matricule = :matricule
+                AND datebon >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                AND datebon < DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                AND annule = 0";
 
         $row = DB::selectOne($sql, $donnees);
 
@@ -832,7 +865,13 @@ WHERE annule = 0
     {
         $donnees = ['matricule' => $matricule];
 
-        $sql = "SELECT count(numbon) as nbreDeBon,max(datebon) as dateMax FROM bon WHERE matricule = :matricule and EXTRACT(YEAR_MONTH FROM datebon) = EXTRACT(YEAR_MONTH FROM now()) and annule = 0 and partsog > 0";
+        $sql = "SELECT count(numbon) as nbreDeBon,max(datebon) as dateMax
+                FROM bon
+                WHERE matricule = :matricule
+                AND datebon >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                AND datebon < DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                AND annule = 0
+                AND partsog > 0";
 
         $row = DB::selectOne($sql, $donnees);
 
@@ -1744,24 +1783,45 @@ WHERE annule = 0
     public function tableau_de_bord_donnees_pharmacie($date_debut, $date_fin, $codpresta, $suite_complementaire)
 	{
 		$donnees = [
-					'codpresta' => $codpresta,
-					'date_debut' => $date_debut,
-					'date_fin' => $date_fin
+					'codpresta_actif' => $codpresta,
+					'date_debut_actif' => $date_debut,
+					'date_fin_actif' => $date_fin,
+					'codpresta_supprime' => $codpresta,
+					'date_debut_supprime' => $date_debut,
+					'date_fin_supprime' => $date_fin
 				   ];
         $sql = "SELECT medicservis.matricule as matricule, medicservis.numbon as numbon, medicservis.Dateservi as datebon, taux,
                 medicservis.complementaire as complementaire,
                 medicservis.complementaire_confort as complementaire_confort,
                 medicservis.complementaire_cmu as complementaire_cmu,
                 medicservis.associe_a_confort as associe_a_confort,
-				medicservis.mtbon as montant, medicservis.partsogemad as partsog, nomassure, nomcli
+				medicservis.mtbon as montant, medicservis.partsogemad as partsog, nomassure, nomcli,
+                0 as is_deleted
 				FROM medicservis, adherent, presta, police, client
 				WHERE medicservis.matricule = adherent.matricule
 				and medicservis.codpresta = presta.codpresta
 				and adherent.polrempl = police.polrempl
 				and police.numcli = client.numcli
-				and medicservis.codpresta = :codpresta
+				and medicservis.codpresta = :codpresta_actif
 				$suite_complementaire
-				and medicservis.Dateservi BETWEEN :date_debut and :date_fin";
+				and medicservis.Dateservi BETWEEN :date_debut_actif and :date_fin_actif
+                UNION ALL
+                SELECT medicservis_supprime.matricule as matricule, medicservis_supprime.numbon as numbon, medicservis_supprime.Dateservi as datebon, medicservis_supprime.taux as taux,
+                medicservis_supprime.complementaire as complementaire,
+                medicservis_supprime.complementaire_confort as complementaire_confort,
+                medicservis_supprime.complementaire_cmu as complementaire_cmu,
+                medicservis_supprime.associe_a_confort as associe_a_confort,
+				medicservis_supprime.mtbon as montant, medicservis_supprime.partsogemad as partsog, nomassure, nomcli,
+                1 as is_deleted
+				FROM medicservis_supprime, adherent, presta, police, client
+				WHERE medicservis_supprime.matricule = adherent.matricule
+				and medicservis_supprime.codpresta = presta.codpresta
+				and adherent.polrempl = police.polrempl
+				and police.numcli = client.numcli
+				and medicservis_supprime.codpresta = :codpresta_supprime
+				$suite_complementaire
+				and medicservis_supprime.Dateservi BETWEEN :date_debut_supprime and :date_fin_supprime
+                ORDER BY datebon DESC";
 		$result = DB::SELECT($sql, $donnees);
 		return $result;
 	}
@@ -1846,7 +1906,33 @@ WHERE annule = 0
 		return $result;
 	}
 
-	public function facture_bons_consultation($codpresta, $periode_facture)
+	/**
+	 * Filtre SQL qui écarte les bons déjà facturés : rattachés à une facture du portail (facture_presta_bons)
+	 * ou déjà saisis dans un décompte (factures de l'ancien circuit déjà réceptionnées).
+	 * $source est écrit en dur par l'appelant (bon | prischar | bondanalyse | medicservis), jamais reçu du navigateur.
+	 */
+	private function filtre_bons_non_factures(bool $actif, string $source, string $colonne_numbon): string
+	{
+		if (!$actif) {
+			return '';
+		}
+
+		// Bons de l'ancien circuit : ils ne sont pas dans facture_presta_bons, mais ceux déjà réceptionnés
+		// sont dans decompt (numéro préfixé comme à la réception : consultation 0000…C, pharmacie 0000…).
+		$numbon_decompte = match ($source) {
+			'bon'         => "CONCAT('0000', ".$colonne_numbon.", 'C')",
+			'medicservis' => "CONCAT('0000', ".$colonne_numbon.")",
+			default       => $colonne_numbon,
+		};
+
+		// decompt.numbon est en latin1 : on convertit le numéro cherché (et non la colonne), sinon l'index
+		// de decompt n'est pas utilisé et chaque bon parcourt toute la table.
+		return " AND NOT EXISTS (SELECT 1 FROM facture_presta_bons fpb WHERE fpb.source = '".$source."' AND fpb.numbon = ".$colonne_numbon.") "
+			." AND NOT EXISTS (SELECT 1 FROM decompt dcp WHERE dcp.numbon = CONVERT(".$numbon_decompte." USING latin1)) ";
+	}
+
+	/** @param bool $non_factures_seulement true = écarter les bons déjà présents dans une facture */
+	public function facture_bons_consultation($codpresta, $periode_facture, bool $non_factures_seulement = false)
 	{
 		$donnees = [
 					'codpresta' => $codpresta,
@@ -1854,7 +1940,8 @@ WHERE annule = 0
 					'periode_facturation' => $periode_facture.'%',
 					'partsog' => '0'
 					];
-		$sql = "SELECT DISTINCT(bon.numbon) as numbon, bon.datebon as datebon, partsog as montant, bon.matricule as matricule, nomassure, bon.codcomp as codcomp, bon.codpresta as codpresta, nomcli, client.numcli as numcli
+		$filtre = $this->filtre_bons_non_factures($non_factures_seulement, 'bon', 'bon.numbon');
+		$sql = "SELECT DISTINCT(bon.numbon) as numbon, 'bon' as source, bon.datebon as datebon, partsog as montant, bon.matricule as matricule, nomassure, bon.codcomp as codcomp, bon.codpresta as codpresta, nomcli, client.numcli as numcli
 				FROM bon, adherent, police, client
 				WHERE bon.matricule = adherent.matricule
 				and adherent.polrempl = police.polrempl
@@ -1863,15 +1950,27 @@ WHERE annule = 0
 				and annule = :annule
 				and datebon LIKE :periode_facturation
 				and partsog > :partsog
+				$filtre
 				ORDER BY numcli, datebon";
 		$result = DB::SELECT($sql, $donnees);
 		return $result;
 	}
 
-	public function facture_prises_charge($codpresta, $periode_facture, $suite_prischar)
+	/**
+	 * @param string|null $profil  profil du prestataire facturé ; null = profil de l'utilisateur connecté (ancien comportement).
+	 *                             À passer quand un agent facture pour un prestataire.
+	 * @param bool $non_factures_seulement true = écarter les bons déjà facturés (et, en optique, les demandes marquées facturées)
+	 */
+	public function facture_prises_charge($codpresta, $periode_facture, $suite_prischar, ?string $profil = null, bool $non_factures_seulement = false)
 	{
-        if(session()->get('userdata')['user_profil'] == '16')
+		$profil = $profil ?? (string) (session()->get('userdata')['user_profil'] ?? '');
+		$filtre = $this->filtre_bons_non_factures($non_factures_seulement, 'prischar', 'prischar.numpch');
+
+        if($profil == '16')
         {
+			if ($non_factures_seulement) {
+				$filtre .= " AND IFNULL(codevaldemande.facture, 0) = 0 ";
+			}
 			# OPTIQUE
 			$donnees = [
 						'datepch' => $periode_facture.'%',
@@ -1880,7 +1979,7 @@ WHERE annule = 0
 						'imprime' => 1,
 						'codpresta' => $codpresta
 					];
-			$sql = "SELECT numpch as numbon, datepch as datebon, montremb as montant, prischar.matricule as matricule, nomassure, prischar.codcomp as codcomp, prischar.codpresta as codpresta, nomcli, client.numcli as numcli, codevaldemande.facture as facture, (SELECT r.numrecep FROM recepsin r WHERE r.numregle = codevaldemande.numregle AND r.numcli = client.numcli LIMIT 1) as numrecep
+			$sql = "SELECT numpch as numbon, 'prischar' as source, datepch as datebon, montremb as montant, prischar.matricule as matricule, nomassure, prischar.codcomp as codcomp, prischar.codpresta as codpresta, nomcli, client.numcli as numcli, codevaldemande.facture as facture, (SELECT r.numrecep FROM recepsin r WHERE r.numregle = codevaldemande.numregle AND r.numcli = client.numcli LIMIT 1) as numrecep
 			FROM prischar, codevaldemande, adherent, police, client
 			WHERE prischar.numpch = codevaldemande.numdemande
 			and prischar.matricule = adherent.matricule
@@ -1895,6 +1994,7 @@ WHERE annule = 0
 			and imprime = :imprime
 			and prischar.codpresta = :codpresta
 			$suite_prischar
+			$filtre
 			ORDER BY numcli, datebon";
 		}else
 		{
@@ -1905,7 +2005,7 @@ WHERE annule = 0
 						'annule' => 0,
 						'codpresta' => $codpresta
 					];
-			$sql = "SELECT numpch as numbon, datepch as datebon, montremb as montant, prischar.matricule as matricule, nomassure, prischar.codcomp as codcomp, prischar.codpresta as codpresta, nomcli, client.numcli as numcli
+			$sql = "SELECT numpch as numbon, 'prischar' as source, datepch as datebon, montremb as montant, prischar.matricule as matricule, nomassure, prischar.codcomp as codcomp, prischar.codpresta as codpresta, nomcli, client.numcli as numcli
 			FROM prischar, adherent, police, client
 			WHERE prischar.matricule = adherent.matricule
 			and adherent.polrempl = police.polrempl
@@ -1916,23 +2016,26 @@ WHERE annule = 0
 					((daterattrapage LIKE :daterattrapage) and (daterattrapage IS NOT NULL))
 				)
 			and annule = :annule
-			and codpresta = :codpresta
+			and prischar.codpresta = :codpresta
 			$suite_prischar
+			$filtre
 			ORDER BY numcli, datebon";
 		}
 		$result = DB::SELECT($sql, $donnees);
 		return $result;
 	}
 
-	public function facture_pch_analyse_radio($codpresta, $periode_facture)
+	/** @param bool $non_factures_seulement true = écarter les bons déjà présents dans une facture */
+	public function facture_pch_analyse_radio($codpresta, $periode_facture, bool $non_factures_seulement = false)
 	{
+		$filtre = $this->filtre_bons_non_factures($non_factures_seulement, 'bondanalyse', 'bondanalyse.numbonanal');
 		$donnees = [
 					'annule' => 0,
 					'datebon' => $periode_facture.'%',
 					'daterattrapage' => $periode_facture.'%',
 					'codpresta' => $codpresta
 				   ];
-		$sql = "SELECT DISTINCT(bondanalyse.numbonanal) as numbon, datebon, bondanalyse.matricule as matricule,
+		$sql = "SELECT DISTINCT(bondanalyse.numbonanal) as numbon, 'bondanalyse' as source, datebon, bondanalyse.matricule as matricule,
 				nomassure, bondanalyse.codcomp as codcomp, bondanalyse.part_sogemad as montant,
 				bondanalyse.codpresta as codpresta, nomcli, client.numcli as numcli
 				FROM bondanalyse, adherent, police, client
@@ -1945,30 +2048,47 @@ WHERE annule = 0
                         OR
                         ((daterattrapage LIKE :daterattrapage) and (daterattrapage IS NOT NULL))
                     )
-				and codpresta = :codpresta
+				and bondanalyse.codpresta = :codpresta
+				$filtre
 				ORDER BY numcli, datebon";
 		$result = DB::SELECT($sql, $donnees);
 		return $result;
 	}
 
-	public function facture_bons_pharmacie($codpresta, $periode_facture, $suite_pharmacie)
+	/** @param bool $non_factures_seulement true = écarter les bons déjà présents dans une facture */
+	public function facture_bons_pharmacie($codpresta, $periode_facture, $suite_pharmacie, bool $non_factures_seulement = false)
 	{
+		$filtre = $this->filtre_bons_non_factures($non_factures_seulement, 'medicservis', 'medicservis.numbon');
 		$donnees = [
 					'periode_facturation' => $periode_facture.'%',
 					'codpresta' => $codpresta
 				   ];
-		$sql = "SELECT numbon as numbon, Dateservi as datebon, partsogemad as montant, medicservis.matricule as matricule, nomassure, medicservis.codcomp as codcomp, medicservis.codpresta as codpresta, nomcli, client.numcli as numcli
+		$sql = "SELECT medicservis.numbon as numbon, 'medicservis' as source, Dateservi as datebon, partsogemad as montant, medicservis.matricule as matricule, nomassure, medicservis.codcomp as codcomp, medicservis.codpresta as codpresta, nomcli, client.numcli as numcli
 		FROM medicservis, adherent, police, client
 		WHERE medicservis.matricule = adherent.matricule
 		and adherent.polrempl = police.polrempl
 		and police.numcli = client.numcli
 		and Dateservi LIKE :periode_facturation
-		and codpresta = :codpresta
+		and medicservis.codpresta = :codpresta
         and annule = 0
 		$suite_pharmacie
+		$filtre
 		ORDER BY numcli, Dateservi";
 		$result = DB::SELECT($sql, $donnees);
 		return $result;
+	}
+
+	/** Factures déjà déposées (nouveau circuit facture_presta) pour un prestataire, une période et un type. */
+	public function factures_deposees($codpresta, $periode_facture, $type_facture)
+	{
+		return DB::table('facture_presta as f')
+			->leftJoin('facture_presta_bons as b', 'b.id_facture', '=', 'f.id')
+			->where('f.codpresta', $codpresta)
+			->where('f.periodconso', $periode_facture)
+			->where('f.type_facture', $type_facture)
+			->groupBy('f.id', 'f.refact', 'f.datfact', 'f.montant_reclame', 'f.statut', 'f.cree_par', 'f.created_at')
+			->orderBy('f.id')
+			->get(['f.id', 'f.refact', 'f.datfact', 'f.montant_reclame', 'f.statut', 'f.cree_par', 'f.created_at', DB::raw('COUNT(b.id) as nb_bons')]);
 	}
 
 	public function verif_bordereau_valide($codpresta, $periode_facture, $type)
@@ -4365,7 +4485,7 @@ public function rapport_factures_reglees($date1,$date2,$codpresta,$codcomp,$deta
 		$result = DB::SELECT($sql, $donnees);
 		return $result;
 	}
-
+    
 	public function rechercher_afficher_resultat_etat_par_numero($numero_recu)
 	{
 		$donnees = ['numero_recu' => $numero_recu];
@@ -4595,371 +4715,303 @@ public function rapport_factures_reglees($date1,$date2,$codpresta,$codcomp,$deta
 
 	}
 
-	
-public function saisie_des_bons_consultation($numrecep, $refact, $new_gestion)
-{
-    $sql = "SELECT DISTINCT bon.numbon, bon.datebon, bon.montant, bon.partsog,
-                   bon.matricule, bon.codgaran, bon.codpresta,
-                   recepsin.numrecep, recepsin.refact, recepsin.numcli
-            FROM recepsin
-            JOIN reglement ON reglement.numregle = recepsin.numregle
-            JOIN bon       ON bon.codpresta = recepsin.codpresta
-                          AND LEFT(bon.datebon, 7) = recepsin.periodconso
-            WHERE recepsin.numrecep = :numrecep
-              AND recepsin.type = 1
-              AND bon.montant != '0'
-              AND COALESCE(bon.annule, '0') != '1'
-              AND recepsin.numcli IN (SELECT police.numcli
-                                      FROM adherent
-                                      JOIN police ON police.polrempl = adherent.polrempl
-                                      WHERE adherent.matricule = bon.matricule)";
+	public function saisie_des_bons_consultation($numrecep,$refact,$new_gestion)
+	{
 
-    $result = DB::select($sql, ['numrecep' => $numrecep]);
+		$group_data = ['numrecep' => $numrecep];
 
-    $bilan = ['bons_trouves' => count($result), 'inseres' => 0, 'deja_presents' => 0];
+		$sql = "SELECT distinct(bon.numbon) as numbon,bon.datebon,bon.montant,bon.partsog,
+				bon.matricule,bon.codgaran,recepsin.numrecep,recepsin.refact,bon.codpresta,recepsin.numcli
+				from recepsin, reglement,  bon
+				where reglement.numregle = recepsin.numregle
+				and bon.codpresta = recepsin.codpresta
+				and bon.montant != '0'
+				and bon.annule !='1'
+				and recepsin.numcli in (SELECT numcli FROM police WHERE polrempl = LEFT(bon.matricule, 4) )
+				and recepsin.numrecep = :numrecep
+				and periodconso = LEFT(bon.datebon,7) and type = 1";
+		$result = DB::SELECT($sql, $group_data);
 
-    foreach ($result as $value) {
-        // Date vide ou nulle : NULL plutôt que '0000-00-00'
-        $datebon = (empty($value->datebon) || $value->datebon === '0000-00-00') ? null : $value->datebon;
+		//$data='';
+		foreach ($result as $value)
+		{
+			$datebon = $value->datebon;
+			if($datebon == '0000-00-00'){$datebon = NULL;}
 
-        $numb = $value->numbon;
+			$numb = $value->numbon;
+			$data['numbon']	    =	'0000'.$numb.'C';
+			$data['datsoin']	=	$value->datebon ?? NULL;
+			$data['montsoin']	=	$value->montant ?? NULL;
+			$data['datcrea']	=	dateheure(3);
+			$data['montremb']	=	$value->partsog ?? NULL;
+			$data['matricule']	=	$value->matricule ?? NULL;
+			$data['codgaran']	=	$value->codgaran ?? NULL;
+			$data['numrecep']	=	$value->numrecep ?? NULL;
+			$data['idbon']	    =	$refact ?? NULL;
+			$data['codpresta']	=	$value->codpresta ?? NULL;
+			$data['numcli']	    =	$value->numcli ?? NULL;
+			$data['datfsoin']	    =	$datebon ?? NULL;
+			$data['montbase']	    =	0;
+			$data['montexcl']	    =	0;
+			$data['motif']	    =	' ';
+			$data['tauxpol']    =	$this->recuperation_du_taux_de_couverture($data['codgaran'],$data['numcli'],$data['matricule']);
 
-        $data = [
-            'numbon'    => '0000'.$numb.'C',
-            'datsoin'   => $datebon,
-            'montsoin'  => $value->montant ?? null,
-            'datcrea'   => dateheure(3),
-            'montremb'  => $value->partsog ?? null,
-            'matricule' => $value->matricule ?? null,
-            'codgaran'  => $value->codgaran ?? null,
-            'numrecep'  => $value->numrecep ?? null,
-            'idbon'     => $refact ?? null,
-            'codpresta' => $value->codpresta ?? null,
-            'numcli'    => $value->numcli ?? null,
-            'datfsoin'  => $datebon,
-            'montbase'  => 0,
-            'montexcl'  => 0,
-            'motif'     => ' ',
-        ];
-        $data['tauxpol'] = $this->recuperation_du_taux_de_couverture($data['codgaran'], $data['numcli'], $data['matricule']);
+			//saisie dans la table DECOMPT
+			$verif = $this->get_table_where('decompt','numbon', $data['numbon']);
 
-        // Saisie dans DECOMPT (une seule fois par bon)
-        if (count($this->get_table_where('decompt', 'numbon', $data['numbon'])) === 0) {
-            $this->add_ligne('decompt', $data);
-            $bilan['inseres']++;
-        } else {
-            $bilan['deja_presents']++;
-        }
+			if(count($verif) === 0)
+			{
+				$this->add_ligne('decompt', $data);
+			}
 
-        // Affections du bon (soin, sinon soin_pharma) -> detailpath
-        $codaffection = $this->get_table_where('soin', 'numbon', $numb);
-        if (count($codaffection) === 0) {
-            $codaffection = $this->get_table_where('soin_pharma', 'numbon', $numb);
-        }
+			//enregistrement des soins
+			$codaffection = $this->get_table_where('soin', 'numbon', $numb);
+			if(count($codaffection) === 0)
+			{
+				$codaffection = $this->get_table_where('soin_pharma', 'numbon', $numb);
+			}
 
-        foreach ($codaffection as $codaff) {
-            $data_verif = [
-                'codpat' => $codaff->codeaff,
-                'numbon' => $data['numbon'],
-            ];
+			foreach($codaffection as $codaff)
+			{
+				$data_verif = [
+								'codpat' => $codaff->codeaff,
+								'numbon' => $data['numbon']
+							  ];
+				$sql = "SELECT * FROM detailpath WHERE codpat = :codpat and numbon = :numbon ";
+				$temp_verif = DB::SELECT($sql, $data_verif);
+				if(count($temp_verif) === 0)
+				{
+					$this->add_ligne('detailpath', $data_verif);
+				}
+			}
+		}
 
-            $existe = DB::select('SELECT 1 FROM detailpath WHERE codpat = :codpat AND numbon = :numbon LIMIT 1', $data_verif);
-            if (count($existe) === 0) {
-                $this->add_ligne('detailpath', $data_verif);
-            }
-        }
-    }
-
-    return $bilan;
-}
+	}
 
 
-	public function saisie_des_bons_analyses($numrecep, $refact)
-{
-    $sql = "SELECT DISTINCT bondanalyse.numbonanal AS numbon, bondanalyse.datebon,
-                   bondanalyse.matricule, bondanalyse.montant_brut AS montant, bondanalyse.part_sogemad AS partsog,
-                   'FREXAM' AS codgaran,
-                   recepsin.numrecep, recepsin.refact, recepsin.codpresta, recepsin.numcli
-            FROM recepsin
-            JOIN reglement   ON reglement.numregle = recepsin.numregle
-            JOIN bondanalyse ON bondanalyse.codpresta = recepsin.codpresta
-            WHERE recepsin.numrecep = :numrecep
-              AND recepsin.type = 1
-              AND COALESCE(bondanalyse.annule, 0) = 0
-              AND recepsin.periodconso = LEFT(
-                    CASE
-                        WHEN bondanalyse.daterattrapage IS NULL OR bondanalyse.daterattrapage LIKE '0000-00-00%'
-                            THEN bondanalyse.datebon
-                        ELSE bondanalyse.daterattrapage
-                    END, 7)
-              AND recepsin.numcli IN (SELECT police.numcli
-                                      FROM adherent
-                                      JOIN police ON police.polrempl = adherent.polrempl
-                                      WHERE adherent.matricule = bondanalyse.matricule)";
+	public function saisie_des_bons_analyses($numrecep,$refact)
+	{
+		$group_data = ['numrecep' => $numrecep];
+		/*$sql = "SELECT distinct(bondanalyse.numbonanal) as numbon,bondanalyse.datebon,
+				bondanalyse.matricule,recepsin.numrecep,recepsin.refact,recepsin.codpresta,recepsin.numcli,analyse.montant as montant,analyse.montant as partsog, 'FREXAM' as codgaran
+				from recepsin, reglement, bondanalyse, analyse
+				where reglement.numregle = recepsin.numregle
+				and bondanalyse.codpresta = recepsin.codpresta
+				and bondanalyse.numbonanal = analyse.numbonanal
+				and recepsin.numcli in (SELECT numcli FROM police WHERE polrempl = LEFT(bondanalyse.matricule, 4) )
+				and recepsin.numrecep = :numrecep
+                and bondanalyse.annule = 0
+				and (periodconso = LEFT(bondanalyse.datebon,7) OR periodconso = LEFT(daterattrapage,7))
+				and type = 1 ";*/
+		$sql = "SELECT distinct(bondanalyse.numbonanal) as numbon,bondanalyse.datebon,
+				bondanalyse.matricule,recepsin.numrecep,recepsin.refact,recepsin.codpresta,recepsin.numcli,bondanalyse.montant_brut as montant,bondanalyse.part_sogemad as partsog, 'FREXAM' as codgaran
+				from recepsin, reglement, bondanalyse
+				where reglement.numregle = recepsin.numregle
+				and bondanalyse.codpresta = recepsin.codpresta
+				and recepsin.numcli in (SELECT numcli FROM police WHERE polrempl = LEFT(bondanalyse.matricule, 4) )
+				and recepsin.numrecep = :numrecep
+                and bondanalyse.annule = 0
+				and (periodconso = LEFT(bondanalyse.datebon,7) OR periodconso = LEFT(daterattrapage,7))
+				and type = 1 ";
+		$result = DB::SELECT($sql, $group_data);
 
-    $result = DB::select($sql, ['numrecep' => $numrecep]);
+		//$data='';
+		foreach ($result as $value)
+		{
+			$datebon = $value->datebon;
+			if($datebon == '0000-00-00'){$datebon = NULL;}
 
-    $bilan = ['bons_trouves' => count($result), 'inseres' => 0, 'deja_presents' => 0];
+			$numb = $value->numbon ?? NULL;
+			$data['numbon']	    =	$numb ?? NULL;
+			$data['datsoin']	=	$value->datebon ?? NULL;
+			$data['montsoin']	=	$value->montant ?? NULL;
+			$data['datcrea']	=	dateheure(3);
+			$data['montremb']	=	$value->partsog ?? NULL;
+			$data['matricule']	=	$value->matricule ?? NULL;
+			$data['codgaran']	=	$value->codgaran ?? NULL;
+			$data['numrecep']	=	$value->numrecep ?? NULL;
+			$data['idbon']	    =	$refact ?? NULL;
+			$data['codpresta']	=	$value->codpresta ?? NULL;
+			$data['numcli']	    =	$value->numcli ?? NULL;
+			$data['datfsoin']	=	$datebon ?? NULL;
+			$data['montbase']	=	0;
+			$data['montexcl']	=	0;
+			$data['motif']	    =	' ';
+			$data['tauxpol']    =	$this->recuperation_du_taux_de_couverture($data['codgaran'],$data['numcli'],$data['matricule']);
 
-    foreach ($result as $value) {
-        // Date seule ; vide ou nulle -> NULL
-        $datebon = substr((string) $value->datebon, 0, 10);
-        if ($datebon === '' || $datebon === '0000-00-00') {
-            $datebon = null;
-        }
+			//saisie dans la table DECOMPT
+			$verif = $this->get_table_where('decompt','numbon', $data['numbon']);
+			if(count($verif) === 0)
+			{
+				$this->add_ligne('decompt', $data);
+			}
+		}
+	}
 
-        $data = [
-            'numbon'    => $value->numbon ?? null,
-            'datsoin'   => $datebon,
-            'montsoin'  => $value->montant ?? null,
-            'datcrea'   => dateheure(3),
-            'montremb'  => $value->partsog ?? null,
-            'matricule' => $value->matricule ?? null,
-            'codgaran'  => $value->codgaran ?? null,
-            'numrecep'  => $value->numrecep ?? null,
-            'idbon'     => $refact ?? null,
-            'codpresta' => $value->codpresta ?? null,
-            'numcli'    => $value->numcli ?? null,
-            'datfsoin'  => $datebon,
-            'montbase'  => 0,
-            'montexcl'  => 0,
-            'motif'     => ' ',
-        ];
-        $data['tauxpol'] = $this->recuperation_du_taux_de_couverture($data['codgaran'], $data['numcli'], $data['matricule']);
+	public function saisie_des_prise_en_charge_non_hospit($numrecep,$refact)
+	{
+		$group_data = ['numrecep' => $numrecep];
+		$sql = "SELECT distinct(numpch) as numbon,datepch as datebon,prischar.montsoin as montant, prischar.montremb as partsog,prischar.matricule,prischar.codgaran,recepsin.numrecep,recepsin.refact,recepsin.codpresta,
+				recepsin.numcli,finsej
+				from recepsin, reglement, prischar
+				where reglement.numregle = recepsin.numregle
+				and prischar.codpresta = recepsin.codpresta
+				and prischar.montremb != '0'
+                and prischar.annule = 0
+				and natpch != 1
+				and recepsin.numcli in (SELECT numcli FROM police WHERE polrempl = LEFT(prischar.matricule, 4) )
+				and recepsin.numrecep = :numrecep
+				and (periodconso = LEFT(prischar.datepch,7)  OR  periodconso = LEFT(daterattrapage,7)  )";
+		$result = DB::SELECT($sql, $group_data);
+		//$data='';
+		foreach ($result as $value)
+		{
+			$finsej = $value->finsej ?? NULL;
+			if($finsej == '0000-00-00'){$finsej = NULL;}
 
-        // Saisie dans DECOMPT (une seule fois par bon)
-        if (count($this->get_table_where('decompt', 'numbon', $data['numbon'])) === 0) {
-            $this->add_ligne('decompt', $data);
-            $bilan['inseres']++;
-        } else {
-            $bilan['deja_presents']++;
-        }
-    }
+			$numb = $value->numbon ?? NULL;
+			$data['numbon']	    =	$numb ?? NULL;
+			$data['datsoin']	=	$value->datebon ?? NULL;
+			$data['montsoin']	=	$value->montant ?? NULL;
+			$data['datcrea']	=	dateheure(3);
+			$data['montremb']	=	$value->partsog ?? NULL;
+			$data['matricule']	=	$value->matricule ?? NULL;
+			$data['codgaran']	=	$value->codgaran ?? NULL;
+			$data['numrecep']	=	$value->numrecep ?? NULL;
+			$data['idbon']	    =	$refact ?? NULL;
+			$data['codpresta']	=	$value->codpresta ?? NULL;
+			$data['numcli']	    =	$value->numcli ?? NULL;
+			$data['datfsoin']	=	$finsej ?? NULL;
+			$data['montbase']	=	0;
+			$data['montexcl']	=	0;
+			$data['motif']	    =	' ';
+			$data['tauxpol']    =	$this->recuperation_du_taux_de_couverture($data['codgaran'],$data['numcli'],$data['matricule']);
 
-    return $bilan;
-}
+			//saisie dans la table DECOMPT
+			$verif = $this->get_table_where('decompt','numbon', $data['numbon']);
+			if(count($verif) === 0)
+			{
+				$this->add_ligne('decompt', $data);
+			}
+		}
+	}
 
-	public function saisie_des_prise_en_charge_non_hospit($numrecep, $refact)
-{
-    $sql = "SELECT DISTINCT prischar.numpch AS numbon, prischar.datepch AS datebon, prischar.finsej,
-                   prischar.montsoin AS montant, prischar.montremb AS partsog,
-                   prischar.matricule, prischar.codgaran,
-                   recepsin.numrecep, recepsin.refact, recepsin.codpresta, recepsin.numcli
-            FROM recepsin
-            JOIN reglement ON reglement.numregle = recepsin.numregle
-            JOIN prischar  ON prischar.codpresta = recepsin.codpresta
-            WHERE recepsin.numrecep = :numrecep
-              AND prischar.montremb != '0'
-              AND COALESCE(prischar.annule, 0) = 0
-              AND COALESCE(prischar.natpch, 0) != 1
-              AND recepsin.periodconso = LEFT(
-                    CASE
-                        WHEN prischar.daterattrapage IS NULL OR prischar.daterattrapage LIKE '0000-00-00%'
-                            THEN prischar.datepch
-                        ELSE prischar.daterattrapage
-                    END, 7)
-              AND recepsin.numcli IN (SELECT police.numcli
-                                      FROM adherent
-                                      JOIN police ON police.polrempl = adherent.polrempl
-                                      WHERE adherent.matricule = prischar.matricule)";
+	public function saisie_des_prise_en_charge_hospit($numrecep,$refact)
+	{
 
-    $result = DB::select($sql, ['numrecep' => $numrecep]);
+		$group_data = [
+						'numrecep' => $numrecep,
+						'annule' => 0
+					  ];
 
-    $bilan = ['bons_trouves' => count($result), 'inseres' => 0, 'deja_presents' => 0];
+		$sql = "SELECT
+                    distinct(numpch) as numbon,
+                    datepch as datebon,
+                    sum(montsoin) as montant,
+                    sum(montremb) as partsog,
+                    prischar.matricule,
+                    prischar.codgaran,
+                    recepsin.numrecep,
+                    recepsin.refact,
+                    recepsin.codpresta,
+                    recepsin.numcli
+                FROM
+                    recepsin,
+                    reglement,
+                    prischar
+                WHERE
+                    reglement.numregle = recepsin.numregle
+                    AND prischar.codpresta = recepsin.codpresta
+                    AND natpch = 1
+                    AND recepsin.numcli IN (SELECT numcli FROM police WHERE polrempl = LEFT(prischar.matricule, 4))
+                    AND recepsin.numrecep = :numrecep
+                    AND prischar.annule = :annule
+                    AND (periodconso = LEFT(prischar.datepch, 7) OR periodconso = LEFT(daterattrapage, 7))
+                GROUP BY numpch, datebon, prischar.matricule, prischar.codgaran, recepsin.numrecep, recepsin.refact, recepsin.codpresta, recepsin.numcli;";
+		$result = DB::SELECT($sql, $group_data);
 
-    // Date seule ; vide ou nulle -> NULL
-    $date_propre = function ($date) {
-        $date = substr((string) $date, 0, 10);
-        return ($date === '' || $date === '0000-00-00') ? null : $date;
-    };
+		foreach ($result as $value)
+		{
+			$finsej = $value->finsej ?? NULL;
+			if($finsej == '0000-00-00'){$finsej = NULL;}
 
-    foreach ($result as $value) {
-        $data = [
-            'numbon'    => $value->numbon ?? null,
-            'datsoin'   => $date_propre($value->datebon),
-            'montsoin'  => $value->montant ?? null,
-            'datcrea'   => dateheure(3),
-            'montremb'  => $value->partsog ?? null,
-            'matricule' => $value->matricule ?? null,
-            'codgaran'  => $value->codgaran ?? null,
-            'numrecep'  => $value->numrecep ?? null,
-            'idbon'     => $refact ?? null,
-            'codpresta' => $value->codpresta ?? null,
-            'numcli'    => $value->numcli ?? null,
-            'datfsoin'  => $date_propre($value->finsej),
-            'montbase'  => 0,
-            'montexcl'  => 0,
-            'motif'     => ' ',
-        ];
-        $data['tauxpol'] = $this->recuperation_du_taux_de_couverture($data['codgaran'], $data['numcli'], $data['matricule']);
+			$numb = $value->numbon ?? NULL;
+			$data['numbon']	    =	$numb ?? NULL;
+			$data['datsoin']	=	$value->datebon ?? NULL;
+			$data['montsoin']	=	$value->montant ?? NULL;
+			$data['datcrea']	=	dateheure(3);
+			$data['montremb']	=	$value->partsog ?? NULL;
+			$data['matricule']	=	$value->matricule ?? NULL;
+			$data['codgaran']	=	$value->codgaran ?? NULL;
+			$data['numrecep']	=	$value->numrecep ?? NULL;
+			$data['idbon']	    =	$refact;
+			$data['codpresta']	=	$value->codpresta ?? NULL;
+			$data['numcli']	    =	$value->numcli ?? NULL;
+			$data['datfsoin']	=	$finsej ?? NULL;
+			$data['montbase']	=	0;
+			$data['montexcl']	=	0;
+			$data['motif']	    =	' ';
+			$data['tauxpol']    =	$this->recuperation_du_taux_de_couverture($data['codgaran'],$data['numcli'],$data['matricule']);
 
-        // Saisie dans DECOMPT (une seule fois par PEC)
-        if (count($this->get_table_where('decompt', 'numbon', $data['numbon'])) === 0) {
-            $this->add_ligne('decompt', $data);
-            $bilan['inseres']++;
-        } else {
-            $bilan['deja_presents']++;
-        }
-    }
+			//saisie dans la table DECOMPT
+			$verif = $this->get_table_where('decompt','numbon', $data['numbon']);
+			if(count($verif) === 0)
+			{
+				$this->add_ligne('decompt', $data);
+			}
+		}
+	}
 
-    return $bilan;
-}
+	public function saisie_des_prise_en_charge_autres_hospit($numrecep,$refact)
+	{
+		$donnees = [
+					'numrecep' => $numrecep,
+					'annule' => 0
+					];
+		$sql = "SELECT distinct(numpch) as numbon,datepch as datebon,sum(montsoin) as montant, sum(montremb) as partsog,prischar.matricule,prischar.codgaran,recepsin.numrecep,recepsin.refact,recepsin.codpresta,
+				recepsin.numcli
+				FROM recepsin, reglement,  prischar
+				WHERE reglement.numregle = recepsin.numregle
+				and prischar.codpresta = recepsin.codpresta
+				and natpch != 1
+				and recepsin.numcli in (SELECT numcli FROM police WHERE polrempl = LEFT(prischar.matricule, 4) )
+				and recepsin.numrecep = :numrecep
+                and prischar.annule = :annule
+				and (periodconso = LEFT(prischar.datepch,7) OR periodconso = LEFT(daterattrapage,7))
+				GROUP BY numpch, datebon, prischar.matricule, prischar.codgaran, recepsin.numrecep, recepsin.refact, recepsin.codpresta, recepsin.numcli";
+		$result = DB::SELECT($sql, $donnees);
+		//$data='';
+		foreach ($result as $value)
+		{
+			$finsej = $value->finsej ?? NULL;
+			if($finsej == '0000-00-00'){$finsej = NULL;}
 
-	public function saisie_des_prise_en_charge_hospit($numrecep, $refact)
-{
-    $sql = "SELECT prischar.numpch                     AS numbon,
-                   MIN(prischar.datepch)               AS datebon,
-                   MAX(prischar.finsej)                AS finsej,
-                   SUM(prischar.montsoin)              AS montant,
-                   SUM(prischar.montremb)              AS partsog,
-                   MIN(prischar.matricule)             AS matricule,
-                   MIN(prischar.codgaran)              AS codgaran,
-                   COUNT(DISTINCT prischar.codgaran)   AS nb_garanties,
-                   MIN(recepsin.numrecep)              AS numrecep,
-                   MIN(recepsin.refact)                AS refact,
-                   MIN(recepsin.codpresta)             AS codpresta,
-                   MIN(recepsin.numcli)                AS numcli
-            FROM recepsin
-            JOIN reglement ON reglement.numregle = recepsin.numregle
-            JOIN prischar  ON prischar.codpresta = recepsin.codpresta
-            WHERE recepsin.numrecep = :numrecep
-              AND prischar.natpch = 1
-              AND COALESCE(prischar.annule, 0) = 0
-              AND recepsin.periodconso = LEFT(
-                    CASE
-                        WHEN prischar.daterattrapage IS NULL OR prischar.daterattrapage LIKE '0000-00-00%'
-                            THEN prischar.datepch
-                        ELSE prischar.daterattrapage
-                    END, 7)
-              AND recepsin.numcli IN (SELECT police.numcli
-                                      FROM adherent
-                                      JOIN police ON police.polrempl = adherent.polrempl
-                                      WHERE adherent.matricule = prischar.matricule)
-            GROUP BY prischar.numpch";
+			$numb = $value->numbon ?? NULL;
+			$data['numbon']	    =	$numb ?? NULL;
+			$data['datsoin']	=	$value->datebon ?? NULL;
+			$data['montsoin']	=	$value->montant ?? NULL;
+			$data['datcrea']	=	dateheure(3);
+			$data['montremb']	=	$value->partsog ?? NULL;
+			$data['matricule']	=	$value->matricule ?? NULL;
+			$data['codgaran']	=	$value->codgaran ?? NULL;
+			$data['numrecep']	=	$value->numrecep ?? NULL;
+			$data['idbon']	    =	$refact ?? NULL;
+			$data['codpresta']	=	$value->codpresta ?? NULL;
+			$data['numcli']	    =	$value->numcli ?? NULL;
+			$data['datfsoin']	=	$finsej ?? NULL;
+			$data['montbase']	=	0;
+			$data['montexcl']	=	0;
+			$data['motif']	    =	' ';
+			$data['tauxpol']    =	$this->recuperation_du_taux_de_couverture($data['codgaran'], $data['numcli'],$data['matricule']);
 
-    $result = DB::select($sql, ['numrecep' => $numrecep]);
-
-    $bilan = ['bons_trouves' => count($result), 'inseres' => 0, 'deja_presents' => 0, 'plusieurs_garanties' => []];
-
-    // Date seule ; vide ou nulle -> NULL
-    $date_propre = function ($date) {
-        $date = substr((string) $date, 0, 10);
-        return ($date === '' || $date === '0000-00-00') ? null : $date;
-    };
-
-    foreach ($result as $value) {
-        if ((int) $value->nb_garanties > 1) {
-            $bilan['plusieurs_garanties'][] = $value->numbon;
-        }
-
-        $data = [
-            'numbon'    => $value->numbon ?? null,
-            'datsoin'   => $date_propre($value->datebon),
-            'montsoin'  => $value->montant ?? null,
-            'datcrea'   => dateheure(3),
-            'montremb'  => $value->partsog ?? null,
-            'matricule' => $value->matricule ?? null,
-            'codgaran'  => $value->codgaran ?? null,
-            'numrecep'  => $value->numrecep ?? null,
-            'idbon'     => $refact ?? null,
-            'codpresta' => $value->codpresta ?? null,
-            'numcli'    => $value->numcli ?? null,
-            'datfsoin'  => $date_propre($value->finsej),
-            'montbase'  => 0,
-            'montexcl'  => 0,
-            'motif'     => ' ',
-        ];
-        $data['tauxpol'] = $this->recuperation_du_taux_de_couverture($data['codgaran'], $data['numcli'], $data['matricule']);
-
-        // Saisie dans DECOMPT (une seule fois par PEC)
-        if (count($this->get_table_where('decompt', 'numbon', $data['numbon'])) === 0) {
-            $this->add_ligne('decompt', $data);
-            $bilan['inseres']++;
-        } else {
-            $bilan['deja_presents']++;
-        }
-    }
-
-    return $bilan;
-}
-
-	public function saisie_des_prise_en_charge_autres_hospit($numrecep, $refact)
-{
-    $sql = "SELECT prischar.numpch                     AS numbon,
-                   MIN(prischar.datepch)               AS datebon,
-                   MAX(prischar.finsej)                AS finsej,
-                   SUM(prischar.montsoin)              AS montant,
-                   SUM(prischar.montremb)              AS partsog,
-                   MIN(prischar.matricule)             AS matricule,
-                   MIN(prischar.codgaran)              AS codgaran,
-                   COUNT(DISTINCT prischar.codgaran)   AS nb_garanties,
-                   MIN(recepsin.numrecep)              AS numrecep,
-                   MIN(recepsin.refact)                AS refact,
-                   MIN(recepsin.codpresta)             AS codpresta,
-                   MIN(recepsin.numcli)                AS numcli
-            FROM recepsin
-            JOIN reglement ON reglement.numregle = recepsin.numregle
-            JOIN prischar  ON prischar.codpresta = recepsin.codpresta
-            WHERE recepsin.numrecep = :numrecep
-              AND COALESCE(prischar.natpch, 0) != 1
-              AND COALESCE(prischar.annule, 0) = 0
-              AND recepsin.periodconso = LEFT(
-                    CASE
-                        WHEN prischar.daterattrapage IS NULL OR prischar.daterattrapage LIKE '0000-00-00%'
-                            THEN prischar.datepch
-                        ELSE prischar.daterattrapage
-                    END, 7)
-              AND recepsin.numcli IN (SELECT police.numcli
-                                      FROM adherent
-                                      JOIN police ON police.polrempl = adherent.polrempl
-                                      WHERE adherent.matricule = prischar.matricule)
-            GROUP BY prischar.numpch";
-
-    $result = DB::select($sql, ['numrecep' => $numrecep]);
-
-    $bilan = ['bons_trouves' => count($result), 'inseres' => 0, 'deja_presents' => 0, 'plusieurs_garanties' => []];
-
-    // Date seule ; vide ou nulle -> NULL
-    $date_propre = function ($date) {
-        $date = substr((string) $date, 0, 10);
-        return ($date === '' || $date === '0000-00-00') ? null : $date;
-    };
-
-    foreach ($result as $value) {
-        if ((int) $value->nb_garanties > 1) {
-            $bilan['plusieurs_garanties'][] = $value->numbon;
-        }
-
-        $data = [
-            'numbon'    => $value->numbon ?? null,
-            'datsoin'   => $date_propre($value->datebon),
-            'montsoin'  => $value->montant ?? null,
-            'datcrea'   => dateheure(3),
-            'montremb'  => $value->partsog ?? null,
-            'matricule' => $value->matricule ?? null,
-            'codgaran'  => $value->codgaran ?? null,
-            'numrecep'  => $value->numrecep ?? null,
-            'idbon'     => $refact ?? null,
-            'codpresta' => $value->codpresta ?? null,
-            'numcli'    => $value->numcli ?? null,
-            'datfsoin'  => $date_propre($value->finsej),
-            'montbase'  => 0,
-            'montexcl'  => 0,
-            'motif'     => ' ',
-        ];
-        $data['tauxpol'] = $this->recuperation_du_taux_de_couverture($data['codgaran'], $data['numcli'], $data['matricule']);
-
-        // Saisie dans DECOMPT (une seule fois par PEC)
-        if (count($this->get_table_where('decompt', 'numbon', $data['numbon'])) === 0) {
-            $this->add_ligne('decompt', $data);
-            $bilan['inseres']++;
-        } else {
-            $bilan['deja_presents']++;
-        }
-    }
-
-    return $bilan;
-}
+			//saisie dans la table DECOMPT
+			$verif = $this->get_table_where('decompt','numbon', $data['numbon']);
+			if(count($verif) === 0)
+			{
+				$this->add_ligne('decompt', $data);
+			}
+		}
+	}
 
 	public function verifier_reception_existe($codpresta, $numcli, $periodconso, $typbon, $refact)
 	{
@@ -6822,7 +6874,7 @@ public function saisie_des_bons_consultation($numrecep, $refact, $new_gestion)
 		$result = DB::SELECT($sql);
 		return $result;
 	}
-
+    
 	public function cheque_global($date_debut, $date_fin, $suite_req, $suite_req_pharmacie_clinique)
 	{
 		$group_data = ['date_debut' => $date_debut, 'date_fin' => $date_fin];

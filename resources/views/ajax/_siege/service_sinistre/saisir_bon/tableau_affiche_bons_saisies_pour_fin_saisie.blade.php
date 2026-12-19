@@ -14,6 +14,8 @@
     $reste = $montant_facture !== null ? $montant_facture - $total : null;
     $acces = session()->get('userdata')['user_acces'] ?? null;
     $peut_valider = in_array($acces, [4, 1]);
+    // Retrait d'un bon : seulement à la validation, sur un sinistre pas encore validé
+    $peut_retirer = $en_validation && $peut_valider && ($param ?? null) != 1;
 
     // Domaine où sont publiés les documents de prise en charge
     $baseUrl = 'https://sogemad.com';
@@ -43,21 +45,22 @@
         justify-content: space-between;
         gap: 12px;
         padding: 16px 18px;
+        border: 1px solid var(--vbs-line);
+        border-top: 4px solid var(--vbs-red);
         border-radius: 14px 14px 0 0;
-        background:
-            radial-gradient(circle at 100% 0%, rgba(215, 25, 32, 0.24), transparent 42%),
-            var(--vbs-ink);
-        color: #ffffff;
+        /* Fond blanc : le noir reste réservé à l'en-tête du tableau */
+        background: #ffffff;
+        color: var(--vbs-ink);
     }
 
     .vbs .vbs-head h2 {
         margin: 0;
-        color: #ffffff;
+        color: var(--vbs-ink);
         font-size: 0.92rem;
         font-weight: 800;
     }
 
-    .vbs .vbs-head h2 strong { color: #ff9a9d; }
+    .vbs .vbs-head h2 strong { color: var(--vbs-red); }
 
     .vbs .vbs-head-sous {
         display: flex;
@@ -65,7 +68,7 @@
         align-items: center;
         gap: 8px;
         margin-top: 4px;
-        color: #c2c6ce;
+        color: var(--vbs-muted);
         font-size: 0.72rem;
     }
 
@@ -80,7 +83,7 @@
     }
 
     .vbs .vbs-statut--ok   { background: #16834f; color: #ffffff; }
-    .vbs .vbs-statut--wait { background: rgba(215, 25, 32, 0.25); color: #ffb3b6; }
+    .vbs .vbs-statut--wait { background: #fff2f2; color: var(--vbs-red); }
 
     .vbs .vbs-stats {
         display: flex;
@@ -93,20 +96,20 @@
         flex-direction: column;
         min-width: 105px;
         padding: 7px 12px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 1px solid var(--vbs-line);
         border-radius: 10px;
-        background: rgba(255, 255, 255, 0.055);
+        background: #f7f8fa;
     }
 
     .vbs .vbs-stat small {
-        color: #a7acb5;
+        color: var(--vbs-muted);
         font-size: 0.6rem;
         font-weight: 800;
         letter-spacing: 0.1em;
     }
 
     .vbs .vbs-stat strong {
-        color: #ffffff;
+        color: var(--vbs-ink);
         font-size: 0.9rem;
         font-weight: 800;
         white-space: nowrap;
@@ -114,8 +117,9 @@
 
     .vbs .vbs-stat--remb { border-color: var(--vbs-red); background: var(--vbs-red); }
     .vbs .vbs-stat--remb small { color: #ffe1e2; }
-    .vbs .vbs-stat--reste strong { color: #ffd27a; }
-    .vbs .vbs-stat--solde strong { color: #7fe0ad; }
+    .vbs .vbs-stat--remb strong { color: #ffffff; }
+    .vbs .vbs-stat--reste strong { color: #b45309; }
+    .vbs .vbs-stat--solde strong { color: var(--vbs-green); }
 
     /* ---------- Corps ---------- */
     .vbs .vbs-body {
@@ -198,9 +202,9 @@
         justify-content: center;
         gap: 5px;
         padding: 0 10px;
-        border: 1px solid #f0c5c7;
+        border: 1px solid transparent;
         border-radius: 9px;
-        background: #fff2f2;
+        background: #fdecec;
         color: var(--vbs-red);
         font-size: 0.74rem;
         font-weight: 800;
@@ -221,9 +225,25 @@
         outline: none;
     }
 
+    .vbs .vbs-row-actions { display: inline-flex; gap: 6px; }
+
+    .vbs .vbs-icon-btn--retirer {
+        border-color: transparent;
+        background: #f1f2f4;
+        color: #5b616c;
+    }
+
+    .vbs .vbs-icon-btn--retirer:hover,
+    .vbs .vbs-icon-btn--retirer:focus {
+        border-color: var(--vbs-ink);
+        background: var(--vbs-ink);
+        box-shadow: 0 6px 14px rgba(32, 35, 42, 0.22);
+        color: #ffffff;
+    }
+
     .vbs .vbs-icon-btn--voir {
-        border-color: #bfe5d0;
-        background: #eefaf3;
+        border-color: transparent;
+        background: #e6f6ed;
         color: var(--vbs-green);
     }
 
@@ -252,6 +272,9 @@
         background: #ffffff;
     }
 
+    /* Validation : le bouton « Valider la facture » est centré */
+    .vbs .vbs-actions--centre { justify-content: center; }
+
     .vbs .vbs-actions-info {
         margin-right: auto;
         color: var(--vbs-muted);
@@ -279,7 +302,7 @@
     .vbs .vbs-btn:hover,
     .vbs .vbs-btn:focus { color: #ffffff; transform: translateY(-1px); outline: none; }
 
-    .vbs .vbs-btn--valider { background: var(--vbs-green); }
+    .vbs .vbs-btn--valider { min-height: 46px; padding: 11px 22px; background: var(--vbs-green); }
     .vbs .vbs-btn--valider:hover, .vbs .vbs-btn--valider:focus { background: #12663f; box-shadow: 0 8px 18px rgba(22, 131, 79, 0.22); }
 
     .vbs .vbs-btn--rouge { background: var(--vbs-red); }
@@ -293,25 +316,26 @@
     .vbs .vbs-btn--sombre:hover, .vbs .vbs-btn--sombre:focus { background: var(--vbs-red); }
 
     .vbs .vbs-btn--clair {
-        border-color: #dfe1e5;
-        background: #ffffff;
+        border-color: transparent;
+        background: #f1f2f4;
         color: var(--vbs-ink);
     }
-    .vbs .vbs-btn--clair:hover, .vbs .vbs-btn--clair:focus { border-color: var(--vbs-ink); background: #f3f4f6; color: var(--vbs-ink); }
+    .vbs .vbs-btn--clair:hover, .vbs .vbs-btn--clair:focus { border-color: transparent; background: #e4e6ea; color: var(--vbs-ink); }
 
     .vbs .vbs-deja-valide {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        margin-right: auto;
-        padding: 7px 12px;
+        gap: 8px;
+        margin: 0 auto;
+        padding: 10px 20px;
         border: 1px solid #bfe5d0;
         border-radius: 999px;
         background: #eefaf3;
         color: var(--vbs-green);
-        font-size: 0.78rem;
+        font-size: 1rem;
         font-weight: 800;
     }
+    .vbs .vbs-deja-valide .ti { font-size: 1.25rem; }
 
     /* ---------- DataTables ---------- */
     .vbs .dataTables_wrapper .row:first-child,
@@ -396,6 +420,7 @@
                             @if($en_validation) <th></th> @endif
                             <th>N° de bon</th>
                             <th>Matricule</th>
+                            <th class="text-end" title="Montant conventionnel (tarif du prestataire)">Conventionnel</th>
                             <th class="text-end">Soins</th>
                             <th class="text-end">Exclu</th>
                             <th class="text-end">Remboursé</th>
@@ -407,15 +432,25 @@
                         <tr>
                             @if($en_validation)
                             <td>
-                                <button type="button" class="vbs-icon-btn vbs-icon-btn--carre"
-                                        title="Modifier le bon {{ $value->numbon }}" aria-label="Modifier le bon {{ $value->numbon }}"
-                                        onclick="modifier_le_bon_decompt({{ json_encode((array) $value) }});">
-                                    <i class="ti ti-edit"></i>
-                                </button>
+                                <div class="vbs-row-actions">
+                                    <button type="button" class="vbs-icon-btn vbs-icon-btn--carre"
+                                            title="Modifier le bon {{ $value->numbon }}" aria-label="Modifier le bon {{ $value->numbon }}"
+                                            onclick="modifier_le_bon_decompt({{ json_encode((array) $value) }});">
+                                        <i class="ti ti-edit"></i>
+                                    </button>
+                                    @if($peut_retirer)
+                                    <button type="button" class="vbs-icon-btn vbs-icon-btn--carre vbs-icon-btn--retirer"
+                                            title="Retirer le bon {{ $value->numbon }} du sinistre" aria-label="Retirer le bon {{ $value->numbon }} du sinistre"
+                                            onclick="retirer_bon_du_sinistre({{ (int) $value->id }}, @js((string) $value->numbon), @js((string) $value->numrecep));">
+                                        <i class="ti ti-trash"></i>
+                                    </button>
+                                    @endif
+                                </div>
                             </td>
                             @endif
                             <td><span class="vbs-numbon">{{ $value->numbon }}</span></td>
                             <td><span class="vbs-matricule">{{ $value->matricule }}</span></td>
+                            <td class="text-end" data-order="{{ (float) ($value->montbase ?? 0) }}">{{ (float) ($value->montbase ?? 0) > 0 ? $f($value->montbase).' F.CFA' : '—' }}</td>
                             <td class="text-end" data-order="{{ (float) ($value->montsoin ?? 0) }}"><span class="vbs-montant">{{ $f($value->montsoin) }} F.CFA</span></td>
                             <td class="text-end" data-order="{{ (float) ($value->montexcl ?? 0) }}">
                                 <span class="vbs-exclu {{ (float) ($value->montexcl ?? 0) > 0 ? 'vbs-exclu--actif' : '' }}">{{ $f($value->montexcl) }} F.CFA</span>
@@ -427,17 +462,17 @@
                     <tfoot>
                         <tr>
                             <td colspan="{{ $en_validation ? 3 : 2 }}">Total · {{ $n }} bon{{ $n > 1 ? 's' : '' }} saisi{{ $n > 1 ? 's' : '' }}</td>
+                            <td></td>
                             <td class="text-end">{{ $f($total_soins) }} F.CFA</td>
                             <td class="text-end">{{ $f($total_exclu) }} F.CFA</td>
                             <td class="text-end">{{ $f($total) }} F.CFA</td>
-                            <td></td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
 
             <!-- Actions -->
-            <div class="vbs-actions">
+            <div class="vbs-actions {{ $en_validation ? 'vbs-actions--centre' : '' }}">
                 @if(($action ?? '') == 'fin_saisie')
                     <span class="vbs-actions-info">Vérifiez les bons, puis validez la saisie.</span>
                     <button onclick="valider_terminer_saisie('{{ $numrecep }}');" type="button" class="vbs-btn vbs-btn--rouge">
@@ -449,26 +484,12 @@
                     @if($valide == 1)
                         <span class="vbs-deja-valide"><i class="ti ti-circle-check"></i> Cette facture est déjà validée</span>
                     @elseif($peut_valider)
-                        @if($montant_facture !== null && $montant_facture > $total)
-                            <button onclick="saisir_des_bons_sur_le_sinistre('{{ $numrecep }}', '{{ $montant_facture }}');" type="button" class="vbs-btn vbs-btn--clair">
-                                <i class="ti ti-plus"></i> Saisir des bons
-                            </button>
-                        @endif
-                        <button onclick="modifier_la_facture('{{ $numrecep }}');" type="button" class="vbs-btn vbs-btn--clair">
-                            <i class="ti ti-edit"></i> Modifier la facture
-                        </button>
-                        <button onclick="valider_terminer_saisie('{{ $numrecep }}');" type="button" class="vbs-btn vbs-btn--sombre" title="Recalcule le montant de la facture à partir des bons saisis">
-                            <i class="ti ti-list-check"></i> Fin de la saisie
-                        </button>
+                        {{-- À la validation, seul le bouton « Valider la facture » est proposé --}}
                         <button onclick="valider_la_facture('{{ $numrecep }}');" type="button" class="vbs-btn vbs-btn--valider">
                             <i class="ti ti-check"></i> Valider la facture
                         </button>
                         <input id="numero_sinistre_recherche" value="{{ $numrecep }}" autocomplete="off" type="hidden">
                     @endif
-
-                    <a class="vbs-btn vbs-btn--clair" href="{{ config('app.url') }}imprime_bons_saisis_sur_le_sinistre/{{ $numrecep }}" target="_blank" rel="noopener">
-                        <i class="ti ti-printer"></i> Imprimer les détails
-                    </a>
                 @endif
             </div>
         </div>
@@ -485,6 +506,7 @@
 <a id="a_offcanvas_recherche_sinistre" data-bs-toggle="offcanvas" data-bs-target="#offcanvas_universel" aria-controls="offcanvasEnd"></a>
 <input id="prestataire" value="{{ $codpresta }}" autocomplete="off" type="hidden">
 <input type="hidden" id="action_modifier_le_bon_decompt" value="{{ 'modifier_le_bon_decompt' }}">
+<input type="hidden" id="action_retirer_bon_sinistre" value="{{ url('retirer_bon_sinistre') }}">
 <input type="hidden" id="action_upload_document_prise_en_charge" value="{{ url('upload_document_prise_en_charge') }}">
 <input type="hidden" id="option" value="numero_reglement">
 
@@ -511,7 +533,7 @@
         $('#tableau_bons_saisis').DataTable({
             order: [],
             columnDefs: [
-                { targets: {{ $en_validation ? '[0, -1]' : '[-1]' }}, orderable: false, searchable: false }
+                { targets: {{ $en_validation ? '[0]' : '[]' }}, orderable: false, searchable: false }
             ],
             language: {
                 search: 'Rechercher :',
@@ -529,6 +551,39 @@
 
 @if($en_validation)
 <script>
+    // Retire un bon du sinistre (confirmation, puis la liste est rechargée)
+    function retirer_bon_du_sinistre(id, numbon, numrecep)
+    {
+        Swal.fire({
+            title: 'Retirer ce bon du sinistre ?',
+            html: 'Le bon <b>' + vbs_texte(numbon) + '</b> sera retiré du sinistre <b>' + vbs_texte(numrecep) + '</b>.'
+                + '<br><small>S\'il vient d\'une facture du portail, il est aussi retiré de cette facture et pourra être refacturé.</small>',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Oui, retirer',
+            cancelButtonText: 'Annuler',
+            confirmButtonColor: '#d71920'
+        }).then(function (choix) {
+            if (!choix.isConfirmed) return;
+
+            $.ajax({
+                url: $('#action_retirer_bon_sinistre').val(),
+                type: 'post',
+                dataType: 'json',
+                data: { id: id, numrecep: numrecep, _token: $('meta[name="csrf-token"]').attr('content') },
+                success: function (r) {
+                    vbs_toast('success', vbs_texte(r.message), 6000);
+                    var c = window.contexte_bons_sinistre || {};
+                    fin_de_saisie_des_bons_du_sinistre('validation', numrecep, c.param || '', r.montdepot);
+                },
+                error: function (x) {
+                    var msg = (x.responseJSON && x.responseJSON.message) || 'Erreur serveur, le bon n\'a pas été retiré.';
+                    vbs_toast('error', vbs_texte(msg), 8000);
+                }
+            });
+        });
+    }
+
     function modifier_la_facture()
     {
         liste_des_sinistres_du_prestataire();
@@ -609,3 +664,58 @@
         });
     }
 </script>
+
+@if($en_validation)
+<script>
+// Propre à cette page : remplace la version du JS global (dashboard_scripts_du_dashboard_3.min.js)
+function valider_la_facture(numrecep) {
+    $("#body_modal_historique").html('<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
+
+    const Toast = Swal.mixin({
+            toast: true,
+            position: 'center-center',
+            showConfirmButton: true,
+            timer: 15000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        })
+        // return;
+    $.ajax({
+        url: $("#action_valider_la_facture").val(),
+        data: { 'numrecep': numrecep },
+        type: 'post',
+        success: function(response) {
+            $("#body_modal_historique").html(response);
+            $("#btn_ferme_modal_historique")[0].click();
+
+            recherche_factures_a_valider();
+
+            Toast.fire({
+                icon: 'success',
+                title: '<font style="font-size: 10pt; color: #073460">La facture N° ' + numrecep + ' a été validée avec succès, vous pouvez passer à une autre.</font>'
+            })
+            return;
+        },
+        statusCode: {
+            404: function() {
+                alert('Erreur serveur.');
+                return;
+            }
+        },
+        error: function(x, xs, xt) {
+            // Facture du portail : contrôles avant validation (non réceptionnée, bons facturés absents du décompte...)
+            if (x.responseJSON && x.responseJSON.message) {
+                $("#body_modal_historique").html('');
+                Swal.fire({ icon: 'error', title: 'Validation impossible', text: x.responseJSON.message });
+                return;
+            }
+            alert('Erreur serveur, veuillez recharger la page svp.');
+            return;
+        }
+    });
+}
+</script>
+@endif

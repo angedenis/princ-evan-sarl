@@ -109,39 +109,37 @@ $all_model = new All_model();
         display: flex;
         align-items: center;
         gap: 14px;
-        padding: 18px 22px;
+        padding: 16px 22px;
+        border-bottom: 1px solid #e5e7eb;
         border-radius: 18px 18px 0 0;
-        background:
-            radial-gradient(circle at 100% 0%, rgba(215, 25, 32, 0.24), transparent 42%),
-            var(--vf-ink);
-        color: #ffffff;
+        background: #ffffff;
+        color: var(--vf-ink);
     }
 
     .validation-factures .vf-card-icon {
         display: grid;
-        width: 42px;
-        height: 42px;
-        flex: 0 0 42px;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
         place-items: center;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 11px;
-        background: rgba(215, 25, 32, 0.22);
-        color: #ff8e93;
-        font-size: 1.25rem;
+        border-radius: 10px;
+        background: #fff2f2;
+        color: var(--vf-red);
+        font-size: 1.2rem;
     }
 
     .validation-factures .vf-card-head h2 {
         margin: 0;
-        color: #ffffff;
-        font-size: 0.95rem;
+        color: var(--vf-ink);
+        font-size: 1rem;
         font-weight: 800;
     }
 
     .validation-factures .vf-card-head span {
         display: block;
         margin-top: 2px;
-        color: #c2c6ce;
-        font-size: 0.74rem;
+        color: var(--vf-muted);
+        font-size: 0.78rem;
     }
 
     .validation-factures .vf-card-body {
@@ -188,8 +186,8 @@ $all_model = new All_model();
     }
 
     .validation-factures .vf-panel--bon .vf-panel-icon {
-        background: var(--vf-ink);
-        color: #ffffff;
+        background: #eef0f3;
+        color: var(--vf-ink);
     }
 
     .validation-factures .vf-panel-head strong {
@@ -280,14 +278,18 @@ $all_model = new All_model();
         box-shadow: 0 8px 18px rgba(215, 25, 32, 0.22);
     }
 
+    /* Recherche par bon : bouton secondaire à contour, le rouge plein reste pour l'action principale */
     .validation-factures .vf-btn--dark {
-        background: linear-gradient(90deg, var(--vf-ink) 0%, var(--vf-red) 100%);
+        border: 1px solid var(--vf-ink) !important;
+        background: #ffffff !important;
+        color: var(--vf-ink) !important;
     }
 
     .validation-factures .vf-btn--dark:hover,
     .validation-factures .vf-btn--dark:focus {
-        background: linear-gradient(90deg, var(--vf-red) 0%, var(--vf-ink) 100%);
-        box-shadow: 0 8px 18px rgba(215, 25, 32, 0.22);
+        background: #f6f7f8 !important;
+        color: var(--vf-ink) !important;
+        box-shadow: none;
     }
 
     .validation-factures .vf-btn:focus-visible {
@@ -378,33 +380,18 @@ $all_model = new All_model();
     .validation-factures .section-title {
         display: flex;
         width: 100%;
-        min-height: 48px;
         align-items: center;
-        gap: 11px;
-        margin: 0 0 14px;
-        padding: 12px 16px;
-        border-left: 4px solid var(--vf-red);
-        border-radius: 10px;
-        background: var(--vf-ink);
-        color: #ffffff;
-        font-size: 0.79rem;
+        gap: 10px;
+        margin: 0 0 12px;
+        color: var(--vf-ink);
+        font-size: 0.8rem;
         font-weight: 800;
-        letter-spacing: 0.07em;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
     }
 
-    .validation-factures .section-title::before {
-        display: grid;
-        width: 24px;
-        height: 24px;
-        flex: 0 0 24px;
-        place-items: center;
-        border-radius: 7px;
-        background: rgba(215, 25, 32, 0.22);
-        color: #ff8e93;
-        content: "•";
-        font-size: 1.15rem;
-        line-height: 1;
-    }
+    .validation-factures .section-title::before { width: 18px; height: 3px; border-radius: 2px; background: var(--vf-red); content: ""; }
+    .validation-factures .section-title::after { flex: 1; height: 1px; background: #e5e7eb; content: ""; }
 
     .validation-factures .vf-empty {
         display: flex;
@@ -446,10 +433,10 @@ $all_model = new All_model();
 
     .validation-factures #div_retour .table thead th,
     .validation-factures #div_retour_modification_bon .table thead th {
-        border-bottom: 0;
-        background: var(--vf-ink);
-        color: #ffffff;
-        font-size: 0.68rem;
+        border-bottom: 3px solid #d71920 !important;
+        background: #20232a !important;
+        color: #ffffff !important;
+        font-size: 0.75rem;
         font-weight: 800;
         letter-spacing: 0.06em;
         white-space: nowrap;
@@ -535,24 +522,12 @@ $all_model = new All_model();
 </style>
 
 <div class="container-xxl flex-grow-1 container-p-y validation-factures">
-    <!-- Fil d'Ariane -->
-    <nav class="vf-breadcrumb">
-        <a onclick="appelle_page('accueil')">Accueil</a>
-        <span class="vf-breadcrumb-sep"><i class="ti ti-chevron-right"></i></span>
-        <span class="vf-breadcrumb-current"><i class="ti ti-file-check"></i> {{$bandeau}}</span>
-    </nav>
-
-    <!-- En-tête -->
-    <div class="vf-intro">
-        <div>
-            <span class="vf-intro-kicker">GESTION DES FACTURES</span>
-            <h1>Validation des factures</h1>
-            <p>Retrouvez les factures d'un règlement à valider, ou recherchez directement un bon.</p>
-        </div>
-        <span class="vf-intro-badge">
-            <i class="ti ti-shield-check" aria-hidden="true"></i> Contrôle et validation
-        </span>
-    </div>
+    @include('ajax._siege.partials.entete_factures', [
+        'page' => 'validation_factures',
+        'titre' => 'Validation des factures',
+        'sous_titre' => 'Retrouvez les factures d\'un règlement à valider, ou recherchez directement un bon.',
+        'icone' => 'shield-check',
+    ])
 
     <!-- Recherche -->
     <div class="vf-card">
@@ -655,6 +630,14 @@ $all_model = new All_model();
     $('#div_codpresta').hide();
     $('#div_retour_modification_bon').hide();
     $('#numregle').focus();
+
+    // Règlement demandé depuis la caisse ou un dossier de remboursement : recherche lancée directement
+    $(function () {
+        if (!window.VF_NUMREGLE) { return; }
+        $('#numregle').val(window.VF_NUMREGLE);
+        window.VF_NUMREGLE = null;
+        recherche_factures_a_valider('');
+    });
 
     // ---------- Outils communs ----------
     function vf_toast(message) {

@@ -197,8 +197,8 @@
             t.push(e.lastWhitespace()); return t }
         ensureTerminated(e) { const t = this.runtime; var r = { type: "implicitReturn", op: function(e) { e.meta.returned = true; if (e.meta.resolve) { e.meta.resolve() } return t.HALT }, execute: function(e) {} }; var n = e; while (n.next) { n = n.next }
             n.next = r } }
-    class o { constructor(e, t) { this.lexer = e ? ? new n;
-            this.parser = t ? ? new a(this).use(T).use(y);
+    class o { constructor(e, t) { this.lexer = e || new n;
+            this.parser = t || new a(this).use(T).use(y);
             this.parser.runtime = this }
         matchesSelector(e, t) { var r = e.matches || e.matchesSelector || e.msMatchesSelector || e.mozMatchesSelector || e.webkitMatchesSelector || e.oMatchesSelector; return r && r.call(e, t) }
         makeEvent(t, r) { var n; if (e.Event && typeof e.Event === "function") { n = new Event(t, { bubbles: true, cancelable: true });
@@ -298,7 +298,7 @@
 
     function u(e) { document.cookie = e + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT" }
 
-    function l() { for (const e of s()) { u(e.name) } } const c = new Proxy({}, {get(e, t) { if (t === "then" || t === "asyncWrapper") { return null } else if (t === "length") { return s().length } else if (t === "clear") { return u } else if (t === "clearAll") { return l } else if (typeof t === "string") { if (!isNaN(t)) { return s()[parseInt(t)] } else { let e = document.cookie.split("; ").find((e => e.startsWith(t + "="))) ? .split("=")[1]; if (e) { return decodeURIComponent(e) } } } else if (t === Symbol.iterator) { return s()[t] } }, set(e, t, r) { var n = null; if ("string" === typeof r) { n = encodeURIComponent(r);
+    function l() { for (const e of s()) { u(e.name) } } const c = new Proxy({}, {get(e, t) { if (t === "then" || t === "asyncWrapper") { return null } else if (t === "length") { return s().length } else if (t === "clear") { return u } else if (t === "clearAll") { return l } else if (typeof t === "string") { if (!isNaN(t)) { return s()[parseInt(t)] } else { let e = (document.cookie.split("; ").find((e => e.startsWith(t + "="))) || "").split("=")[1]; if (e) { return decodeURIComponent(e) } } } else if (t === Symbol.iterator) { return s()[t] } }, set(e, t, r) { var n = null; if ("string" === typeof r) { n = encodeURIComponent(r);
                 n += ";samesite=lax" } else { n = encodeURIComponent(r.value); if (r.expires) { n += ";expires=" + r.maxAge } if (r.maxAge) { n += ";max-age=" + r.maxAge } if (r.partitioned) { n += ";partitioned=" + r.partitioned } if (r.path) { n += ";path=" + r.path } if (r.samesite) { n += ";samesite=" + r.path } if (r.secure) { n += ";secure=" + r.path } }
             document.cookie = t + "=" + n; return true } });
     class f { constructor(t, r, n, i, a) { this.meta = { parser: a.parser, lexer: a.lexer, runtime: a, owner: t, feature: r, iterators: {}, ctx: this };

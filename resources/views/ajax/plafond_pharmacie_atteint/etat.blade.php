@@ -76,7 +76,7 @@
 <div class="modern-card-etat">
     <div class="row align-items-center mb-3">
         <div class="col-md-2 text-center">
-            <img class="modern-logo-etat" src="{{config('app.url')}}public/thm/img/logoweb.png">
+            <img class="modern-logo-etat" src="{{ asset('thm/img/logoweb.png') }}">
         </div>
         <div class="col-md-8">
             <div class="modern-header-etat">

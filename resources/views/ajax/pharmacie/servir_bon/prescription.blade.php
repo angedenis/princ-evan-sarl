@@ -1,52 +1,4 @@
 <?php use App\Models\All_model; $all_model = new All_model(); ?>
-@if ($prescription_en_ligne == 'oui')
-<div class="modal fade" id="modalConformitePrescription" tabindex="-1" aria-labelledby="modalConformitePrescriptionLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content serving-prescription-modal">
-            <div class="modal-header serving-prescription-modal-header">
-                <div class="serving-prescription-modal-heading">
-                    <span class="serving-prescription-modal-icon"><i class="ti ti-shield-check" aria-hidden="true"></i></span>
-                    <div>
-                        <span class="serving-prescription-modal-eyebrow">Étape 1 · Contrôle préalable</span>
-                        <h5 class="modal-title" id="modalConformitePrescriptionLabel">Vérification de conformité</h5>
-                        <p class="serving-prescription-modal-subtitle">Confirmez les informations de l’ordonnance avant la délivrance.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-body serving-conformity-body">
-                <div class="serving-conformity-detail">
-                    <span class="serving-conformity-detail-icon"><i class="ti ti-building-hospital" aria-hidden="true"></i></span>
-                    <div>
-                        <span class="serving-conformity-label">Provenance de l’ordonnance</span>
-                        <strong>{{$centre}}</strong>
-                    </div>
-                    <span class="serving-conformity-status"><i class="ti ti-alert-circle" aria-hidden="true"></i> À vérifier</span>
-                </div>
-                <div class="serving-conformity-detail">
-                    <span class="serving-conformity-detail-icon"><i class="ti ti-user-heart" aria-hidden="true"></i></span>
-                    <div>
-                        <span class="serving-conformity-label">Médecin prescripteur</span>
-                        <strong>{{$nomedecin}}</strong>
-                    </div>
-                    @if($codtypets == '2')
-                        <span class="serving-conformity-status serving-conformity-status-ok"><i class="ti ti-circle-check" aria-hidden="true"></i> À ne pas vérifier</span>
-                    @else
-                        <span class="serving-conformity-status"><i class="ti ti-alert-circle" aria-hidden="true"></i> À vérifier</span>
-                    @endif
-                </div>
-                <div class="serving-conformity-reminder">
-                    <i class="ti ti-stamp" aria-hidden="true"></i>
-                    <span>Vérifiez également la présence et la conformité du cachet.</span>
-                </div>
-            </div>
-            <div class="modal-footer serving-prescription-modal-footer">
-                <button onclick="autoriser_suivant('non');" type="button" class="btn btn-outline-danger"><i class="ti ti-x me-1" aria-hidden="true"></i> Rejeter</button>
-                <button onclick="autoriser_suivant('oui');" type="button" class="btn btn-success"><i class="ti ti-check me-1" aria-hidden="true"></i> Informations conformes</button>
-            </div>
-        </div>
-    </div>
-</div>
-@endif
 <div class="modal fade" id="modalPrescription" tabindex="-1" aria-labelledby="modalPrescriptionLabel" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content serving-prescription-modal">
@@ -79,7 +31,7 @@
                         <p>Les médicaments sont servis sur ce bon, sans complémentaire.</p>
                     </div>
                     <span class="simple-bon-rate">
-                        <small>Taux SOGEMAD</small>
+                        <small>Taux PRINC'EVAN</small>
                         <strong>{{@$taux_preferentiel}} %</strong>
                     </span>
                 </div>
@@ -132,11 +84,11 @@
                         <table class="table" id="produits_info_table">
                             <thead>
                                 <tr>
-                                    <th style="width:42%; text-align: center; font-weight: bold;">Dénomination</th>
+                                    <th style="width:38%; text-align: center; font-weight: bold;">Dénomination</th>
                                     <th style="width:17%; text-align: center; font-weight: bold;">PU</th>
-                                    <th style="width:15%; text-align: center; font-weight: bold;">Qté</th>
-                                    <th class="td_taux_mugefci" style="width:15%; text-align: center; font-weight: bold;">Taux</th>
-                                    <th style="width:26%; text-align: center; font-weight: bold;">Montant</th>
+                                    <th style="width:13%; text-align: center; font-weight: bold;">Qté</th>
+                                    <th class="td_taux_mugefci" style="width:12%; text-align: center; font-weight: bold;">Taux</th>
+                                    <th style="width:20%; text-align: center; font-weight: bold;">Montant</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -144,9 +96,6 @@
                                     <td>
                                         <select id="pr_code_1" name="pr_code_1" onchange="verificationMedicament(1);" class="select2 form-select form-select-lg" data-allow-clear="true">
                                             <option value="">Selectionnez le medicament</option>
-                                                @foreach ($medicaments as $medicament)
-                                            <option value="{{ $medicament->pr_code  }}">{{ $medicament->pr_nom }}</option>
-                                                @endforeach
                                         </select>
                                     </td>
                                     <td>
@@ -176,9 +125,6 @@
                                     <td>
                                         <select id="pr_code_2" onchange="verificationMedicament(2);" class="select2 form-select form-select-lg" data-allow-clear="true">
                                             <option value="">Selectionnez le medicament</option>
-                                                @foreach ($medicaments as $medicament)
-                                            <option value="{{ $medicament->pr_code  }}">{{ $medicament->pr_nom }}</option>
-                                                        @endforeach
                                         </select>
                                     </td>
                                     <td>
@@ -208,9 +154,6 @@
                                     <td>
                                         <select id="pr_code_3" onchange="verificationMedicament(3);" class="select2 form-select form-select-lg" data-allow-clear="true">
                                             <option value="">Selectionnez le medicament</option>
-                                                @foreach ($medicaments as $medicament)
-                                            <option value="{{ $medicament->pr_code  }}">{{ $medicament->pr_nom }}</option>
-                                                        @endforeach
                                         </select>
                                     </td>
                                     <td>
@@ -243,10 +186,9 @@
                             <thead>
                                 <tr>
                                     <th style="width:42%; text-align: center; font-weight: bold;">Dénomination</th>
-                                    <th style="width:17%; text-align: center; font-weight: bold;">PU</th>
+                                    <th style="width:19%; text-align: center; font-weight: bold;">PU</th>
                                     <th style="width:15%; text-align: center; font-weight: bold;">Qté</th>
-                                    <th class="td_taux_mugefci" style="width:15%; text-align: center; font-weight: bold;">Taux</th>
-                                    <th style="width:26%; text-align: center; font-weight: bold;">Montant</th>
+                                    <th style="width:24%; text-align: center; font-weight: bold;">Montant</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -257,7 +199,10 @@
                                     <select id="pr_code_{{$i}}" onchange="verificationMedicament({{$i}});" class="select2 form-select form-select-lg" data-allow-clear="true">
                                         <option value="">Selectionnez le medicament</option>
                                             @foreach ($medicaments as $medicament)
-                                        <option value="{{ $medicament->pr_code  }}" @if($medicament->pr_code == $value->pr_code) {{ 'selected' }} @endif>{{ $medicament->pr_nom }}</option>
+                                                @if($medicament->pr_code == $value->pr_code)
+                                                    <option value="{{ $medicament->pr_code }}" selected>{{ $medicament->pr_nom }}</option>
+                                                    @break
+                                                @endif
                                             @endforeach
                                     </select>
                                     <input type="hidden" id="code_affection_medicament_{{$i}}" value="{{ isset($value->code_affection) ? $value->code_affection : '' }}">
@@ -302,7 +247,7 @@
                     </div>
                     <div class="row p-0 p-sm-4 simple-bon-totals">
                         <div class="col-md-7 mb-md-0 mb-3">
-                            <span class="simple-bon-guarantee"><i class="ti ti-info-circle" aria-hidden="true"></i> Plafond de garantie par bon : <strong>30 000 F CFA</strong></span>
+                            {{-- <span class="simple-bon-guarantee"><i class="ti ti-info-circle" aria-hidden="true"></i> Plafond de garantie par bon : <strong>30 000 F CFA</strong></span> --}}
                         </div>
                         <div class="col-md-5 d-flex justify-content-end">
                             <div class="invoice-calculations">
@@ -319,7 +264,7 @@
                                     </div>
                                   </div>
                                   <div class="mb-3 row">
-                                    <label for="html5-text-input" class="col-md-7 col-form-label" id="zone_montant_2">Part SOGEMAD</label>
+                                    <label for="html5-text-input" class="col-md-7 col-form-label" id="zone_montant_2">Part PRINC'EVAN</label>
                                     <div class="col-md-5">
                                       <input class="form-control simple-bon-total-value" type="text" id="part_sogemad" name="part_sogemad" disabled autocomplete="off" />
                                     </div>
@@ -434,7 +379,7 @@
 </div>
 <input type="hidden" id="bon_manuel" class="form-control" value="" disabled>
 
-<script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
+<script src="/thm/assets/js/forms-selects.js"></script>
 <div id='retour_verif'></div>
 <div id='retour_verif_medicament'></div>
 <div id='div_retour_envoi'></div>
@@ -899,13 +844,15 @@
 
     .simple-bon-products-card .table {
         margin-bottom: 0;
-        min-width: 760px;
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
         border-collapse: separate;
         border-spacing: 0;
     }
 
     .simple-bon-products-card .table thead th {
-        padding: 11px 12px;
+        padding: 9px 7px;
         border-top: 1px solid #8e1218;
         border-bottom: 1px solid #8e1218;
         background: #a90f16;
@@ -916,8 +863,8 @@
     }
 
     .simple-bon-products-card .table tbody td {
-        padding: 11px 12px;
-        border-bottom: 1px solid #f0e7e7;
+        padding: 8px 7px;
+PR        border-bottom: 1px solid #f0e7e7;
         vertical-align: middle;
     }
 
@@ -1108,87 +1055,6 @@
         font-size: 0.76rem;
     }
 
-    .serving-conformity-body {
-        display: grid;
-        gap: 12px;
-        padding: 24px 26px 18px;
-    }
-
-    .serving-conformity-detail {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-        padding: 13px 15px;
-        border: 1px solid #e3eaec;
-        border-radius: 9px;
-        background: #fff;
-    }
-
-    .serving-conformity-detail-icon {
-        display: grid;
-        width: 40px;
-        height: 40px;
-        flex: 0 0 40px;
-        place-items: center;
-        border-radius: 10px;
-        background: #fbe9ea;
-        color: #a90f16;
-        font-size: 20px;
-    }
-
-    .serving-conformity-detail > div {
-        display: grid;
-        min-width: 0;
-        gap: 3px;
-    }
-
-    .serving-conformity-label {
-        color: #71818a;
-        font-size: 0.7rem;
-        font-weight: 700;
-    }
-
-    .serving-conformity-detail strong {
-        overflow-wrap: anywhere;
-        color: #203841;
-        font-size: 0.88rem;
-    }
-
-    .serving-conformity-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        margin-left: auto;
-        color: #9a5d13;
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-align: right;
-    }
-
-    .serving-conformity-status-ok {
-        color: #21804a;
-    }
-
-    .serving-conformity-reminder {
-        display: flex;
-        align-items: flex-start;
-        gap: 9px;
-        padding: 12px 14px;
-        border: 1px solid #e9dfc1;
-        border-radius: 8px;
-        background: #fff7eb;
-        color: #675a31;
-        font-size: 0.8rem;
-        line-height: 1.5;
-    }
-
-    .serving-conformity-reminder i {
-        margin-top: 1px;
-        color: #9c7b21;
-        font-size: 18px;
-    }
-
     .serving-prescription-modal-footer {
         gap: 10px;
         padding: 16px 26px 22px;
@@ -1277,10 +1143,6 @@
             flex-direction: column;
         }
 
-        #modalConformitePrescription .modal-dialog {
-            margin: 14px;
-        }
-
         #modalPrescription .modal-dialog {
             margin: 8px;
         }
@@ -1303,19 +1165,6 @@
 
         .serving-prescription-modal-subtitle {
             font-size: 0.75rem;
-        }
-
-        .serving-conformity-body {
-            padding: 17px;
-        }
-
-        .serving-conformity-detail {
-            flex-wrap: wrap;
-            padding: 12px;
-        }
-
-        .serving-conformity-status {
-            margin-left: 52px;
         }
 
         .serving-prescription-modal-footer {
@@ -1347,23 +1196,503 @@
         }
     }
 
+    .serving-prescription-modal {
+        --prescription-ink: #22364d;
+        --prescription-accent: #c17a22;
+        --prescription-paper: #f0f2f4;
+        overflow: hidden;
+        border: 1px solid #cbd3dc;
+        border-radius: 8px;
+        box-shadow: 0 24px 70px rgba(23, 39, 58, 0.24);
+        font-family: 'Public Sans', 'Segoe UI', Arial, sans-serif;
+    }
+
+    .serving-prescription-modal-header {
+        min-height: 90px;
+        padding: 18px 26px;
+        border-bottom: 4px solid var(--prescription-accent);
+        background: var(--prescription-ink);
+        color: #fff;
+    }
+
+    .serving-prescription-modal-icon {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 8px;
+        background: var(--prescription-accent);
+        box-shadow: none;
+        color: #17283b;
+    }
+
+    .serving-prescription-modal-eyebrow {
+        color: #f1bd72;
+        letter-spacing: 0.14em;
+    }
+
+    .serving-prescription-modal-header .modal-title {
+        color: #fff;
+        font-size: 1.1rem;
+        letter-spacing: 0.01em;
+    }
+
+    .serving-prescription-modal-subtitle {
+        color: #c7d0d9;
+    }
+
+    .serving-prescription-modal .btn-close {
+        filter: invert(1) grayscale(1) brightness(2);
+        opacity: 0.8;
+    }
+
+    #modalPrescription .serving-prescription-modal-body {
+        padding: 24px;
+        background: var(--prescription-paper);
+    }
+
+    #modalPrescription .serving-prescription-layout {
+        display: grid;
+        grid-template-columns: minmax(245px, 0.68fr) minmax(0, 2fr);
+        align-items: stretch;
+        gap: 20px;
+        margin: 0;
+    }
+
+    #modalPrescription .serving-prescription-layout > .serving-prescription-insured,
+    #modalPrescription .serving-prescription-layout > .serving-prescription-main {
+        width: auto;
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    #modalPrescription .serving-prescription-insured {
+        order: 0;
+    }
+
+    #modalPrescription .serving-prescription-main {
+        order: 1;
+    }
+
+    #modalPrescription .insured-card {
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+        border: 1px solid #314963;
+        border-left: 4px solid var(--prescription-accent);
+        border-radius: 7px;
+        background: #fff;
+        box-shadow: 0 5px 16px rgba(23, 39, 58, 0.08);
+    }
+
+    #modalPrescription .insured-card-hero {
+        padding: 20px;
+        border: 0;
+        border-bottom: 1px solid #40556c;
+        background: var(--prescription-ink);
+        color: #fff;
+    }
+
+    #modalPrescription .insured-card-kicker,
+    #modalPrescription .insured-card-name > span,
+    #modalPrescription .insured-card-rate-label {
+        color: #d3dce5;
+    }
+
+    #modalPrescription .insured-card-tag {
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #f1bd72;
+    }
+
+    #modalPrescription .insured-card-photo {
+        border-radius: 7px;
+        box-shadow: 0 0 0 2px var(--prescription-accent);
+    }
+
+    #modalPrescription .insured-card-name h4 {
+        color: #fff;
+    }
+
+    #modalPrescription .insured-card-member {
+        color: #d3dce5;
+    }
+
+    #modalPrescription .insured-card-rate {
+        border-color: #40556c;
+    }
+
+    #modalPrescription .insured-card-rate strong {
+        color: #f1bd72;
+    }
+
+    #modalPrescription .insured-card-rate-icon {
+        border-radius: 6px;
+        background: rgba(241, 189, 114, 0.15);
+        color: #f1bd72;
+    }
+
+    #modalPrescription .insured-card-details {
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 0;
+        padding: 8px 18px;
+        background: #f8f7f3;
+    }
+
+    #modalPrescription .insured-detail-item {
+        padding: 12px 4px;
+        border: 0;
+        border-bottom: 1px solid #e1e3e3;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    #modalPrescription .insured-detail-item:last-child {
+        border-bottom: 0;
+    }
+
+    #modalPrescription .insured-detail-icon {
+        border-radius: 5px;
+        background: #f3e7d5;
+        color: #9a5d19;
+    }
+
+    #modalPrescription .insured-detail-item small {
+        color: #687581;
+    }
+
+    #modalPrescription .insured-detail-item strong {
+        color: #22364d;
+    }
+
+    #modalPrescription .simple-bon-form-panel {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    #modalPrescription .simple-bon-summary {
+        border: 0;
+        border-radius: 7px;
+        background: var(--prescription-ink);
+        color: #fff;
+    }
+
+    #modalPrescription .simple-bon-summary-icon {
+        border-radius: 6px;
+        background: var(--prescription-accent);
+        box-shadow: none;
+        color: #17283b;
+    }
+
+    #modalPrescription .simple-bon-summary-eyebrow,
+    #modalPrescription .simple-bon-products-heading .simple-bon-summary-eyebrow {
+        color: #c17a22;
+    }
+
+    #modalPrescription .simple-bon-summary h3,
+    #modalPrescription .simple-bon-summary p {
+        color: #fff;
+    }
+
+    #modalPrescription .simple-bon-summary p {
+        color: #c7d0d9;
+    }
+
+    #modalPrescription .simple-bon-rate {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: none;
+    }
+
+    #modalPrescription .simple-bon-affection-card,
+    #modalPrescription .simple-bon-products-card,
+    #modalPrescription .simple-bon-save {
+        border: 1px solid #d6dce1;
+        border-radius: 7px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(23, 39, 58, 0.045);
+    }
+
+    #modalPrescription .simple-bon-affection-card {
+        border-left: 4px solid var(--prescription-accent);
+    }
+
+    #modalPrescription .simple-bon-affection-label {
+        color: var(--prescription-ink);
+    }
+
+    #modalPrescription .simple-bon-affection-label i {
+        border-radius: 5px;
+        background: #f3e7d5;
+        color: #9a5d19;
+    }
+
+    #modalPrescription .simple-bon-affection-card .form-control,
+    #modalPrescription .simple-bon-affection-card .form-select,
+    #modalPrescription .simple-bon-products-card .form-control,
+    #modalPrescription .simple-bon-products-card .form-select {
+        border-color: #cbd3dc;
+        border-radius: 5px;
+    }
+
+    #modalPrescription .simple-bon-affection-card .form-control:focus,
+    #modalPrescription .simple-bon-affection-card .form-select:focus,
+    #modalPrescription .simple-bon-products-card .form-control:focus,
+    #modalPrescription .simple-bon-products-card .form-select:focus {
+        border-color: var(--prescription-accent);
+        box-shadow: 0 0 0 3px rgba(193, 122, 34, 0.14);
+    }
+
+    #modalPrescription .simple-bon-affection-card .form-select,
+    #modalPrescription .simple-bon-products-card .form-select {
+        background-color: #fff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%239a5d19' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        color: var(--prescription-ink);
+    }
+
+    #modalPrescription .simple-bon-affection-card .form-select option,
+    #modalPrescription .simple-bon-products-card .form-select option {
+        background: #fff;
+        color: var(--prescription-ink);
+    }
+
+    #modalPrescription .simple-bon-affection-card .form-select option:checked,
+    #modalPrescription .simple-bon-products-card .form-select option:checked {
+        background: var(--prescription-ink);
+        color: #fff;
+    }
+
+    #modalPrescription .select2-container--default .select2-selection {
+        border: 1px solid #cbd3dc;
+        border-radius: 5px;
+        background: #fff;
+        color: var(--prescription-ink);
+    }
+
+    #modalPrescription .select2-container--default .select2-selection--single {
+        height: 42px;
+    }
+
+    #modalPrescription .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 12px;
+        color: var(--prescription-ink);
+        line-height: 40px;
+    }
+
+    #modalPrescription .select2-container--default .select2-selection__placeholder {
+        color: #78838d;
+    }
+
+    #modalPrescription .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+        right: 6px;
+    }
+
+    #modalPrescription .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        border: solid #9a5d19;
+        border-width: 0 1.5px 1.5px 0;
+        background: none;
+        transform: translate(-50%, -70%) rotate(45deg);
+    }
+
+    #modalPrescription .select2-container--default.select2-container--focus .select2-selection,
+    #modalPrescription .select2-container--default.select2-container--open .select2-selection {
+        border-color: var(--prescription-accent);
+        box-shadow: 0 0 0 3px rgba(193, 122, 34, 0.14);
+    }
+
+    #modalPrescription .select2-container--default .select2-selection--multiple {
+        min-height: 42px;
+        padding: 3px 6px;
+    }
+
+    #modalPrescription .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        border: 1px solid #e7d5ba;
+        border-radius: 4px;
+        background: #faf4e9;
+        color: #81511e;
+    }
+
+    #modalPrescription .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        color: #81511e;
+    }
+
+    #modalPrescription .select2-dropdown {
+        overflow: hidden;
+        border: 1px solid #cbd3dc;
+        border-radius: 5px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(23, 39, 58, 0.16);
+    }
+
+    #modalPrescription .select2-search--dropdown .select2-search__field {
+        border: 1px solid #cbd3dc;
+        border-radius: 4px;
+        color: var(--prescription-ink);
+    }
+
+    #modalPrescription .select2-search--dropdown .select2-search__field:focus {
+        border-color: var(--prescription-accent);
+        outline: 0;
+        box-shadow: 0 0 0 3px rgba(193, 122, 34, 0.14);
+    }
+
+    #modalPrescription .select2-results__option[aria-selected="true"] {
+        background: var(--prescription-ink);
+        color: #fff;
+    }
+
+    #modalPrescription .select2-results__option--highlighted:not([aria-selected="true"]) {
+        background: #f8f0e5 !important;
+        color: var(--prescription-ink) !important;
+    }
+
+    #modalPrescription .simple-bon-products-card > .row.card-header {
+        padding: 20px 20px 14px;
+        border-bottom: 1px solid #e0e4e8;
+        background: #fff;
+    }
+
+    #modalPrescription .simple-bon-products-heading h3 {
+        color: var(--prescription-ink);
+    }
+
+    #modalPrescription .simple-bon-products-heading h3 i {
+        color: var(--prescription-accent);
+    }
+
+    #modalPrescription .simple-bon-products-badge {
+        border-color: #e7d5ba;
+        border-radius: 5px;
+        background: #faf4e9;
+        color: #81511e;
+    }
+
+    #modalPrescription .simple-bon-products-card .table thead th {
+        border-color: var(--prescription-ink);
+        background: #2e4661;
+        color: #fff;
+    }
+
+    #modalPrescription .simple-bon-products-card .table tbody td {
+        border-bottom-color: #e5e8eb;
+    }
+
+    #modalPrescription .simple-bon-products-card .table tbody tr:nth-child(even) > td {
+        background: #f7f8f8;
+    }
+
+    #modalPrescription .simple-bon-products-card .table tbody tr:hover > td {
+        background: #f8f0e5;
+    }
+
+    #modalPrescription .simple-bon-total-value,
+    #modalPrescription .simple-bon-total-value:disabled {
+        border-color: #d5dce2;
+        color: var(--prescription-ink);
+    }
+
+    #modalPrescription .simple-bon-totals {
+        border-top-color: #d9dfe4;
+        background: #f4f5f5;
+    }
+
+    #modalPrescription .simple-bon-guarantee {
+        border-color: #e7d5ba;
+        border-radius: 5px;
+        background: #faf4e9;
+        color: #665438;
+    }
+
+    #modalPrescription .simple-bon-guarantee i,
+    #modalPrescription .simple-bon-guarantee strong {
+        color: #81511e;
+    }
+
+    #modalPrescription .simple-bon-save {
+        border-top: 3px solid var(--prescription-accent);
+        border-radius: 7px;
+    }
+
+    #modalPrescription .simple-bon-save-button {
+        border: 1px solid var(--prescription-ink);
+        border-radius: 5px;
+        background: var(--prescription-ink);
+        box-shadow: none;
+        color: #fff;
+    }
+
+    #modalPrescription .simple-bon-save-button:hover,
+    #modalPrescription .simple-bon-save-button:focus {
+        border-color: #9a5d19;
+        background: var(--prescription-accent);
+        color: #17283b;
+    }
+
+    .serving-prescription-modal-footer .btn {
+        border-radius: 5px;
+    }
+
+    @media (min-width: 1200px) {
+        #modalPrescription .modal-dialog.modal-xl {
+            width: calc(100vw - 120px);
+            max-width: 1120px;
+        }
+    }
+
+    @media (max-width: 1199.98px) {
+        #modalPrescription .serving-prescription-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        #modalPrescription .insured-card {
+            height: auto;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .serving-prescription-modal-header {
+            padding: 16px;
+        }
+
+        #modalPrescription .serving-prescription-modal-body {
+            padding: 14px;
+        }
+
+        #modalPrescription .insured-card-hero {
+            padding: 16px;
+        }
+
+        #modalPrescription .insured-card-details {
+            padding: 6px 14px;
+        }
+
+        #modalPrescription .simple-bon-products-card > .row.card-header {
+            padding: 16px 14px 12px;
+        }
+    }
+
 </style>
 
-@if ($prescription_en_ligne == 'oui')
 <script>
-    $('.a_cacher_si_bon_informatise').hide();
+    if ($('#prescription_en_ligne').val() === 'oui') {
+        $('.a_cacher_si_bon_informatise').hide();
+    }
 
-    (function() {
-        new bootstrap.Modal(document.getElementById('modalConformitePrescription')).show();
-    })();
-</script>
-@else
-<script>
     (function() {
         new bootstrap.Modal(document.getElementById('modalPrescription')).show();
     })();
 </script>
-@endif
 
 
 
@@ -1377,7 +1706,7 @@ $(document).ready(function () {
 });
 
 
-const Toast = Swal.mixin({
+window.Toast = Swal.mixin({
         toast: true,
         position: 'center-center',
         showConfirmButton: true,
@@ -1532,7 +1861,7 @@ $(document).ready(function () {
 
         Toast.fire({
             icon: 'info',
-            title: '<font style="font-size: 10pt; color: #073460">Afin d\'éviter les rejets des bons de base SOGEMAD (les grands bons), veuillez vérifier si le présent bon comporte le cachet et la signature du médecin. Nous vous prions de ne pas servir le bon si ces deux informations n\'y figurent pas.</font>'
+            title: '<font style="font-size: 10pt; color: #073460">Afin d\'éviter les rejets des bons de base PRINC\'EVAN (les grands bons), veuillez vérifier si le présent bon comporte le cachet et la signature du médecin. Nous vous prions de ne pas servir le bon si ces deux informations n\'y figurent pas.</font>'
         });
 
         $('#etape_valide_vente').hide('80');
@@ -1551,9 +1880,9 @@ $(document).ready(function () {
 
         $('#zone_montant_1').text("Part Assuré "+taux_assure+'%');
 
-        $('#zone_montant_2').text("Part SOGEMAD (Bon de base) "+taux_base+'%');
+        $('#zone_montant_2').text("Part PRINC'EVAN (Bon de base) "+taux_base+'%');
 
-        $('#zone_montant_3').text("Part SOGEMAD (Bon confort) "+taux_confort+'%');
+        $('#zone_montant_3').text("Part PRINC'EVAN (Bon confort) "+taux_confort+'%');
 
         $('#type_bon').val(2);
 
@@ -1585,7 +1914,7 @@ $(document).ready(function () {
 
         $('#zone_montant_1').text("Part CMU "+taux_cmu+'%');
 
-        $('#zone_montant_2').text("Part SOGEMAD "+taux_sogemad+'%');
+        $('#zone_montant_2').text("Part PRINC'EVAN "+taux_sogemad+'%');
 
         $('#type_bon').val(3);
 
@@ -1662,7 +1991,7 @@ $(document).ready(function () {
 
         $('#zone_montant_1').text("Part Assuré "+taux_assure+'%');
 
-        $('#zone_montant_2').text("Part SOGEMAD "+taux_sogemad+'%');
+        $('#zone_montant_2').text("Part PRINC'EVAN "+taux_sogemad+'%');
 
         $('#etape_valide_vente').hide('80');
 
@@ -1716,7 +2045,7 @@ function initialiserBonSimple() {
 
     var tauxPreferentiel = parseInt($('#taux_preferentiel').val(), 10) || 0;
     $('#zone_montant_1').text('Part Assuré ' + (100 - tauxPreferentiel) + '%');
-    $('#zone_montant_2').text('Part SOGEMAD ' + tauxPreferentiel + '%');
+    $('#zone_montant_2').text('Part PRINC\'EVAN ' + tauxPreferentiel + '%');
     $('#infos_affections').toggle(!sansAffection);
     $('.simple-bon-affection-hint').toggle(!affectionRenseignee);
     $('#simpleBonAffectionRequired').toggle(!sansAffection && !affectionRenseignee);
@@ -1731,38 +2060,6 @@ function initialiserBonSimple() {
 }
 </script>
 <script>
-
-    function autoriser_suivant(autorise)
-    {
-        if(autorise == 'oui')
-        {
-            $('.a_cacher_si_bon_informatise').show(80);
-            $('#a_cacher_apres_choix').hide(80);
-            $('#div_suivant_oui').hide(80);
-            $('#div_suivant_non').show(80);
-
-            var modalConformiteElement = document.getElementById('modalConformitePrescription');
-            var modalPrescriptionElement = document.getElementById('modalPrescription');
-            if (modalConformiteElement && modalPrescriptionElement) {
-                modalConformiteElement.addEventListener('hidden.bs.modal', function ouvrirPrescription() {
-                    new bootstrap.Modal(modalPrescriptionElement).show();
-                }, { once: true });
-                bootstrap.Modal.getInstance(modalConformiteElement).hide();
-            }
-        }
-        else
-        {
-            $('.a_cacher_si_bon_informatise').hide(80);
-            $('#a_cacher_apres_choix').show(80);
-            $('#div_suivant_oui').show(80);
-            $('#div_suivant_non').hide(80);
-            Toast.fire({
-                icon: 'error',
-                title: 'Les informations affichées doivent être les mêmes que celles sur l\'ordonnance physique.'
-            });
-        }
-    }
-
     // function calcule_montant_avec_taux()
     // {
     //     if($('#type_de_complementarite').val() == 'MUGEFCI')
@@ -2083,7 +2380,7 @@ function initialiserBonSimple() {
             var taux_assure = parseInt(100) - parseInt($('#taux_preferentiel').val());
             var taux_base = parseInt($('#taux_preferentiel').val());
             $('#zone_montant_1').text("Part Assuré ");
-            $('#zone_montant_2').text("Part SOGEMAD ");
+            $('#zone_montant_2').text("Part PRINC'EVAN ");
 
             if(typeDeComplementarite == 'CONFORT') {
                 $("#part_confort").val(ticket_moderateur);
@@ -2095,8 +2392,8 @@ function initialiserBonSimple() {
 
                 $('#taux_confort').val(taux_confort);
                 $('#zone_montant_1').text("Part Assuré "+taux_assure+'%'+"");
-                $('#zone_montant_2').text("Part SOGEMAD (Bon de base) "+taux_base+'%'+"");
-                $('#zone_montant_3').text("Part SOGEMAD (Bon confort) "+taux_confort+'%'+"");
+                $('#zone_montant_2').text("Part PRINC'EVAN (Bon de base) "+taux_base+'%'+"");
+                $('#zone_montant_3').text("Part PRINC'EVAN (Bon confort) "+taux_confort+'%'+"");
             }
 
 
@@ -2126,8 +2423,8 @@ function initialiserBonSimple() {
 
                                 $('#taux_confort').val(taux_confort);
                                 $('#zone_montant_1').text("Part Assuré (Surplus du plafond)");
-                                $('#zone_montant_2').text("Part SOGEMAD (Bon de base) plafond garanti");
-                                $('#zone_montant_3').text("Part SOGEMAD (Bon confort) plafond garanti");
+                                $('#zone_montant_2').text("Part PRINC'EVAN (Bon de base) plafond garanti");
+                                $('#zone_montant_3').text("Part PRINC'EVAN (Bon confort) plafond garanti");
                             }else{
                                 $("#part_confort").val(nouveau_ticket_moderateur*1);
                                 $("#part_assure").val(0);
@@ -2138,8 +2435,8 @@ function initialiserBonSimple() {
 
                                 $('#taux_confort').val(taux_confort);
                                 $('#zone_montant_1').text("Part Assuré "+taux_assure+'%'+"");
-                                $('#zone_montant_2').text("Part SOGEMAD (Bon de base) plafond garanti");
-                                $('#zone_montant_3').text("Part SOGEMAD (Bon confort + surplus du plafond garanti)");
+                                $('#zone_montant_2').text("Part PRINC'EVAN (Bon de base) plafond garanti");
+                                $('#zone_montant_3').text("Part PRINC'EVAN (Bon confort + surplus du plafond garanti)");
                             }
 
                         }else{
@@ -2153,7 +2450,7 @@ function initialiserBonSimple() {
                             var taux_assure= parseInt(100) - parseInt($('#taux_preferentiel').val());
                             var taux_sogemad = parseInt($('#taux_preferentiel').val());
                             $('#zone_montant_1').text("Part Assuré ("+taux_assure+'%'+" du montant + le surplus)");
-                            $('#zone_montant_2').text("Part SOGEMAD (Plafond garanti)");
+                            $('#zone_montant_2').text("Part PRINC'EVAN (Plafond garanti)");
 
                         }
                         break;
@@ -2170,7 +2467,7 @@ function initialiserBonSimple() {
                         var taux_assure = parseInt(100) - parseInt($('#taux_preferentiel').val());
                         var taux_base = parseInt($('#taux_preferentiel').val());
                         $('#zone_montant_1').text("Part Assuré ");
-                        $('#zone_montant_2').text("Part SOGEMAD ");
+                        $('#zone_montant_2').text("Part PRINC'EVAN ");
 
                         if(typeDeComplementarite == 'CONFORT') {
                             $("#part_confort").val(ticket_moderateur);
@@ -2182,8 +2479,8 @@ function initialiserBonSimple() {
 
                             $('#taux_confort').val(taux_confort);
                             $('#zone_montant_1').text("Part Assuré "+taux_assure+'%'+"");
-                            $('#zone_montant_2').text("Part SOGEMAD (Bon de base) "+taux_base+'%'+"");
-                            $('#zone_montant_3').text("Part SOGEMAD (Bon confort) "+taux_confort+'%'+"");
+                            $('#zone_montant_2').text("Part PRINC'EVAN (Bon de base) "+taux_base+'%'+"");
+                            $('#zone_montant_3').text("Part PRINC'EVAN (Bon confort) "+taux_confort+'%'+"");
                         }
                         break;
                     default:
@@ -2250,6 +2547,7 @@ $(function() {
     // Cibler tous les selects de médicaments (adapter le sélecteur si besoin)
     $("select[id^='pr_code_']").select2({
         minimumInputLength: 2,
+        dropdownParent: $('#modalPrescription'),
         ajax: {
             url: 'recherche_medicament', // Adapter l'URL si besoin
             dataType: 'json',

@@ -6,9 +6,9 @@
                 <div class="serving-prescription-modal-heading">
                     <span class="serving-prescription-modal-icon"><i class="ti ti-edit" aria-hidden="true"></i></span>
                     <div>
-                        <span class="serving-prescription-modal-eyebrow">Modification des produits</span>
-                        <h5 class="modal-title" id="modalPrescriptionLabel">Modification du bon</h5>
-                        <p class="serving-prescription-modal-subtitle">Modifiez les produits, contrôlez les montants puis enregistrez la mise à jour.</p>
+                        <span class="serving-prescription-modal-eyebrow">Édition pharmacie</span>
+                        <h5 class="modal-title" id="modalPrescriptionLabel">Modifier la prescription</h5>
+                        <p class="serving-prescription-modal-subtitle">Ajustez les produits et quantités ; les montants sont recalculés avant l’enregistrement.</p>
                     </div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
@@ -103,9 +103,9 @@
                 <div class="row card-header">
                     <div class="col-12 modifier-bon-products-heading">
                         <div>
-                            <span>Modification · Produits</span>
-                            <h3><i class="ti ti-pill" aria-hidden="true"></i> Médicaments du bon</h3>
-                            <p>Vérifiez les médicaments, les quantités et les montants avant la mise à jour.</p>
+                            <span>Prescription · Édition</span>
+                            <h3><i class="ti ti-pill" aria-hidden="true"></i> Médicaments prescrits</h3>
+                            <p>Modifiez les produits, les prix et les quantités avant d’enregistrer.</p>
                         </div>
                         <span class="modifier-bon-products-badge"><i class="ti ti-edit" aria-hidden="true"></i> À modifier</span>
                     </div>
@@ -304,26 +304,33 @@
                     @endif
                     <div class="row p-0 p-sm-4 modifier-bon-totals">
                         <div class="col-md-7 mb-md-0 mb-3">
-                            <h5><span class="badge rounded-pill bg-danger">Le plafond de garantie par bon est de 30 000frs CFA</span></h5>
+                            <div class="modifier-bon-limit-note">
+                                <i class="ti ti-shield-check" aria-hidden="true"></i>
+                                <span>
+                                    <strong>Plafond de garantie par bon</strong>
+                                    <small>30 000 F CFA</small>
+                                </span>
+                            </div>
                         </div>
                         <div class="col-md-5 d-flex justify-content-end">
                             <div class="invoice-calculations">
+                                <div class="modifier-bon-totals-heading">Répartition financière</div>
                                 <div class="mb-3 row">
-                                    <label for="html5-text-input" class="col-md-7 col-form-label">Montant total</label>
+                                    <label for="montant_total" class="col-md-7 col-form-label">Montant total</label>
                                     <div class="col-md-5">
-                                      <input class="form-control" type="text" id="montant_total" name="montant_total" style="color:red; font-weight:bold; font-size:18px; text-align:right" disabled autocomplete="off" />
+                                      <input class="form-control modifier-bon-currency-value" type="text" id="montant_total" name="montant_total" disabled autocomplete="off" />
                                     </div>
                                 </div>
                                 <div class="mb-3 row ticket_moderateur">
-                                    <label for="html5-text-input" class="col-md-7 col-form-label" id="zone_montant_1" >Ticket Modérateur</label>
+                                    <label for="part_assure" class="col-md-7 col-form-label" id="zone_montant_1">Ticket Modérateur</label>
                                     <div class="col-md-5">
-                                      <input class="form-control" id="part_assure" name="part_assure" style="color:red; font-weight:bold; font-size:18px; text-align:right" disabled autocomplete="off" />
+                                      <input class="form-control modifier-bon-currency-value" id="part_assure" name="part_assure" disabled autocomplete="off" />
                                     </div>
                                   </div>
                                   <div class="mb-3 row">
-                                    <label for="html5-text-input" class="col-md-7 col-form-label" id="zone_montant_2">Part PRINC'EVAN</label>
+                                    <label for="part_sogemad" class="col-md-7 col-form-label" id="zone_montant_2">Part PRINC'EVAN</label>
                                     <div class="col-md-5">
-                                      <input class="form-control" type="text" id="part_sogemad" name="part_sogemad" style="color:red; font-weight:bold; font-size:18px; text-align:right" disabled autocomplete="off" />
+                                      <input class="form-control modifier-bon-currency-value" type="text" id="part_sogemad" name="part_sogemad" disabled autocomplete="off" />
                                     </div>
                                   </div>
                                   {{-- <div class="mb-3 row infos_confort">
@@ -361,12 +368,13 @@
                 <input type="hidden" id="taux_confort" class="form-control" value="" disabled>
                 <input type="hidden" id="codeTypeBon" class="form-control" value="{{ $codeTypeBon }}" disabled>
                 <input type="hidden" id="confort_externe" class="form-control" value="{{ $confort_externe }}" disabled>
+                <input type="hidden" id="numbon" class="form-control" value="{{ $numero_bon ?? '' }}" disabled>
             </div>
             <div class="card mb-4" id="section_save">
                 <div class="card-body">
                     <div class="modifier-bon-save-actions">
                         <button onclick="saveVentePharmacie();" type="button" class="btn btn-warning btn-lg waves-effect waves-light" id="update_bon">
-                            <i class="ti ti-edit me-2"></i> Mettre à jour le bon
+                            <i class="ti ti-edit me-2"></i> Enregistrer les modifications
                         </button>
                     </div>
                 </div>
@@ -1298,6 +1306,377 @@
     }
 </style>
 
+<style>
+    #modalPrescription .modal-dialog {
+        width: calc(100vw - 32px);
+        max-width: 1040px;
+    }
+
+    .serving-prescription-modal {
+        --prescription-ink: #1d2e45;
+        --prescription-muted: #65768a;
+        --prescription-line: #d7e0eb;
+        --prescription-canvas: #f3f6fa;
+        --prescription-primary: #294d70;
+        --prescription-accent: #12a59a;
+        overflow: hidden;
+        border: 0;
+        border-top: 5px solid var(--prescription-accent);
+        border-radius: 7px;
+        box-shadow: 0 24px 70px rgba(18, 38, 61, 0.26);
+    }
+
+    .serving-prescription-modal-header {
+        min-height: 92px;
+        align-items: center;
+        padding: 17px 24px;
+        border: 0;
+        border-bottom: 1px solid #29415e;
+        background: #192f4a;
+        color: #fff;
+    }
+
+    .serving-prescription-modal-heading {
+        gap: 15px;
+    }
+
+    .serving-prescription-modal-icon {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 6px;
+        background: #12a59a;
+        box-shadow: none;
+        color: #fff;
+        font-size: 21px;
+    }
+
+    .serving-prescription-modal-eyebrow {
+        margin-bottom: 3px;
+        color: #76ded2;
+        font-size: 0.65rem;
+        letter-spacing: 0.13em;
+    }
+
+    .serving-prescription-modal-header .modal-title {
+        color: #fff;
+        font-size: 1.12rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .serving-prescription-modal-subtitle {
+        max-width: 680px;
+        margin-top: 3px;
+        color: #c1cfde;
+        font-size: 0.78rem;
+    }
+
+    .serving-prescription-modal-header .btn-close {
+        filter: invert(1);
+        opacity: 0.78;
+    }
+
+    .serving-prescription-modal-header .btn-close:hover {
+        opacity: 1;
+    }
+
+    #modalPrescription .modifier-prescription-modal-body {
+        padding: 18px;
+        background: var(--prescription-canvas);
+    }
+
+    #modalPrescription .modifier-bon-prescription {
+        color: var(--prescription-ink);
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription .card {
+        border: 1px solid var(--prescription-line);
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(27, 47, 70, 0.045);
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription .card:hover {
+        box-shadow: 0 3px 9px rgba(27, 47, 70, 0.07) !important;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products {
+        border-top: 0;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products > .row.card-header {
+        padding-bottom: 0;
+    }
+
+    .serving-prescription-modal .modifier-bon-products-heading {
+        padding: 17px 20px 15px;
+        border-bottom: 2px solid #e5ebf2;
+    }
+
+    .serving-prescription-modal .modifier-bon-products-heading > div > span {
+        color: #25827f;
+        font-size: 0.66rem;
+        letter-spacing: 0.12em;
+    }
+
+    .serving-prescription-modal .modifier-bon-products-heading h3 {
+        color: var(--prescription-ink);
+        font-size: 1.08rem;
+    }
+
+    .serving-prescription-modal .modifier-bon-products-heading h3 i {
+        color: var(--prescription-primary);
+    }
+
+    .serving-prescription-modal .modifier-bon-products-heading p {
+        color: var(--prescription-muted);
+        font-size: 0.78rem;
+    }
+
+    .serving-prescription-modal .modifier-bon-products-badge {
+        padding: 7px 10px;
+        border: 1px solid #b9e5df;
+        border-radius: 4px;
+        background: #e9f8f5;
+        color: #176f6b;
+        font-size: 0.72rem;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products .table {
+        min-width: 760px;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products .table thead th {
+        padding: 12px 13px;
+        border-top: 0;
+        border-bottom: 2px solid #12a59a;
+        background: #eaf0f6;
+        color: #314a66;
+        font-size: 0.69rem;
+        letter-spacing: 0.07em;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products .table tbody td {
+        padding: 12px 13px;
+        border-bottom: 1px solid #e7edf3;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products .table tbody tr:hover {
+        background: #f5fafb;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products .form-control,
+    .serving-prescription-modal .modifier-bon-prescription #section_products .form-select {
+        min-height: 42px;
+        border: 1px solid #cbd6e2;
+        border-radius: 4px;
+        background-color: #fff;
+        color: var(--prescription-ink);
+        font-size: 0.83rem;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_products .form-control:focus,
+    .serving-prescription-modal .modifier-bon-prescription #section_products .form-select:focus {
+        border-color: var(--prescription-accent);
+        box-shadow: 0 0 0 3px rgba(18, 165, 154, 0.13);
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription .select2-container--default .select2-selection--single,
+    .serving-prescription-modal .modifier-bon-prescription .select2-container--default .select2-selection--multiple {
+        min-height: 42px;
+        border: 1px solid #cbd6e2;
+        border-radius: 4px;
+        background: #fff;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription .select2-container--default.select2-container--focus .select2-selection--single,
+    .serving-prescription-modal .modifier-bon-prescription .select2-container--default.select2-container--focus .select2-selection--multiple {
+        border-color: var(--prescription-accent);
+        box-shadow: 0 0 0 3px rgba(18, 165, 154, 0.13);
+    }
+
+    .serving-prescription-modal .modifier-bon-totals {
+        gap: 18px 0;
+        padding: 18px 20px !important;
+        border-top: 1px solid var(--prescription-line);
+        background: #f3f6fa;
+    }
+
+    .serving-prescription-modal .modifier-bon-limit-note {
+        display: flex;
+        min-height: 74px;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1px solid #c9e8e4;
+        border-left: 4px solid var(--prescription-accent);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--prescription-primary);
+    }
+
+    .serving-prescription-modal .modifier-bon-limit-note > i {
+        color: #168a83;
+        font-size: 22px;
+    }
+
+    .serving-prescription-modal .modifier-bon-limit-note span {
+        display: grid;
+        gap: 3px;
+    }
+
+    .serving-prescription-modal .modifier-bon-limit-note strong {
+        color: var(--prescription-muted);
+        font-size: 0.72rem;
+        font-weight: 650;
+    }
+
+    .serving-prescription-modal .modifier-bon-limit-note small {
+        color: var(--prescription-ink);
+        font-size: 1rem;
+        font-weight: 750;
+    }
+
+    .serving-prescription-modal .modifier-bon-totals .invoice-calculations {
+        max-width: 500px;
+        padding: 12px 16px;
+        border: 1px solid var(--prescription-line);
+        border-radius: 4px;
+        background: #fff;
+    }
+
+    .serving-prescription-modal .modifier-bon-totals-heading {
+        margin-bottom: 5px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e7edf3;
+        color: #60738a;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .serving-prescription-modal .modifier-bon-totals .invoice-calculations .mb-3.row {
+        align-items: center;
+        margin: 0 !important;
+        padding: 7px 0;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .serving-prescription-modal .modifier-bon-totals .invoice-calculations .mb-3.row:last-child {
+        border-bottom: 0;
+    }
+
+    .serving-prescription-modal .modifier-bon-totals .col-form-label {
+        color: #50647b;
+        font-size: 0.78rem;
+        font-weight: 650;
+    }
+
+    .serving-prescription-modal .modifier-bon-currency-value {
+        min-height: 36px;
+        padding: 5px 8px;
+        border: 1px solid #d5dfe9;
+        border-radius: 4px;
+        background: #f5f8fb;
+        color: var(--prescription-primary) !important;
+        font-size: 0.86rem;
+        font-weight: 750;
+        text-align: right;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_save {
+        margin-top: 12px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #section_save .card-body {
+        display: flex;
+        justify-content: flex-end;
+        padding: 12px 0 0;
+        background: transparent;
+    }
+
+    .serving-prescription-modal .modifier-bon-save-actions {
+        justify-content: flex-end;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #update_bon {
+        min-width: 230px;
+        min-height: 46px;
+        padding: 11px 20px;
+        border: 1px solid #107c75;
+        border-radius: 4px;
+        background: #107c75;
+        box-shadow: none;
+        color: #fff;
+        font-size: 0.88rem;
+        font-weight: 750;
+        letter-spacing: 0.01em;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #update_bon:hover,
+    .serving-prescription-modal .modifier-bon-prescription #update_bon:focus-visible {
+        border-color: #0c625d;
+        background: #0c625d;
+        box-shadow: 0 0 0 3px rgba(18, 165, 154, 0.18);
+        color: #fff;
+        transform: none;
+    }
+
+    .serving-prescription-modal .modifier-bon-prescription #update_bon:focus-visible,
+    .serving-prescription-modal .modifier-bon-prescription .form-control:focus-visible,
+    .serving-prescription-modal .modifier-bon-prescription .form-select:focus-visible {
+        outline: 2px solid #12a59a;
+        outline-offset: 2px;
+    }
+
+    @media (max-width: 767.98px) {
+        .serving-prescription-modal-header {
+            min-height: 0;
+            padding: 15px 16px;
+        }
+
+        #modalPrescription .modifier-prescription-modal-body {
+            padding: 11px;
+        }
+
+        .serving-prescription-modal .modifier-bon-products-heading {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+        }
+
+        .serving-prescription-modal .modifier-bon-totals .invoice-calculations {
+            max-width: none;
+        }
+
+        .serving-prescription-modal .modifier-bon-prescription #section_save .card-body {
+            padding-top: 8px;
+        }
+
+        .serving-prescription-modal .modifier-bon-prescription #update_bon {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .serving-prescription-modal *,
+        .serving-prescription-modal *::before,
+        .serving-prescription-modal *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
+</style>
+
 <script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
 
 <script>
@@ -1308,7 +1687,9 @@
 $(document).ready(function () {
     $('#div_codpresta').hide();
     $('#bon_complementaire').val(0);
-    $('#numeroBon').val($('#numbon').val());
+    if (!$('#numeroBon').val()) {
+        $('#numeroBon').val($('#numbon').val());
+    }
     $('#section_save').hide();
 
     // Détection du bon manuel

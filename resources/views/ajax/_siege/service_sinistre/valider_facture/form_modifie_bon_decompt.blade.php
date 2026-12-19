@@ -89,9 +89,9 @@
         align-items: center;
         gap: 6px;
         padding: 0 14px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
+        border: 1px solid transparent;
         border-radius: 11px;
-        background: rgba(255, 255, 255, 0.07);
+        background: rgba(255, 255, 255, 0.09);
         color: #ffffff;
         font-size: 0.78rem;
         font-weight: 750;
@@ -600,6 +600,13 @@
 
     .bm-modal-title i { color: #ff8e93; }
     .bm-modal-title strong { color: #ff9a9d; }
+    /* Montant conventionnel repris de tarifpresta */
+    .bon-modif .bm-tarifs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .bon-modif .bm-tarif { padding: 4px 10px; border: 1px solid #dfe1e5; border-radius: 999px; background: #fff; font-size: .72rem; font-weight: 700; cursor: pointer; }
+    .bon-modif .bm-tarif:hover:not(:disabled) { border-color: #20232a; }
+    .bon-modif .bm-tarif.actif { border-color: #12805c; background: #e9f7f1; color: #12805c; }
+    .bon-modif .bm-tarif:disabled { opacity: .45; cursor: not-allowed; }
+    .bon-modif .bm-tarif-source { display: block; margin-top: 4px; color: #707783; font-size: .7rem; }
 </style>
 
 <form id="form_modification_bon" method="POST" onsubmit="event.preventDefault();" class="bon-modif">
@@ -731,6 +738,12 @@
                             <label for="mtconv" class="form-label">Montant conventionnel</label>
                             <input class="form-control champ_positif vid" type="number" name="mtconv" id="mtconv" placeholder="Montant conventionnel" value="{{$details_bon->montbase ?? '0'}}" disabled>
                             <input class="champ_positif vid" type="hidden" name="convention" id="convention">
+                            @php
+                                $tarif_bon = \App\Services\TarifConventionnel::pour((string) ($details_bon->codpresta ?? ''), (string) ($details_bon->codgaran ?? ''), (string) ($details_bon->matricule ?? ''));
+                            @endphp
+                            <small class="bm-avant" data-pour="mtconv" hidden></small>
+                            <div class="bm-tarifs" id="bm_tarifs" aria-label="Montants conventionnels de la garantie"></div>
+                            <span class="bm-tarif-source" id="bm_tarif_source"></span>
                         </div>
                         <div class="bm-field bm-span-6">
                             <label for="mtexclu" class="form-label">Montant exclu</label>
@@ -758,7 +771,14 @@
                                 <div>
                                     <label for="libgarans" class="form-label">Garantie couverte</label>
                                     <input class="vid" value="{{$details_bon->codgaran ?? ''}}" type="hidden" name="codgaran" id="codgarans" disabled="disabled">
-                                    <input class="form-control vid" value="{{$details_bon->codgaran ?? ''}}" type="text" name="libgaran" id="libgarans" disabled="disabled">
+                                    @php
+                                        // Libellé de la garantie (les codes de la table garantie peuvent avoir des espaces en fin)
+                                        $code_garantie_bon = trim((string) ($details_bon->codgaran ?? ''));
+                                        $libelle_garantie_bon = $code_garantie_bon !== ''
+                                            ? trim((string) \Illuminate\Support\Facades\DB::table('garantie')->whereRaw('TRIM(codgaran) = ?', [$code_garantie_bon])->value('libgaran'))
+                                            : '';
+                                    @endphp
+                                    <input class="form-control vid" value="{{ $libelle_garantie_bon !== '' ? $libelle_garantie_bon : $code_garantie_bon }}" title="Code : {{ $code_garantie_bon }}" type="text" name="libgaran" id="libgarans" disabled="disabled">
                                 </div>
                                 <div>
                                     <label for="taux" class="form-label">Taux (%) <span class="required">*</span></label>
@@ -837,6 +857,7 @@
 </form>
 
 <div id="div_retour_modification_bon_decompt" class="col-12"></div>
+<input type="hidden" id="action_tarif_conventionnel" value="{{ url('tarif_conventionnel') }}">
 <div id="div_retour_modif_loader" class="col-12"></div>
 
 <input type="hidden" id="numero_reglement_cache" value="{{URL('')}}">
@@ -987,6 +1008,53 @@
     });
 
     $('#mtconv').change(function () { valeurCalcul(); });
+
+    /* ---------- Montant conventionnel : tarif de la garantie chez le prestataire (tarifpresta) ---------- */
+    var bm_tarif = @json($tarif_bon);
+    var bm_types_tarif = [['mtjour', 'Jour'], ['mtnjnf', 'Nuit / férié'], ['mtprof', 'Professeur']];
+
+    function bm_afficher_tarif() {
+        var actuel = bm_nombre('#mtconv');
+        if (!bm_tarif) {
+            $('#bm_tarifs').html('');
+            $('#bm_tarif_source').text('Aucun tarif conventionnel pour cette garantie chez ce prestataire.');
+            return;
+        }
+        $('#bm_tarifs').html(bm_types_tarif.map(function (t) {
+            var m = bm_tarif[t[0]] || 0;
+            return '<button type="button" class="bm-tarif' + (m > 0 && m === actuel ? ' actif' : '') + '" data-montant="' + m + '"' + (m > 0 ? '' : ' disabled') + '>'
+                + t[1] + ' : ' + (m > 0 ? bm_fcfa(m) : '—') + '</button>';
+        }).join(''));
+        $('#bm_tarif_source').text('Source : ' + bm_tarif.source + '.');
+    }
+
+    function bm_appliquer_tarif(montant) {
+        $('#mtconv').val(montant).trigger('change');
+        bm_afficher_tarif();
+    }
+
+    $(document).off('click.bmtarif').on('click.bmtarif', '#bm_tarifs .bm-tarif', function () {
+        bm_appliquer_tarif(parseInt($(this).data('montant'), 10) || 0);
+    });
+
+    // Autre garantie choisie dans la liste : on reprend son tarif (montant jour par défaut)
+    $(document).off('click.bmgarantie').on('click.bmgarantie', '#affiche_garanties input[name="garantie"]', function () {
+        setTimeout(function () {
+            var codgaran = $('#codgarans').val();
+            if (!codgaran) { return; }
+            $('#bm_tarif_source').text('Recherche du tarif…');
+            $.post($('#action_tarif_conventionnel').val(), {
+                codpresta: @json(trim((string) ($details_bon->codpresta ?? ''))),
+                codgaran: codgaran,
+                matricule: @json(trim((string) ($details_bon->matricule ?? '')))
+            }).done(function (r) {
+                bm_tarif = r.tarif;
+                bm_appliquer_tarif(bm_tarif ? (bm_tarif.mtjour || bm_tarif.mtnjnf || bm_tarif.mtprof || 0) : 0);
+            }).fail(function () { $('#bm_tarif_source').text('Tarif indisponible : réessayez.'); });
+        }, 0);
+    });
+
+
     $('#taux').on('change paste keyup', function () { valeurCalcul(); });
     $('#mtsoin').on('change paste keyup', function () { valeurCalcul(); });
     $('#mtremb').on('change paste keyup', function () { bm_maj_recap(); });
@@ -1034,7 +1102,7 @@
 
     // ---------- Suivi des modifications ----------
     // Valeurs chargées depuis la base : servent à afficher « Avant : … » et à prévenir avant de quitter
-    var bm_champs_suivis = ['numsin', 'datesoin', 'datefinsoin', 'mtexclu', 'mtsoin', 'mtremb', 'motif', 'taux'];
+    var bm_champs_suivis = ['numsin', 'datesoin', 'datefinsoin', 'mtconv', 'mtexclu', 'mtsoin', 'mtremb', 'motif', 'taux'];
     var bm_valeurs_origine = {};
     var bm_codes_origine = JSON.stringify(($('#liste_codes_affection_saisie_bon').val() || []).slice().sort());
 
@@ -1044,7 +1112,7 @@
 
     function bm_libelle_valeur(id, valeur) {
         if (valeur === '') { return 'vide'; }
-        if (['mtexclu', 'mtsoin', 'mtremb'].indexOf(id) !== -1) { return bm_fcfa(parseFloat(valeur) || 0); }
+        if (['mtconv', 'mtexclu', 'mtsoin', 'mtremb'].indexOf(id) !== -1) { return bm_fcfa(parseFloat(valeur) || 0); }
         if (id === 'taux') { return valeur + ' %'; }
         if (id === 'datesoin' || id === 'datefinsoin') { return valeur.split('-').reverse().join('/'); }
         return valeur;
@@ -1280,4 +1348,13 @@
 
     function liste_des_option_numbon() { $("#id_rechercher_bon_a_modif_valid")[0].click(); }
     function liste_des_option_numregle() { $("#id_rechercher_facture_a_valider_modif")[0].click(); }
+
+    // Après la mémorisation des valeurs d'origine : un bon sans montant conventionnel
+    // le reprend du tarif de sa garantie (les champs modifiés affichent « Avant : … »)
+    if (bm_nombre('#mtconv') === 0 && bm_tarif && (bm_tarif.mtjour || bm_tarif.mtnjnf || bm_tarif.mtprof)) {
+        bm_appliquer_tarif(bm_tarif.mtjour || bm_tarif.mtnjnf || bm_tarif.mtprof);
+        $('#bm_tarif_source').text('Repris du tarif : ' + bm_tarif.source + '. Vérifiez avant d\'enregistrer.');
+    } else {
+        bm_afficher_tarif();
+    }
 </script>

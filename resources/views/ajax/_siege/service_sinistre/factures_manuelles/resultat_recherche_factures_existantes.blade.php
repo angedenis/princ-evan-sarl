@@ -1,144 +1,29 @@
 <style>
-    .search-results-container {
-        background: #667eea;
-        padding: 2rem;
-        border-radius: 12px;
-        margin-bottom: 2rem;
-    }
-
-    .results-header {
-        color: white;
-        margin-bottom: 1.5rem;
-    }
-
-    .results-header h5 {
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-    }
-
-    .results-count {
-        font-size: 2.5rem;
-        font-weight: 700;
-        margin-bottom: 0;
-    }
-
-    .table-container {
-        background: white;
-        border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        overflow: hidden;
-    }
-
-    .table-custom {
-        margin-bottom: 0;
-    }
-
-    .table-custom thead {
-        background: #667eea;
-        color: white;
-    }
-
+    /* Résultats « Retrouver une facture » : design noir et rouge de la réception */
+    .table-container { overflow: hidden; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+    .table-custom { margin-bottom: 0; font-size: .8rem; }
     .table-custom thead th {
-        border: none;
-        font-weight: 600;
-        padding: 1rem;
-        text-transform: uppercase;
-        font-size: 0.85rem;
-        letter-spacing: 0.5px;
-        color: white;
+        padding: 11px 12px; border: 0; background: #20232a; color: #fff;
+        font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
     }
-
-    .table-custom tbody tr {
-        border-bottom: 1px solid #f0f0f0;
-        transition: all 0.3s ease;
-    }
-
-    .table-custom tbody tr:hover {
-        background-color: #f8f9ff;
-        transform: scale(1.01);
-    }
-
-    .table-custom tbody td {
-        padding: 1.2rem;
-        vertical-align: middle;
-    }
-
+    .table-custom tbody td { padding: 10px 12px; border-top: 1px solid #eef0f2; vertical-align: middle; }
+    .table-custom tbody tr:hover { background: #fff6f6; }
     .reglement-numero {
-        font-weight: 600;
-        color: #667eea;
-        font-size: 0.95rem;
+        display: inline-block; padding: 3px 8px; border: 1px solid #f0c5c7; border-radius: 6px;
+        background: #fff2f2; color: #a90f16; font-weight: 800; letter-spacing: .04em;
     }
-
-    .presta-name {
-        color: #333;
-        font-weight: 500;
-    }
-
-    .periode-badge {
-        display: inline-block;
-        background: #667eea;
-        color: white;
-        padding: 0.4rem 0.8rem;
-        border-radius: 20px;
-        font-size: 0.85rem;
-        font-weight: 500;
-    }
-
-    .montant-display {
-        font-weight: 700;
-        color: #28a745;
-        font-size: 1.1rem;
-    }
-
+    .presta-name { color: #3a4049; font-weight: 600; }
+    .periode-badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; background: #eef0f2; color: #4b525d; font-size: .72rem; font-weight: 750; }
+    .montant-display { color: #12805c; font-weight: 800; font-variant-numeric: tabular-nums; }
     .btn-view {
-        background: #667eea;
-        color: white;
-        border: none;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        display: inline-grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 0; border-radius: 9px;
+        background: #fff2f2; color: #a90f16;
     }
-
-    .btn-view:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.5);
-        color: white;
-    }
-
-    .btn-view i {
-        font-size: 1.2rem;
-    }
-
-    .no-results {
-        text-align: center;
-        padding: 3rem;
-        color: #999;
-    }
-
-    .no-results i {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        color: #ddd;
-    }
-
+    .btn-view:hover { background: #d71920; color: #fff; }
+    .no-results { padding: 38px 20px; color: #707783; text-align: center; }
+    .no-results i { display: inline-grid; width: 52px; height: 52px; place-items: center; margin-bottom: 8px; border-radius: 14px; background: #fff2f2; color: #d71920; font-size: 1.5rem; }
     @media (max-width: 768px) {
-        .search-results-container {
-            padding: 1.5rem;
-        }
-
-        .table-custom thead th:nth-child(3),
-        .table-custom tbody td:nth-child(3) {
-            display: none;
-        }
-
-        .table-custom {
-            font-size: 0.9rem;
-        }
+        .table-custom thead th:nth-child(3), .table-custom tbody td:nth-child(3) { display: none; }
     }
 </style>
 
@@ -148,11 +33,11 @@
             <table id="tableau_bons_saisis" class="table table-custom">
                 <thead>
                     <tr>
-                        <th style="width: 60px; color:#fff;">Action</th>
-                        <th style="color:#fff;">Numéro de règlement</th>
-                        <th style="color:#fff;">Prestataire</th>
-                        <th style="color:#fff;">Période</th>
-                        <th class="text-end" style="color:#fff;">Montant du sinistre</th>
+                        <th style="width: 60px;"></th>
+                        <th>N° de règlement</th>
+                        <th>Prestataire</th>
+                        <th>Période</th>
+                        <th class="text-end">Montant</th>
                     </tr>
                 </thead>
                 <tbody>

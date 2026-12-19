@@ -10,7 +10,7 @@
 <table width="100%" border="0" align="center">
     <tr>
         <td valign="top">
-            <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+            <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
         </td>
         <td>
             &nbsp;

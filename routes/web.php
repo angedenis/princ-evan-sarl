@@ -36,6 +36,8 @@ use APP\Http\Controller\PerformancePharmacieController;
 use App\Http\Controllers\EtatControllerGPDF;
 use App\Http\Controllers\ReseauController;
 use App\Http\Controllers\FacturationMensuelleController;
+use App\Http\Controllers\RemboursementIndividuelController;
+use App\Http\Controllers\CaisseController;
 
 
 // session_start();
@@ -245,6 +247,8 @@ Route::get('facturation_mensuelle_op_non_imprimes', [App\Http\Controllers\Factur
     Route::get('facturation/bordereau/pdf/{refact}', [dashboard::class, 'imprimer_bordereau']);
     // Réimpression par numrecep (sans dépendance à la session)
     Route::get('facturation/bordereau/pdf/numrecep/{numrecep}', [dashboard::class, 'imprimer_bordereau_par_numrecep']);
+    // Réimpression d'une facture du nouveau circuit (facture_presta) par son id
+    Route::get('facturation/bordereau/pdf/facture/{id_facture}', [dashboard::class, 'imprimer_bordereau_facture'])->whereNumber('id_facture');
     Route::get('imprimer_details_bordereau', [dashboard::class, 'imprimer_details_bordereau']);
 
 
@@ -524,6 +528,7 @@ Route::get('/factures_deposes/pdf', [\App\Http\Controllers\FacturesDeposeesContr
     # SINISTRES
     Route::post('affiche_recherche_factures_systeme', [dashboard::class, 'affiche_recherche_factures_systeme']);
     Route::post('traiter_reception_facture_systeme', [dashboard::class, 'traiter_reception_facture_systeme']);
+    Route::post('signaler_pieces_manquantes_reception', [dashboard::class, 'signaler_pieces_manquantes_reception']);
     Route::post('commencer_saisie_factures_manuelles', [dashboard::class, 'commencer_saisie_factures_manuelles']);
     Route::post('ajouter_une_ligne_saisie_factures_manuelles', [dashboard::class, 'ajouter_une_ligne_saisie_factures_manuelles']);
     Route::post('traiter_reception_factures_manuelles', [dashboard::class, 'traiter_reception_factures_manuelles']);
@@ -553,6 +558,9 @@ Route::get('/factures_deposes/pdf', [\App\Http\Controllers\FacturesDeposeesContr
     Route::post('restreindre_produits_pharmacie', [dashboard::class, 'restreindre_produits_pharmacie']);
     Route::post('enregistrer_restriction_medicament', [dashboard::class, 'enregistrer_restriction_medicament']);
     Route::post('modifier_le_bon_decompt', [dashboard::class, 'modifier_le_bon_decompt']);
+    Route::post('tarif_conventionnel', \App\Http\Controllers\TarifConventionnelController::class);
+    Route::post('retirer_bon_sinistre', \App\Http\Controllers\RetraitBonSinistreController::class);
+    Route::post('bons_saisis_sinistre', \App\Http\Controllers\SaisieBonsManuelsController::class);
     Route::post('modifier_le_bon_dans_decompt', [dashboard::class, 'modifier_le_bon_dans_decompt']);
     Route::post('annuler_validation_facture', [dashboard::class, 'annuler_validation_facture']);
     Route::post('rechercher_prestataire_localite', [dashboard::class, 'rechercher_prestataire_localite']);
@@ -575,6 +583,35 @@ Route::get('/factures_deposes/pdf', [\App\Http\Controllers\FacturesDeposeesContr
     Route::post('ajoute_reglement_pour_paiement', [dashboard::class, 'ajoute_reglement_pour_paiement']);
     Route::post('valider_reglement', [dashboard::class, 'valider_reglement']);
     Route::get('imprimer_bordereau_reglement/{num_cheque}/{codbanq}', [dashboard::class, 'imprimer_bordereau_reglement']);
+    Route::post('enregistrer_paiement_reglement', [dashboard::class, 'enregistrer_paiement_reglement']);
+
+    # REMBOURSEMENT INDIVIDUEL (dépôt mensuel de l'assuré)
+    Route::prefix('remboursement_individuel')->controller(RemboursementIndividuelController::class)->group(function () {
+        Route::post('assures', 'rechercher_assures');
+        Route::post('famille', 'famille');
+        Route::post('ouvrir', 'ouvrir');
+        Route::post('dossier', 'dossier');
+        Route::post('acte/ajouter', 'ajouter_acte');
+        Route::post('acte/supprimer', 'supprimer_acte');
+        Route::post('cloturer', 'cloturer');
+        Route::post('rouvrir', 'rouvrir');
+        Route::post('supprimer', 'supprimer_dossier');
+        Route::post('suivi', 'suivi');
+    });
+    # CAISSE (entrées, sorties, fonds maladie des sociétés ; plus d'ouverture ni de fermeture)
+    Route::prefix('caisse')->controller(CaisseController::class)->group(function () {
+        Route::post('journal', 'journal');
+        Route::post('enregistrer', 'enregistrer');
+        Route::post('annuler', 'annuler');
+        Route::post('societe', 'societe');
+        Route::post('remboursements', 'remboursements');
+        Route::post('fonds', 'fonds');
+        Route::post('releve', 'releve');
+    });
+    # BORDEREAU DE PAIE (règlements validés par période de consommation)
+    Route::post('bordereau_paie/rechercher', [\App\Http\Controllers\BordereauPaieController::class, 'rechercher']);
+    Route::get('bordereau_paie/imprimer', [\App\Http\Controllers\BordereauPaieController::class, 'imprimer']);
+    Route::get('imprimer_bordereau_paiement/{lot}', [dashboard::class, 'imprimer_bordereau_paiement'])->where('lot', 'PAI-[0-9]{6}-[A-Z0-9]{6}');
     Route::post('recherche_informations_remise_cheque', [dashboard::class, 'recherche_informations_remise_cheque']);
     Route::post('effectuer_remise_cheque', [dashboard::class, 'effectuer_remise_cheque']);
     Route::post('rechercher_cheques_en_instance', [dashboard::class, 'rechercher_cheques_en_instance']);

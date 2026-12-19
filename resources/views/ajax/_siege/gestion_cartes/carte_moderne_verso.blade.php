@@ -450,7 +450,7 @@
     {{-- EN-TÊTE commun aux deux types --}}
    <!-- <div class="verso-header">-->
     <!--<div class="hd-logo">-->
-    <!--<img src="{{ config('app.url') }}public/thm/img/logoweb.png" alt="SOGEMAD">-->
+    <!--<img src="{{ asset('thm/img/logoweb.png') }}" alt="SOGEMAD">-->
     <!--</div>-->
    <!--<div class="hd-sep"></div>-->
    <!--<div class="hd-title">-->
@@ -481,7 +481,7 @@
 
     <!--{{-- Header logo --}}-->
     <!--<div class="cv-header">-->
-        <!--<img src="{{ config('app.url') }}public/thm/img/logoweb.png" alt="SOGEMAD">-->
+        <!--<img src="{{ asset('thm/img/logoweb.png') }}" alt="SOGEMAD">-->
     <!--    <div class="cv-header-title">-->
     <!--        <span class="ht-main" style="text-align:center;">Pharmacie Complémentaire</span>-->
     <!--        <div class="ht-red"></div>-->

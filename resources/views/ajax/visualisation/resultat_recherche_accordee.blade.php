@@ -2,22 +2,22 @@
 @php use App\Models\All_model; $all_model = new All_model(); @endphp
 
 <style>
-    :root {
-        --primary: #16834a;
-        --primary-dark: #12633b;
-        --secondary: #0f5132;
+    .clinical-results {
+        --primary: #1d78a9;
+        --primary-dark: #155d87;
+        --secondary: #104c70;
         --success: #16a34a;
         --success-dark: #15803d;
         --danger: #ef4444;
         --info: #3b82f6;
-        --text-primary: #29332d;
-        --text-secondary: #66756b;
+        --text-primary: #203d50;
+        --text-secondary: #668093;
         --text-muted: #9ca3af;
-        --bg-light: #f5faf6;
-        --border-color: #e1ebe3;
-        --shadow-sm: 0 1px 2px rgba(22,131,74,.05);
-        --shadow-md: 0 4px 12px rgba(22,131,74,.08);
-        --shadow-lg: 0 12px 30px rgba(22,70,42,.1);
+        --bg-light: #f3f8fb;
+        --border-color: #dce8ee;
+        --shadow-sm: 0 1px 2px rgba(21,93,135,.05);
+        --shadow-md: 0 4px 12px rgba(21,93,135,.08);
+        --shadow-lg: 0 12px 30px rgba(21,93,135,.1);
         --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
@@ -452,9 +452,9 @@
     }
     .clinical-results:hover { box-shadow: 0 22px 56px rgba(24,62,38,.2); }
 
-    .clinical-results--approved { --cr-accent: #16834a; --cr-accent-dark: #12633b; --cr-soft: #eff8f1; --cr-line: #dceade; }
+    .clinical-results--approved { --cr-accent: #1d78a9; --cr-accent-dark: #155d87; --cr-soft: #edf6fb; --cr-line: #d5e7f0; }
     .clinical-results--pending { --cr-accent: #c98212; --cr-accent-dark: #945b0b; --cr-soft: #fff8e9; --cr-line: #f0dfb8; }
-    .clinical-results--analysis { --cr-accent: #d71920; --cr-accent-dark: #a90f16; --cr-soft: #fff4f4; --cr-line: #f0d4d5; }
+    .clinical-results--analysis { --cr-accent: #1d78a9; --cr-accent-dark: #155d87; --cr-soft: #edf6fb; --cr-line: #d5e7f0; }
     .clinical-results--rejected { --cr-accent: #c62828; --cr-accent-dark: #9f1f1f; --cr-soft: #fff3f3; --cr-line: #f0d1d1; }
 
     .clinical-results .results-hero {
@@ -802,15 +802,317 @@
         max-width: 520px !important;
     }
 </style>
+<style>
+    .clinical-results--fullscreen {
+        padding: 14px !important;
+        background: #edf3f6;
+        backdrop-filter: none;
+    }
+
+    .clinical-results--fullscreen .result-table-container {
+        max-width: 1600px;
+        min-height: calc(100vh - 28px);
+        min-height: calc(100dvh - 28px);
+        border: 1px solid #dce8ee;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 36px rgba(21, 64, 91, .08);
+    }
+
+    .clinical-results--fullscreen .result-table-container:hover {
+        box-shadow: 0 12px 36px rgba(21, 64, 91, .08);
+    }
+
+    .clinical-results .results-hero {
+        min-height: 82px;
+        padding: 16px 22px;
+        border-bottom: 1px solid #dce8ee;
+        background: #f5f9fb;
+    }
+
+    .clinical-results .results-hero__copy {
+        gap: 12px;
+    }
+
+    .clinical-results .results-hero__icon {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+        border: 0;
+        border-radius: 10px;
+        background: #e3f0f7;
+        color: #1d78a9;
+        font-size: 1.15rem;
+    }
+
+    .clinical-results .results-hero__eyebrow {
+        color: #155d87;
+        font-size: .62rem;
+        letter-spacing: .1em;
+    }
+
+    .clinical-results .results-hero__title {
+        color: #203d50;
+        font-size: 1.08rem;
+    }
+
+    .clinical-results .results-hero__subtitle {
+        color: #668093;
+        font-size: .75rem;
+    }
+
+    .clinical-results .results-hero__count {
+        padding: 7px 10px;
+        border: 1px solid #cfe2ed;
+        border-radius: 7px;
+        background: #edf6fb;
+        color: #155d87;
+        font-size: .72rem;
+    }
+
+    .clinical-results .results-fullscreen-close {
+        border-color: #cbdde8;
+        border-radius: 7px;
+        background: #fff;
+        color: #426277;
+    }
+
+    .clinical-results .results-fullscreen-close:hover {
+        border-color: #b7d5e5;
+        background: #edf6fb;
+        color: #155d87;
+    }
+
+    .clinical-results .table-wrapper {
+        padding: 14px 18px 18px;
+        scrollbar-color: #9abed0 #f1f6f9;
+    }
+
+    .clinical-results #tableau {
+        min-width: 1020px;
+        --bs-table-striped-bg: #f8fbfd;
+        --bs-table-hover-bg: #f0f7fa;
+    }
+
+    .clinical-results #tableau thead {
+        background: #f3f8fb;
+    }
+
+    .clinical-results #tableau thead th {
+        padding: 12px 14px;
+        border-bottom: 1px solid #dce8ee;
+        color: #526e80;
+        font-size: .65rem;
+        letter-spacing: .08em;
+    }
+
+    .clinical-results #tableau tbody tr {
+        border-bottom: 1px solid #e8eff3;
+    }
+
+    .clinical-results #tableau tbody tr:hover {
+        background: #f2f8fb;
+    }
+
+    .clinical-results #tableau td {
+        padding: 14px;
+        border-bottom: 1px solid #e8eff3;
+        color: #405d70;
+        font-size: .8rem;
+    }
+
+    .clinical-results #tableau tfoot {
+        background: #f3f8fb;
+    }
+
+    .clinical-results #tableau tfoot th {
+        color: #526e80;
+    }
+
+    .clinical-results .dossier-cell {
+        min-width: 230px;
+    }
+
+    .clinical-results .badge-numero {
+        display: inline-flex;
+        margin: 0 0 7px;
+        padding: 6px 9px;
+        border: 1px solid #cfe2ed;
+        border-radius: 6px;
+        background: #edf6fb;
+        box-shadow: none;
+        color: #155d87;
+        font-size: .7rem;
+    }
+
+    .clinical-results .badge-matricule {
+        display: block;
+        width: fit-content;
+        margin: 0 0 6px;
+        padding: 3px 6px;
+        border-radius: 5px;
+        background: #f0f4f6;
+        color: #526e80;
+        font-size: .65rem;
+    }
+
+    .clinical-results .assuré-info,
+    .clinical-results .assure-info {
+        color: #668093;
+        font-size: .73rem;
+        line-height: 1.45;
+    }
+
+    .clinical-results .assuré-info strong,
+    .clinical-results .assure-info strong {
+        color: #203d50;
+        font-size: .79rem;
+    }
+
+    .clinical-results .provider-cell {
+        display: flex;
+        min-width: 180px;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .clinical-results .provider-cell strong {
+        color: #203d50;
+        font-size: .8rem;
+        font-weight: 750;
+    }
+
+    .clinical-results .provider-cell span {
+        color: #668093;
+        font-size: .72rem;
+    }
+
+    .clinical-results .dates-badges {
+        gap: 5px;
+    }
+
+    .clinical-results .badge-date {
+        padding: 5px 7px;
+        border-color: #e1eaf0;
+        border-radius: 5px;
+        background: #f7fafc;
+        color: #526e80;
+        font-size: .67rem;
+    }
+
+    .clinical-results .badge-date.sent {
+        background: #f1f6f9;
+        color: #607989;
+    }
+
+    .clinical-results .badge-date.treated {
+        border-color: #cfe2ed;
+        background: #edf6fb;
+        color: #155d87;
+    }
+
+    .clinical-results .actions-cell {
+        display: table-cell;
+        min-width: 178px;
+        vertical-align: middle;
+    }
+
+    .clinical-results .actions-buttons {
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    .clinical-results .btn-icon-custom {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #dce8ee;
+        border-radius: 7px;
+        background: #fff;
+        box-shadow: none;
+        color: #426277;
+        font-size: .82rem;
+    }
+
+    .clinical-results .btn-icon-custom.btn-print,
+    .clinical-results .btn-icon-custom.btn-details,
+    .clinical-results .btn-icon-custom.btn-send,
+    .clinical-results .btn-icon-custom.btn-prelev {
+        color: #1d78a9;
+    }
+
+    .clinical-results .btn-icon-custom.btn-code,
+    .clinical-results .btn-icon-custom.btn-edit {
+        color: #a36a13;
+    }
+
+    .clinical-results .btn-icon-custom.btn-cancel {
+        color: #b45745;
+    }
+
+    .clinical-results .dataTables_wrapper,
+    .clinical-results .dt-container {
+        padding: 12px 18px;
+        color: #668093;
+        font-size: .75rem;
+    }
+
+    .clinical-results .dataTables_filter input,
+    .clinical-results .dt-search input,
+    .clinical-results .dataTables_length select,
+    .clinical-results .dt-length select {
+        min-height: 34px;
+        border: 1px solid #cbdde8 !important;
+        border-radius: 7px !important;
+    }
+
+    .clinical-results .dataTables_filter input:focus,
+    .clinical-results .dt-search input:focus {
+        border-color: #1d78a9 !important;
+        box-shadow: 0 0 0 3px rgba(29,120,169,.12) !important;
+    }
+
+    .clinical-results .dataTables_paginate .paginate_button.current,
+    .clinical-results .dt-paging-button.current {
+        border-color: #155d87 !important;
+        background: #155d87 !important;
+        color: #fff !important;
+    }
+
+    @media (max-width: 600px) {
+        .clinical-results--fullscreen {
+            padding: 0 !important;
+            background: #fff;
+        }
+
+        .clinical-results--fullscreen .result-table-container {
+            min-height: 100vh;
+            min-height: 100dvh;
+            border: 0;
+            border-radius: 0;
+        }
+
+        .clinical-results .results-hero {
+            gap: 12px;
+        }
+
+        .clinical-results .results-hero__copy {
+            align-items: flex-start;
+        }
+
+        .clinical-results .results-hero__count {
+            white-space: normal;
+        }
+    }
+</style>
 <div class="container-xxl flex-grow-1 container-p-y clinical-results--fullscreen" role="dialog" aria-modal="true" aria-label="Résultats des prises en charge accordées">
 <div class="result-table-container clinical-results clinical-results--approved">
     <header class="results-hero">
         <div class="results-hero__copy">
             <span class="results-hero__icon" aria-hidden="true"><i class="ti ti-circle-check"></i></span>
             <div>
-                <span class="results-hero__eyebrow">Dossiers validés</span>
-                <h2 class="results-hero__title">Prises en charge accordées</h2>
-                <p class="results-hero__subtitle">Dossiers validés et actions disponibles selon votre profil</p>
+                <span class="results-hero__eyebrow">Registre des prises en charge</span>
+                <h2 class="results-hero__title">Dossiers validés</h2>
+                <p class="results-hero__subtitle">Bénéficiaires, établissements, chronologie et actions associées</p>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -824,11 +1126,10 @@
         <table id="tableau" class="table table-striped" role="table">
             <thead>
                 <tr role="row">
-                    <th role="columnheader" scope="col"><i class="ti ti-settings"></i> Actions</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-home-heart"></i> Prestataire</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-user-check"></i> Assuré</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-building"></i> Société</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-calendar-clock"></i> Dates</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-folder"></i> Dossier</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-building-hospital"></i> Établissement</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-timeline"></i> Chronologie</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-adjustments"></i> Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -881,8 +1182,33 @@
 
                     @endphp
                     <tr role="row">
-                        <td class="actions-cell" role="cell">
+                        <td class="dossier-cell" role="cell">
                             <span class="badge-numero">{{$value->numbon}}</span>
+                            <span class="badge-matricule">{{$value->matricule}}</span>
+                            <div class="assuré-info">
+                                <strong>{{$value->nomassure}}</strong><br>
+                                {{$contact_patient}}
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <div class="provider-cell">
+                                <strong>{{$value->nompresta}}</strong>
+                                <span>{{$value->nomcli}}</span>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <div class="dates-badges">
+                                @if($type_affichage != 'optique')
+                                <span class="badge-date sent">
+                                    📤 {{date_fr($datedemande) ?? ""}} {{$heuredemande ?? ""}}
+                                </span>
+                                @endif
+                                <span class="badge-date treated">
+                                    ✓ {{date_fr($value->datetraite)}} {{$value->heuretraite}}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="actions-cell" role="cell">
                             <div class="actions-buttons">
                                 <a target="_blank" href="{{URL($controller_impression.'/'.$value->numbon)}}" title="Imprimer la demande">
                                     <button type="button" class="btn-icon-custom btn-print" aria-label="Imprimer la demande">
@@ -943,8 +1269,7 @@
                                 @endphp
                                 @if($is_examen && session()->has('userdata') && (session()->get('userdata')['user_profil'] == '3' || session()->get('userdata')['user_profil'] == '7'))
                                 <button type="button"
-                                                                        class="btn-icon-custom btn-prelev btn-prelev-toggle {{ $prel_active ? '' : 'inactive' }}"
-
+                                    class="btn-icon-custom btn-prelev btn-prelev-toggle {{ $prel_active ? '' : 'inactive' }}"
                                     data-numbon="{{ $value->numbon ?? '' }}"
                                     data-numbonanal="{{ $value->numbonanal ?? '' }}"
                                     data-state="{{ $prel_active }}"
@@ -955,37 +1280,15 @@
                                 @endif
                             </div>
                         </td>
-                        <td role="cell">{{$value->nompresta}}</td>
-                        <td role="cell">
-                            <span class="badge-matricule">{{$value->matricule}}</span>
-                            <div class="assuré-info">
-                                <strong>{{$value->nomassure}}</strong><br>
-                                {{$contact_patient}}
-                            </div>
-                        </td>
-                        <td role="cell">{{$value->nomcli}}</td>
-                        <td role="cell">
-                            <div class="dates-badges">
-                                @if($type_affichage != 'optique')
-                                <span class="badge-date sent">
-                                    📤 {{date_fr($datedemande) ?? ""}} {{$heuredemande ?? ""}}
-                                </span>
-                                @endif
-                                <span class="badge-date treated">
-                                    ✓ {{date_fr($value->datetraite)}} {{$value->heuretraite}}
-                                </span>
-                            </div>
-                        </td>
                     </tr>
                 @endforeach
             </tbody>
             <tfoot>
                 <tr role="row">
-                    <th role="columnheader" scope="col"><i class="ti ti-settings"></i> Actions</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-home-heart"></i> Prestataire</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-user-check"></i> Assuré</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-building"></i> Société</th>
-                    <th role="columnheader" scope="col"><i class="ti ti-calendar-clock"></i> Dates</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-folder"></i> Dossier</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-building-hospital"></i> Établissement</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-timeline"></i> Chronologie</th>
+                    <th role="columnheader" scope="col"><i class="ti ti-adjustments"></i> Actions</th>
                 </tr>
             </tfoot>
         </table>

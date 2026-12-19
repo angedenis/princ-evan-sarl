@@ -471,8 +471,8 @@
     }
 
     .prescription-page {
-        --clinic-blue: #d71920;
-        --clinic-blue-dark: #a90f16;
+        --clinic-blue: #1d78a9;
+        --clinic-blue-dark: #155d87;
         --clinic-ink: #203d50;
         --clinic-muted: #668093;
         --clinic-line: #e6e8ec;
@@ -1439,7 +1439,7 @@
     }
 
     #modalPrescriptionMedicaments .prescription-medication-limit i {
-        color: #d71920;
+        color: #1d78a9;
         font-size: 1rem;
     }
 
@@ -1450,10 +1450,10 @@
         justify-content: center;
         gap: 5px;
         padding: 0 15px;
-        border: 1px solid #f0c5c7;
+        border: 1px solid #cfe2ed;
         border-radius: 10px;
-        background: #fff7f7;
-        color: #b5161c;
+        background: #f1f7fb;
+        color: #155d87;
         font-size: 0.88rem;
         font-weight: 700;
         transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
@@ -1461,13 +1461,13 @@
 
     #modalPrescriptionMedicaments .btn-add-medicament:hover {
         transform: translateY(-1px);
-        border-color: #d71920;
-        background: #fff0f1;
-        box-shadow: 0 5px 12px rgba(215, 25, 32, 0.1);
+        border-color: #1d78a9;
+        background: #e8f3f8;
+        box-shadow: 0 5px 12px rgba(29, 120, 169, 0.1);
     }
 
     #modalPrescriptionMedicaments .btn-add-medicament:focus-visible {
-        outline: 3px solid rgba(215, 25, 32, 0.16);
+        outline: 3px solid rgba(29, 120, 169, 0.16);
         outline-offset: 2px;
     }
 
@@ -1523,8 +1523,8 @@
     }
 
     #modalPrescriptionMedicaments .prescription-update-shell #produits_info_table .select2-container--focus .select2-selection--single {
-        border-color: #d71920 !important;
-        box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.1) !important;
+        border-color: #1d78a9 !important;
+        box-shadow: 0 0 0 3px rgba(29, 120, 169, 0.1) !important;
     }
 
     #modalPrescriptionMedicaments .prescription-update-shell #produits_info_table .select2-selection--single .select2-selection__rendered {
@@ -1690,8 +1690,8 @@
         padding: 28px clamp(22px, 4vw, 42px);
         border: 0;
         border-radius: 20px;
-        background: linear-gradient(118deg, #242831 0%, #3b292d 58%, #751d23 100%);
-        box-shadow: 0 16px 34px rgba(106, 20, 26, 0.16);
+        background: linear-gradient(118deg, #124d72 0%, #176b97 58%, #278bb4 100%);
+        box-shadow: 0 16px 34px rgba(21, 93, 135, 0.18);
     }
 
     .prescription-page-heading::after {
@@ -1700,7 +1700,7 @@
         box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.035), 0 0 0 62px rgba(255, 255, 255, 0.025);
     }
 
-    .prescription-page .prescription-page-eyebrow { color: #ffd5d7; }
+    .prescription-page .prescription-page-eyebrow { color: #bce2f3; }
     .prescription-page .prescription-page-title { color: #ffffff; }
     .prescription-page .prescription-page-copy { color: rgba(255, 255, 255, 0.77); }
 
@@ -1754,13 +1754,13 @@
     .prescription-page .prescription-count {
         min-height: 38px;
         padding: 0 12px;
-        border-color: #f0c5c7;
+        border-color: #cfe2ed;
         border-radius: 999px;
-        background: #fff1f1;
-        color: #a90f16;
+        background: #e7f2f8;
+        color: #155d87;
     }
 
-    .prescription-page .prescription-count i { color: #d71920; }
+    .prescription-page .prescription-count i { color: #1d78a9; }
 
     .prescription-page .prescription-mode-button {
         min-height: 38px;
@@ -1773,9 +1773,9 @@
 
     .prescription-page .prescription-mode-button:hover,
     .prescription-page .prescription-mode-button.is-active {
-        border-color: #eaa1a4;
-        background: #fff1f1;
-        color: #a90f16;
+        border-color: #b7d5e5;
+        background: #edf6fb;
+        color: #155d87;
     }
 
     .prescription-record-list {
@@ -1794,7 +1794,7 @@
         min-height: 218px;
         padding: 17px;
         border: 1px solid #e6e8ec;
-        border-top: 3px solid #d71920;
+        border-top: 3px solid #1d78a9;
         border-radius: 14px;
         background: linear-gradient(150deg, #ffffff, #fffdfd);
         box-shadow: 0 5px 16px rgba(31, 37, 46, 0.035);
@@ -1802,9 +1802,9 @@
 
     .prescription-record:hover {
         transform: translateY(-2px);
-        border-color: #f0c5c7;
-        border-top-color: #a90f16;
-        box-shadow: 0 12px 24px rgba(106, 20, 26, 0.09);
+        border-color: #cfe2ed;
+        border-top-color: #155d87;
+        box-shadow: 0 12px 24px rgba(21, 93, 135, 0.09);
     }
 
     .prescription-record-icon {
@@ -1812,8 +1812,8 @@
         width: 44px;
         height: 44px;
         border-radius: 12px;
-        background: #fff0f0;
-        color: #d71920;
+        background: #e8f3f8;
+        color: #1d78a9;
         font-size: 1.15rem;
     }
 
@@ -1864,24 +1864,24 @@
         justify-self: stretch;
         min-height: 42px;
         padding: 0 13px;
-        border: 1px solid #d71920;
+        border: 1px solid #1d78a9;
         border-radius: 10px;
-        background: linear-gradient(135deg, #d71920, #a90f16);
-        box-shadow: 0 5px 12px rgba(169, 15, 22, 0.14);
+        background: linear-gradient(135deg, #1d78a9, #155d87);
+        box-shadow: 0 5px 12px rgba(21, 93, 135, 0.14);
         color: #ffffff;
     }
 
     .prescription-page .prescription-add-button:hover {
         transform: translateY(-1px);
-        border-color: #8f0d13;
-        background: linear-gradient(135deg, #bd111a, #8f0d13);
-        box-shadow: 0 8px 16px rgba(169, 15, 22, 0.2);
+        border-color: #104c70;
+        background: linear-gradient(135deg, #176b97, #104c70);
+        box-shadow: 0 8px 16px rgba(21, 93, 135, 0.2);
         color: #ffffff;
     }
 
     .prescription-page #recherche-manuelle-bon {
         border: 1px solid #e6e8ec;
-        border-top: 4px solid #d71920;
+        border-top: 4px solid #1d78a9;
         border-radius: 16px;
         background: #ffffff;
     }
@@ -1906,7 +1906,7 @@
 
     .prescription-search-spinner {
         border-color: #f1d8d9;
-        border-top-color: #d71920;
+        border-top-color: #1d78a9;
     }
 
     @media (max-width: 767.98px) {
@@ -2000,7 +2000,7 @@
     .prescription-record:hover {
         transform: none;
         border-color: #eceef1;
-        background: #fff8f8;
+        background: #f2f8fb;
         box-shadow: none;
     }
 
@@ -2008,8 +2008,8 @@
         width: 40px;
         height: 40px;
         border-radius: 11px;
-        background: #fff0f0;
-        color: #d71920;
+        background: #e8f3f8;
+        color: #1d78a9;
     }
 
     .prescription-record-main {
@@ -2074,14 +2074,14 @@
         border: 1px solid rgba(255, 255, 255, 0.17);
         border-radius: 12px;
         background: rgba(255, 255, 255, 0.1);
-        color: #ffd5d7;
+        color: #bce2f3;
         font-size: 1.15rem;
     }
 
     .prescription-guide-eyebrow {
         display: block;
         margin-bottom: 7px;
-        color: #ffd5d7;
+        color: #bce2f3;
         font-size: 0.65rem;
         font-weight: 750;
         letter-spacing: 0.11em;
@@ -2130,7 +2130,7 @@
         border: 1px solid rgba(255, 255, 255, 0.18);
         border-radius: 8px;
         background: rgba(255, 255, 255, 0.08);
-        color: #ffd5d7;
+        color: #bce2f3;
         content: counter(prescription-step, decimal-leading-zero);
         font-size: 0.62rem;
         font-weight: 750;
@@ -2211,6 +2211,366 @@
         .prescription-record-details { grid-template-columns: 1fr; padding-left: 46px; }
         .prescription-page .prescription-add-button { justify-self: stretch; width: 100%; }
     }
+
+    .prescription-page .prescription-page-heading {
+        min-height: 0;
+        margin-bottom: 22px;
+        padding: 24px 28px;
+        border: 1px solid #d5e7f0;
+        border-left: 5px solid #1d78a9;
+        border-radius: 12px;
+        background: #f3f8fb;
+        box-shadow: none;
+    }
+
+    .prescription-page .prescription-page-heading::after {
+        display: none;
+    }
+
+    .prescription-page .prescription-page-eyebrow {
+        margin-bottom: 5px;
+        color: #155d87;
+        letter-spacing: 0.1em;
+    }
+
+    .prescription-page .prescription-page-title {
+        color: #203d50;
+        font-size: clamp(1.55rem, 3vw, 2rem);
+        letter-spacing: -0.025em;
+    }
+
+    .prescription-page .prescription-page-copy {
+        color: #587386;
+        font-size: 0.88rem;
+    }
+
+    .prescription-page .prescription-home-button {
+        border-color: #b7d5e5;
+        background: #fff;
+        color: #155d87;
+    }
+
+    .prescription-page .prescription-home-button:hover {
+        border-color: #1d78a9;
+        background: #e8f3f8;
+        color: #104c70;
+    }
+
+    .prescription-page #bons-sans-prescription {
+        padding: 22px;
+        border: 1px solid #dce8ee;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 8px 26px rgba(29, 57, 78, 0.055);
+    }
+
+    .prescription-page #bons-sans-prescription:hover {
+        border-color: #cbdde8;
+        box-shadow: 0 8px 26px rgba(29, 57, 78, 0.07);
+    }
+
+    .prescription-page #bons-sans-prescription .prescription-heading {
+        align-items: flex-end;
+        margin: 0 0 17px;
+        padding: 0 0 16px;
+        border-bottom: 1px solid #e6eef3;
+    }
+
+    .prescription-queue-eyebrow {
+        display: block;
+        margin-bottom: 5px;
+        color: #1d78a9;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .prescription-page #bons-sans-prescription .prescription-heading-title {
+        color: #203d50;
+        font-size: 1.15rem;
+    }
+
+    .prescription-page .prescription-heading-copy {
+        color: #668093;
+        font-size: 0.82rem;
+    }
+
+    .prescription-page .prescription-count {
+        border-color: #cfe2ed;
+        background: #edf6fb;
+        color: #155d87;
+    }
+
+    .prescription-page .prescription-count i {
+        color: #1d78a9;
+    }
+
+    .prescription-page .prescription-mode-button {
+        border-color: #cbdde8;
+        background: #fff;
+        color: #426277;
+    }
+
+    .prescription-page .prescription-mode-button:hover,
+    .prescription-page .prescription-mode-button.is-active {
+        border-color: #b7d5e5;
+        background: #edf6fb;
+        color: #155d87;
+    }
+
+    .prescription-record-columns {
+        display: grid;
+        grid-template-columns: minmax(150px, 0.9fr) minmax(250px, 1.15fr) auto;
+        align-items: center;
+        gap: 14px;
+        margin: 0 0 2px;
+        padding: 11px 14px 11px 56px;
+        border-radius: 8px;
+        background: #f3f8fb;
+        color: #668093;
+        font-size: 0.64rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .prescription-record-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        border-top: 1px solid #e6eef3;
+    }
+
+    .prescription-record {
+        display: grid;
+        grid-template-columns: 42px minmax(150px, 0.9fr) minmax(250px, 1.15fr) auto;
+        grid-template-areas: "icon main details action";
+        align-items: center;
+        gap: 14px;
+        min-height: 0;
+        padding: 14px;
+        border: 0;
+        border-bottom: 1px solid #e6eef3;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+        transition: background-color 0.16s ease;
+    }
+
+    .prescription-record:hover {
+        transform: none;
+        border-color: #e6eef3;
+        background: #f7fbfd;
+        box-shadow: none;
+    }
+
+    .prescription-record-icon {
+        grid-area: icon;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #e8f3f8;
+        color: #1d78a9;
+    }
+
+    .prescription-record-main {
+        grid-area: main;
+        align-self: center;
+        gap: 4px 8px;
+    }
+
+    .prescription-record-label {
+        color: #668093;
+        font-size: 0.62rem;
+    }
+
+    .prescription-record-number {
+        color: #203d50;
+        font-size: 0.9rem;
+    }
+
+    .prescription-record-details {
+        grid-area: details;
+        grid-template-columns: minmax(110px, 0.75fr) minmax(0, 1.25fr);
+        gap: 12px;
+        padding: 0;
+        border: 0;
+    }
+
+    .prescription-record-detail {
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .prescription-record-detail span {
+        color: #668093;
+        font-size: 0.61rem;
+    }
+
+    .prescription-record-detail strong {
+        color: #405d70;
+        font-size: 0.77rem;
+    }
+
+    .prescription-page .prescription-add-button {
+        grid-area: action;
+        justify-self: end;
+        min-height: 39px;
+        border-color: #1d78a9;
+        border-radius: 8px;
+        background: #1d78a9;
+        box-shadow: none;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+
+    .prescription-page .prescription-add-button:hover {
+        border-color: #155d87;
+        background: #155d87;
+        box-shadow: none;
+    }
+
+    .prescription-page #recherche-manuelle-bon {
+        margin-top: 0;
+        padding: 22px;
+        border: 1px solid #d5e7f0;
+        border-left: 5px solid #1d78a9;
+        border-radius: 14px;
+        background: #f7fafc;
+        box-shadow: 0 8px 26px rgba(29, 57, 78, 0.055);
+    }
+
+    .prescription-page #recherche-manuelle-bon .prescription-heading {
+        align-items: center;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e2edf3;
+    }
+
+    .prescription-page #recherche-manuelle-bon .form-group-modern {
+        align-items: flex-end;
+        gap: 12px;
+    }
+
+    .prescription-page #recherche-manuelle-bon .form-group-item {
+        min-width: 0;
+    }
+
+    .prescription-page .input-modern:focus {
+        border-color: #1d78a9;
+        box-shadow: 0 0 0 3px rgba(29, 120, 169, 0.12);
+    }
+
+    .prescription-search-modal .modal-header {
+        border-color: #dce8ee;
+        background: #f3f8fb;
+    }
+
+    .prescription-search-spinner {
+        border-color: #dceaf2;
+        border-top-color: #1d78a9;
+    }
+
+    #modalPrescriptionMedicaments .btn-add-medicament {
+        border-color: #cfe2ed;
+        background: #f1f7fb;
+        color: #155d87;
+    }
+
+    #modalPrescriptionMedicaments .btn-add-medicament:hover {
+        border-color: #1d78a9;
+        background: #e8f3f8;
+    }
+
+    #modalPrescriptionMedicaments .btn-add-medicament:focus-visible {
+        outline-color: rgba(29, 120, 169, 0.16);
+    }
+
+    @media (max-width: 991.98px) {
+        .prescription-record-columns {
+            display: none;
+        }
+
+        .prescription-record {
+            grid-template-columns: 40px minmax(0, 1fr) auto;
+            grid-template-areas:
+                "icon main action"
+                "details details details";
+            gap: 10px 12px;
+        }
+
+        .prescription-record-details {
+            padding: 10px 0 0;
+            border-top: 1px solid #edf2f5;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .prescription-page .prescription-page-heading {
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .prescription-page #bons-sans-prescription,
+        .prescription-page #recherche-manuelle-bon {
+            padding: 16px;
+        }
+
+        .prescription-page #bons-sans-prescription .prescription-heading,
+        .prescription-page #recherche-manuelle-bon .prescription-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .prescription-page .prescription-heading-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .prescription-record-details {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .prescription-page .prescription-add-button {
+            width: auto;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .prescription-page .prescription-page-heading {
+            padding: 18px 16px;
+        }
+
+        .prescription-page #bons-sans-prescription,
+        .prescription-page #recherche-manuelle-bon {
+            padding: 13px;
+        }
+
+        .prescription-record {
+            grid-template-columns: 36px minmax(0, 1fr);
+            grid-template-areas:
+                "icon main"
+                "details details"
+                "action action";
+            padding: 13px 2px;
+        }
+
+        .prescription-record-icon {
+            width: 36px;
+            height: 36px;
+        }
+
+        .prescription-record-details {
+            grid-template-columns: 1fr;
+            padding-left: 46px;
+        }
+
+        .prescription-page .prescription-add-button {
+            justify-self: stretch;
+            width: 100%;
+        }
+    }
 </style>
 
 <div class="container-xxl flex-grow-1 container-p-y prescription-page">
@@ -2225,25 +2585,14 @@
     <!--    </div>-->
     <!--</div>-->
 
-    <header class="prescription-page-heading">
-        <div>
-            <span class="prescription-page-eyebrow"><i class="ti ti-clipboard-list" aria-hidden="true"></i> {{@$bandeau}}</span>
-            <h1 class="prescription-page-title">Gestion des codes affection</h1>
-            <p class="prescription-page-copy">Complétez les prescriptions des bons de consultation en attente.</p>
-        </div>
-        <button type="button" class="prescription-home-button" onclick="appelle_page('accueil')">
-            <i class="ti ti-arrow-left" aria-hidden="true"></i>
-            Retour à l’accueil
-        </button>
-    </header>
+
     <input type="hidden" id="action_verification_bon_prescription" value="{{('verification_bon_prescription')}}">
-    <div class="prescription-workspace">
-        <div class="prescription-workflow-main">
     <div class="modern-card prescription-card" id="bons-sans-prescription">
         <div class="prescription-heading">
             <div>
-                <h1 class="prescription-heading-title">Prescriptions à compléter</h1>
-                <p class="prescription-heading-copy">Bons émis aujourd’hui qui attendent l’ajout de médicaments.</p>
+                <span class="prescription-queue-eyebrow">File de traitement</span>
+                <h2 class="prescription-heading-title">Bons à compléter</h2>
+                <p class="prescription-heading-copy">Consultez les dossiers en attente ou recherchez un bon précis.</p>
             </div>
             <div class="prescription-heading-actions">
                 <span class="prescription-count">
@@ -2251,7 +2600,7 @@
                     {{ $bons_sans_prescription->count() }} bon(s) en attente
                 </span>
                 <button type="button" class="prescription-mode-button" onclick="changerModePrescription('manuel')">
-                    <i class="ti ti-search"></i><span>Recherche manuelle</span>
+                    <i class="ti ti-search"></i><span>Rechercher un bon</span>
                 </button>
             </div>
         </div>
@@ -2262,6 +2611,11 @@
                 <p class="prescription-empty-copy">Aucun bon ne nécessite de prescription pour aujourd’hui.</p>
             </div>
         @else
+            <div class="prescription-record-columns" aria-hidden="true">
+                <span>Bon et statut</span>
+                <span>Détails du dossier</span>
+                <span>Action</span>
+            </div>
             <div class="prescription-record-list">
                 @foreach($bons_sans_prescription as $bon)
                     <article class="prescription-record">
@@ -2296,7 +2650,8 @@
     <div class="modern-card" id="recherche-manuelle-bon" style="display: none;">
         <div class="prescription-heading">
             <div>
-                <h2 class="prescription-heading-title">Recherche manuelle d’un bon</h2>
+                <span class="prescription-queue-eyebrow">Accès direct au dossier</span>
+                <h2 class="prescription-heading-title">Rechercher un bon</h2>
                 <p class="prescription-heading-copy">Saisissez le numéro du bon à compléter.</p>
             </div>
             <button type="button" class="prescription-mode-button is-active" onclick="changerModePrescription('automatique')">
@@ -2318,20 +2673,6 @@
                 </button>
             </div>
         </div>
-    </div>
-        </div>
-        <aside class="prescription-guide" aria-labelledby="prescriptionGuideTitle">
-            <span class="prescription-guide-icon" aria-hidden="true"><i class="ti ti-clipboard-check"></i></span>
-            <span class="prescription-guide-eyebrow">Mode opératoire</span>
-            <h2 id="prescriptionGuideTitle">Traiter une prescription</h2>
-            <p class="prescription-guide-copy">Complétez les informations des bons en attente depuis un espace de travail dédié.</p>
-            <ol class="prescription-guide-steps">
-                <li>Choisissez le bon concerné dans la file.</li>
-                <li>Vérifiez le médecin, les affections, la part adhérent et le reçu préremplis.</li>
-                <li>Ajoutez les médicaments, puis validez le bon.</li>
-            </ol>
-            <p class="prescription-guide-tip"><i class="ti ti-info-circle" aria-hidden="true"></i> Pour un bon précis, lancez la recherche manuelle depuis les actions de la file.</p>
-        </aside>
     </div>
 </div>
 <div id="div_retour" class="result-container"></div>

@@ -543,10 +543,6 @@ class ConsultationsController extends Controller
             }
 		}
 
-	if($codegaran != 'CONT'){
-		$consultation_idem = $all_model->getConsultationIdem($matricule,$codegaran);
-	}
-
 	if(isset($consultation_idem->numbon)){
 
 		$code_garantie = $consultation_idem->codgaran ?? "";
@@ -627,7 +623,7 @@ class ConsultationsController extends Controller
      # APPEL CONTROLE DE CONSULTATIONS EFFECTUES AVANT L'ENREGISTREMENT
     $type_bon = 'CONS' ;
 
-    $retour_control_particulier = controlParticulierAvantEnregistrementDuBon($matricule,$codegaran,$type_bon);
+    $retour_control_particulier = controlParticulierAvantEnregistrementDuBon($matricule,$codegaran,$type_bon,$infos_autorisation);
 
     # FIN APPEL CONTROLE DE CONSULTATIONS EFFECTUES AVANT L'ENREGISTREMENT
 

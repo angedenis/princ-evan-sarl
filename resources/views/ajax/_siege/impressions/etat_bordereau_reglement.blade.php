@@ -5,7 +5,7 @@
     <br />
     <table width="90%" border="0" style="text-align:justify">
       <tr>
-        <td colspan="3"><img src="{{config('app.url')}}public/thm/img/logoweb.png" width="160" height="50" style="margin-bottom:0;"/></td>
+        <td colspan="3"><img src="{{ asset('thm/img/logoweb.png') }}" width="160" height="50" style="margin-bottom:0;"/></td>
         <td width="74%" align="center"><span style="border:solid; font-size:18px">BORDEREAU DE REGLEMENT DE FACTURE  </span></td>
         <td width="11%"><?php echo $date1 = date('d/m/Y')?></td>
       </tr>

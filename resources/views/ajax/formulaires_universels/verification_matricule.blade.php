@@ -418,6 +418,24 @@
         --verify-accent: #d71920;
         --verify-accent-dark: #a90f16;
         --verify-accent-soft: #fff1f1;
+        --verify-accent-rgb: 215, 25, 32;
+        --verify-accent-dark-rgb: 169, 15, 22;
+        --verify-accent-hover: #bd111a;
+        --verify-accent-hover-dark: #8f0d13;
+        --verify-accent-light: #ef7579;
+        --verify-intro-start: #20242d;
+        --verify-intro-mid: #38282b;
+        --verify-intro-end: #6f1c21;
+        --verify-intro-soft-text: #fff0f0;
+        --verify-intro-eyebrow: #ffd5d7;
+        --verify-notice-border: #f1d7d8;
+        --verify-notice-bg: #fff8f8;
+        --verify-notice-text: #68595a;
+        --verify-notice-icon-bg: #ffe8e9;
+        --verify-input-focus: #df777b;
+        --verify-progress-track: #f3e8e9;
+        --verify-alert-border: #f0d7d8;
+        --verify-loader-bg: #f4d8da;
         max-width: 1200px;
         padding: 32px 16px 48px;
         color: #242b35;
@@ -442,8 +460,8 @@
         padding: clamp(28px, 4vw, 46px);
         overflow: hidden;
         background:
-            radial-gradient(circle at 8% 92%, rgba(215, 25, 32, 0.62), transparent 34%),
-            linear-gradient(145deg, #20242d 0%, #38282b 58%, #6f1c21 100%);
+            radial-gradient(circle at 8% 92%, rgba(var(--verify-accent-rgb), 0.62), transparent 34%),
+            linear-gradient(145deg, var(--verify-intro-start) 0%, var(--verify-intro-mid) 58%, var(--verify-intro-end) 100%);
         color: #ffffff;
     }
 
@@ -493,7 +511,7 @@
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.09);
-        color: #fff0f0;
+        color: var(--verify-intro-soft-text);
         font-size: 0.7rem;
         font-weight: 650;
         white-space: nowrap;
@@ -510,7 +528,7 @@
         align-items: center;
         gap: 7px;
         margin-bottom: 12px;
-        color: #ffd5d7;
+        color: var(--verify-intro-eyebrow);
         font-size: 0.69rem;
         font-weight: 750;
         letter-spacing: 0.12em;
@@ -612,11 +630,11 @@
         gap: 10px;
         margin: 0 0 25px;
         padding: 12px 14px;
-        border: 1px solid #f1d7d8;
+        border: 1px solid var(--verify-notice-border);
         border-left: 3px solid var(--verify-accent);
         border-radius: 10px;
-        background: #fff8f8;
-        color: #68595a;
+        background: var(--verify-notice-bg);
+        color: var(--verify-notice-text);
         font-size: 0.77rem;
         line-height: 1.55;
     }
@@ -628,7 +646,7 @@
         height: 25px;
         place-items: center;
         border-radius: 8px;
-        background: #ffe8e9;
+        background: var(--verify-notice-icon-bg);
         color: var(--verify-accent-dark);
     }
 
@@ -667,10 +685,10 @@
     }
 
     .verification-page .input-modern:focus {
-        border-color: #df777b;
+        border-color: var(--verify-input-focus);
         outline: none;
         background: #ffffff;
-        box-shadow: 0 0 0 4px rgba(215, 25, 32, 0.1);
+        box-shadow: 0 0 0 4px rgba(var(--verify-accent-rgb), 0.1);
     }
 
     .verification-page .input-modern::placeholder {
@@ -680,7 +698,7 @@
 
     .verification-page .input-icon {
         left: 15px;
-        color: #a90f16;
+        color: var(--verify-accent-dark);
     }
 
     .verification-page .input-label-modern .required,
@@ -706,8 +724,8 @@
         padding: 0 16px;
         border: 0;
         border-radius: 12px;
-        background: linear-gradient(135deg, #d71920, #a90f16);
-        box-shadow: 0 8px 18px rgba(169, 15, 22, 0.18);
+        background: linear-gradient(135deg, var(--verify-accent), var(--verify-accent-dark));
+        box-shadow: 0 8px 18px rgba(var(--verify-accent-dark-rgb), 0.18);
         color: #ffffff;
         font-size: 0.82rem;
         font-weight: 700;
@@ -717,12 +735,12 @@
 
     .verification-page .btn-verify:hover {
         transform: translateY(-1px);
-        background: linear-gradient(135deg, #bd111a, #8f0d13);
-        box-shadow: 0 10px 20px rgba(169, 15, 22, 0.24);
+        background: linear-gradient(135deg, var(--verify-accent-hover), var(--verify-accent-hover-dark));
+        box-shadow: 0 10px 20px rgba(var(--verify-accent-dark-rgb), 0.24);
     }
 
     .verification-page .btn-verify:focus-visible {
-        outline: 3px solid rgba(215, 25, 32, 0.24);
+        outline: 3px solid rgba(var(--verify-accent-rgb), 0.24);
         outline-offset: 3px;
     }
 
@@ -741,14 +759,14 @@
         margin-top: 20px;
         overflow: hidden;
         border-radius: 999px;
-        background: #f3e8e9;
+        background: var(--verify-progress-track);
     }
 
     .verify-progress-bar {
         width: 38%;
         height: 100%;
         border-radius: inherit;
-        background: linear-gradient(90deg, #d71920, #ef7579);
+        background: linear-gradient(90deg, var(--verify-accent), var(--verify-accent-light));
         animation: verify-progress 1.2s ease-in-out infinite;
     }
 
@@ -775,7 +793,7 @@
     .verify-alert-popup {
         width: min(440px, calc(100vw - 32px)) !important;
         padding: 28px 26px 24px !important;
-        border: 1px solid #f0d7d8 !important;
+        border: 1px solid var(--verify-alert-border) !important;
         border-radius: 20px !important;
         box-shadow: 0 24px 70px rgba(36, 43, 53, 0.2) !important;
     }
@@ -793,8 +811,8 @@
     }
 
     .verify-alert-popup .swal2-loader {
-        border-color: #f4d8da !important;
-        border-top-color: #d71920 !important;
+        border-color: var(--verify-loader-bg) !important;
+        border-top-color: var(--verify-accent) !important;
     }
 
     .verify-loading-message {
@@ -812,8 +830,8 @@
         height: 38px;
         place-items: center;
         border-radius: 12px;
-        background: #fff1f1;
-        color: #a90f16;
+        background: var(--verify-accent-soft);
+        color: var(--verify-accent-dark);
         font-size: 1.1rem;
     }
 
@@ -835,15 +853,15 @@
         padding: 0 20px !important;
         border: 0 !important;
         border-radius: 9px !important;
-        background: linear-gradient(135deg, #d71920, #a90f16) !important;
-        box-shadow: 0 6px 15px rgba(169, 15, 22, 0.18) !important;
+        background: linear-gradient(135deg, var(--verify-accent), var(--verify-accent-dark)) !important;
+        box-shadow: 0 6px 15px rgba(var(--verify-accent-dark-rgb), 0.18) !important;
         color: #fff !important;
         font-size: 0.84rem !important;
         font-weight: 700 !important;
     }
 
     .verify-alert-confirm:focus {
-        box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.2) !important;
+        box-shadow: 0 0 0 3px rgba(var(--verify-accent-rgb), 0.2) !important;
     }
 
     .verify-success-toast {
@@ -867,9 +885,440 @@
     .verify-success-toast .swal2-timer-progress-bar {
         background: #32865a !important;
     }
+
+    .verification-page--clinic,
+    .verification-page--clinic-profile {
+        --verify-accent: #2563eb;
+        --verify-accent-dark: #1d4ed8;
+        --verify-accent-soft: #eff6ff;
+        --verify-accent-rgb: 37, 99, 235;
+        --verify-accent-dark-rgb: 29, 78, 216;
+        --verify-accent-hover: #1d4ed8;
+        --verify-accent-hover-dark: #1e40af;
+        --verify-accent-light: #0ea5e9;
+        --verify-intro-start: #14213d;
+        --verify-intro-mid: #1e3553;
+        --verify-intro-end: #1e40af;
+        --verify-intro-soft-text: #dbeafe;
+        --verify-intro-eyebrow: #bfdbfe;
+        --verify-notice-border: #cbdcf5;
+        --verify-notice-bg: #f7faff;
+        --verify-notice-text: #415675;
+        --verify-notice-icon-bg: #eaf2ff;
+        --verify-input-focus: #7aa7f4;
+        --verify-progress-track: #e5efff;
+        --verify-alert-border: #cbdcf5;
+        --verify-loader-bg: #dbeafe;
+    }
+
+    .verification-page--clinic .verify-progress-track { background: #e5efff; }
+
+    .verification-page--clinic .verify-progress-bar {
+        background: linear-gradient(90deg, #2563eb, #0ea5e9);
+    }
+
+    .clinic-intake {
+        display: grid;
+        grid-template-columns: minmax(275px, 0.82fr) minmax(0, 1.18fr);
+        width: min(100%, 1120px);
+        min-height: 540px;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 1px solid #dce7f7;
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 22px 55px rgba(28, 53, 86, 0.12);
+        color: #1e3553;
+    }
+
+    .clinic-intake-rail {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        overflow: hidden;
+        padding: clamp(26px, 4vw, 46px);
+        background:
+            radial-gradient(circle at 8% 92%, rgba(96, 165, 250, 0.34), transparent 34%),
+            linear-gradient(150deg, #14213d 0%, #1e3a8a 64%, #2563eb 100%);
+        color: #fff;
+    }
+
+    .clinic-intake-rail::after {
+        position: absolute;
+        z-index: -1;
+        right: -112px;
+        bottom: -96px;
+        width: 260px;
+        height: 260px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        box-shadow: 0 0 0 24px rgba(255, 255, 255, 0.035), 0 0 0 52px rgba(255, 255, 255, 0.025);
+        content: "";
+    }
+
+    .clinic-rail-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .clinic-intake-mark {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font-size: 1.2rem;
+    }
+
+    .clinic-intake-kicker {
+        display: block;
+        margin-bottom: 4px;
+        color: #bfdbfe;
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+    }
+
+    .clinic-rail-brand strong {
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .clinic-intake-copy {
+        margin: 50px 0 34px;
+    }
+
+    .clinic-intake-copy h1 {
+        margin: 0;
+        color: #fff;
+        font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+        font-weight: 760;
+        letter-spacing: -0.04em;
+        line-height: 1.16;
+    }
+
+    .clinic-intake-copy p {
+        max-width: 330px;
+        margin: 14px 0 0;
+        color: rgba(239, 246, 255, 0.78);
+        font-size: 0.86rem;
+        line-height: 1.65;
+    }
+
+    .clinic-rail-steps {
+        display: grid;
+        gap: 4px;
+        margin: auto 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .clinic-rail-step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 12px;
+        padding-bottom: 22px;
+        color: rgba(239, 246, 255, 0.66);
+    }
+
+    .clinic-rail-step:not(:last-child)::after {
+        position: absolute;
+        top: 38px;
+        bottom: 4px;
+        left: 17px;
+        width: 1px;
+        background: rgba(219, 234, 254, 0.32);
+        content: "";
+    }
+
+    .clinic-rail-step:last-child { padding-bottom: 0; }
+
+    .clinic-rail-step-number {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 1px solid rgba(219, 234, 254, 0.35);
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #dbeafe;
+        font-size: 0.7rem;
+        font-weight: 800;
+    }
+
+    .clinic-rail-step.is-active { color: #fff; }
+
+    .clinic-rail-step.is-active .clinic-rail-step-number {
+        border-color: #fff;
+        background: #fff;
+        color: #1d4ed8;
+    }
+
+    .clinic-rail-step strong,
+    .clinic-rail-step small { display: block; }
+
+    .clinic-rail-step strong {
+        padding-top: 2px;
+        font-size: 0.78rem;
+        font-weight: 750;
+    }
+
+    .clinic-rail-step small {
+        margin-top: 3px;
+        color: rgba(219, 234, 254, 0.7);
+        font-size: 0.68rem;
+    }
+
+    .clinic-rail-security {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 25px;
+        padding-top: 17px;
+        border-top: 1px solid rgba(219, 234, 254, 0.22);
+        color: #dbeafe;
+        font-size: 0.72rem;
+        font-weight: 650;
+    }
+
+    .clinic-patient-search {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(24px, 4.2vw, 54px);
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+    }
+
+    .clinic-search-heading {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        align-items: start;
+        gap: 14px;
+        margin-bottom: 25px;
+    }
+
+    .clinic-search-index {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border-radius: 14px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 0.82rem;
+        font-weight: 850;
+    }
+
+    .clinic-search-eyebrow {
+        margin: 2px 0 5px;
+        color: #6480a6;
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .clinic-search-heading h2 {
+        margin: 0;
+        color: #1c3556;
+        font-size: 1.22rem;
+        font-weight: 760;
+    }
+
+    .clinic-search-heading p {
+        margin: 6px 0 0;
+        color: #6f8096;
+        font-size: 0.82rem;
+        line-height: 1.5;
+    }
+
+    .clinic-search-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 24px;
+        padding: 12px 14px;
+        border: 1px solid #dce9fc;
+        border-radius: 10px;
+        background: #f7faff;
+        color: #49617e;
+        font-size: 0.77rem;
+        line-height: 1.5;
+    }
+
+    .clinic-search-note i {
+        margin-top: 1px;
+        color: #2563eb;
+        font-size: 1rem;
+    }
+
+    .clinic-search-control-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 210px;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .clinic-search-fields .verify-search-label { margin-bottom: 8px; }
+
+    .verification-page--clinic .input-modern:focus {
+        border-color: #8bb4ff;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .verification-page--clinic .input-icon { color: #2563eb; }
+
+    .verification-page--clinic .btn-verify {
+        min-height: 58px;
+        border-radius: 10px;
+        background: #2563eb;
+        box-shadow: 0 5px 13px rgba(37, 99, 235, 0.17);
+    }
+
+    .verification-page--clinic .btn-verify:hover {
+        background: #1d4ed8;
+        box-shadow: 0 7px 16px rgba(37, 99, 235, 0.22);
+    }
+
+    .verification-page--clinic .btn-verify:focus-visible {
+        outline-color: rgba(37, 99, 235, 0.3);
+    }
+
+    .clinic-intake-footnote {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 18px;
+        color: #71839b;
+        font-size: 0.71rem;
+    }
+
+    .clinic-intake-footnote i { color: #2563eb; }
+
+    @media (max-width: 860px) {
+        .clinic-intake { grid-template-columns: 1fr; }
+        .clinic-intake-rail { min-height: 360px; }
+        .clinic-intake-copy { margin: 34px 0 26px; }
+        .clinic-rail-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .clinic-rail-step {
+            align-items: start;
+            padding: 11px;
+            border: 1px solid rgba(219, 234, 254, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .clinic-rail-step::after { display: none; }
+        .clinic-rail-step:last-child { padding-bottom: 11px; }
+    }
+
+    @media (max-width: 640px) {
+        .clinic-intake { border-radius: 16px; }
+        .clinic-intake-rail { min-height: 0; padding: 24px; }
+        .clinic-intake-copy { margin: 28px 0 22px; }
+        .clinic-intake-copy h1 { font-size: 1.55rem; }
+        .clinic-rail-steps { grid-template-columns: 1fr; gap: 8px; }
+        .clinic-rail-step { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 8px; }
+        .clinic-rail-step-number { width: 32px; height: 32px; }
+        .clinic-rail-step:last-child { padding-bottom: 8px; }
+        .clinic-patient-search { padding: 24px 20px; }
+        .clinic-search-heading { grid-template-columns: 40px minmax(0, 1fr); gap: 11px; }
+        .clinic-search-index { width: 40px; height: 40px; border-radius: 12px; }
+        .clinic-search-control-row { grid-template-columns: minmax(0, 1fr); }
+        .verification-page--clinic .btn-verify { width: 100%; }
+    }
 </style>
 
-<div class="container-xxl flex-grow-1 container-p-y verification-page">
+@php
+    $isClinicVerification = in_array($menu, ['consultation_clinique', 'consultation_clinique_numerique'], true);
+    $isClinicProfile = (int) (session()->get('userdata.user_profil') ?? 0) === 13;
+@endphp
+@if ($isClinicVerification)
+<main class="container-xxl flex-grow-1 container-p-y verification-page verification-page--clinic">
+    <div class="clinic-intake">
+        <aside class="clinic-intake-rail" aria-label="Parcours de consultation">
+            <div class="clinic-rail-brand">
+                <span class="clinic-intake-mark" aria-hidden="true"><i class="ti ti-building-hospital"></i></span>
+                <div>
+                    <span class="clinic-intake-kicker">Accueil clinique</span>
+                    <strong>Prise en charge</strong>
+                </div>
+            </div>
+            <div class="clinic-intake-copy">
+                <span class="clinic-intake-kicker">Consultation · Étape 01</span>
+                <h1><?=$bandeau;?></h1>
+                <p>Identifiez l’assuré pour ouvrir son dossier et préparer la consultation.</p>
+            </div>
+            <ol class="clinic-rail-steps">
+                <li class="clinic-rail-step is-active" aria-current="step">
+                    <span class="clinic-rail-step-number">01</span>
+                    <div><strong>Identifier l’assuré</strong><small>Recherche par matricule</small></div>
+                </li>
+                <li class="clinic-rail-step">
+                    <span class="clinic-rail-step-number">02</span>
+                    <div><strong>Choisir la prestation</strong><small>Acte et tarification</small></div>
+                </li>
+            </ol>
+            <div class="clinic-rail-security"><i class="ti ti-shield-check" aria-hidden="true"></i> Espace clinique sécurisé</div>
+        </aside>
+
+        <section class="clinic-patient-search" aria-labelledby="verifySearchTitle">
+            <div class="clinic-search-heading">
+                <div>
+                    <span class="clinic-search-index" aria-hidden="true">01</span>
+                </div>
+                <div>
+                    <div class="clinic-search-eyebrow">Identification du dossier</div>
+                    <h2 id="verifySearchTitle">Rechercher un patient</h2>
+                    <p>Renseignez le matricule pour retrouver l’assuré à prendre en charge.</p>
+                </div>
+            </div>
+
+            <div class="clinic-search-note" role="note">
+                <i class="ti ti-info-circle" aria-hidden="true"></i>
+                <span>Vérifiez les codes d’affection du bon avant d’orienter le patient vers la pharmacie.</span>
+            </div>
+
+            <div class="clinic-search-fields">
+                <label for="matricule" class="verify-search-label">Matricule de l’assuré <span class="required">*</span></label>
+                <div class="clinic-search-control-row">
+                    <div class="verify-input-wrap">
+                        <i class="ti ti-id input-icon" aria-hidden="true"></i>
+                        <input
+                            autocomplete="off"
+                            class="input-modern"
+                            type="text"
+                            value=""
+                            id="matricule"
+                            placeholder="Saisir le matricule de l’assuré"
+                            aria-describedby="matriculeHint">
+                    </div>
+                    <button type="button" onclick="verification_matricule('{{$menu}}');" class="btn-verify" id="btn_verifier_matricule">
+                        <i class="ti ti-search" aria-hidden="true"></i>
+                        <span class="btn-text">Rechercher le patient</span>
+                        <span class="btn-spinner" aria-hidden="true"></span>
+                    </button>
+                </div>
+                    <p id="matriculeHint" class="verify-hint">La saisie est automatiquement convertie en majuscules.</p>
+            </div>
+        </section>
+    </div>
+</main>
+@else
+<div class="container-xxl flex-grow-1 container-p-y verification-page{{ $isClinicProfile ? ' verification-page--clinic-profile' : '' }}">
     <div class="verification-layout">
         <aside class="verify-intro-panel" aria-labelledby="verificationTitle">
             <div class="verify-intro-top">
@@ -881,11 +1330,7 @@
                 <h1 id="verificationTitle"><?=$bandeau;?></h1>
                 <p>
                     Recherchez un assuré par son matricule.
-                    @if ($menu === 'consultation_clinique_numerique')
-                        Après vérification, choisissez la prestation dans un modal ; un second modal présentera le nom de l’assuré et les montants.
-                    @else
-                        Après vérification, son dossier s’ouvrira sur un écran dédié.
-                    @endif
+                    Après vérification, son dossier s’ouvrira sur un écran dédié.
                 </p>
             </div>
             <div class="verify-step-list" aria-label="Étapes de vérification">
@@ -931,6 +1376,7 @@
         </section>
     </div>
 </div>
+@endif
 
 <script src="{{config('app.url')}}public/thm/assets/js/forms-selects.js"></script>
 

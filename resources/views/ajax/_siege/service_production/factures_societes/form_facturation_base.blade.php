@@ -1,155 +1,98 @@
 @php $n_ligne = 0; @endphp
 @if(count($donnees) > 0)
-<style>
-    .modern-card-base {
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 4px 24px rgba(91,204,246,0.10), 0 1.5px 6px rgba(0,0,0,0.08);
-        border: 2px solid #5bccf6;
-        padding: 2rem 1rem 1.5rem 1rem;
-        margin-bottom: 1.5rem;
-    }
-    .modern-label-base {
-        font-size: 1rem;
-        color: #073460;
-        font-weight: 500;
-        margin-bottom: 0.3em;
-    }
-    .modern-input-base {
-        font-weight: 700;
-        border-radius: 8px;
-        border: 1.5px solid #5bccf6;
-        background: #f8fafc;
-        text-align: center;
-        font-size: 1.1rem;
-        transition: border-color 0.2s;
-        color: red;
-    }
-    .modern-input-base:focus {
-        border-color: #073460;
-        box-shadow: 0 0 0 2px #5bccf6;
+    <div class="fs-intro">
+        <h3>Tarifs de base des produits</h3>
+        <p>Cotisation mensuelle par assuré principal. Remplissez seulement les tarifs à changer : le nouveau tarif s'applique aux prochaines factures, pas à celles déjà créées.</p>
+    </div>
 
-    }
-    .modern-btn-base {
-        font-size: 1.1rem;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        box-shadow: 0 2px 8px rgba(91,204,246,0.10);
-        transition: background 0.2s, color 0.2s;
-    }
-    .modern-btn-base:hover {
-        background: #073460 !important;
-        color: #fff !important;
-    }
-    @media (max-width: 768px) {
-        .modern-card-base {
-            padding: 0.5rem 0.2rem;
-            border-radius: 6px;
-        }
-        .modern-input-base {
-            font-size: 1rem;
-        }
-        .modern-btn-base {
-            font-size: 1rem;
-        }
-    }
-</style>
-<div class="row modern-card-base g-3">
-    @foreach($donnees as $value)
-    @php $n_ligne++; @endphp
-    <div class="col-md-2 col-6 mb-2">
-        <input value="{{$value->codprod}}" disabled autocomplete="off" class="form-control modern-input-base" type="text" id="codprod_{{$n_ligne}}">
-        <div class="modern-label-base text-center mt-1">Code</div>
+    <div class="rg-table-zone">
+        <table class="rg-table">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="rg-num">Tarif actuel (F CFA)</th>
+                    <th class="rg-num">Nouveau tarif (F CFA)</th>
+                    <th class="rg-num">Écart</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($donnees as $value)
+                    @php $n_ligne++; @endphp
+                    <tr>
+                        <td><strong>{{ $value->libprod }}</strong><span class="rg-sous">Code {{ $value->codprod }}</span></td>
+                        <td class="rg-num">{{ number_format((float) $value->mtprod, 0, ',', '.') }}</td>
+                        <td class="rg-num">
+                            <input type="text" inputmode="numeric" autocomplete="off" maxlength="9" class="form-control fs-tarif" id="nouveau_montant_{{ $n_ligne }}" data-code="{{ $value->codprod }}" data-actuel="{{ (int) $value->mtprod }}" data-produit="{{ $value->libprod }}" placeholder="Inchangé" aria-label="Nouveau tarif pour {{ $value->libprod }}">
+                        </td>
+                        <td class="rg-num fs-ecart">—</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
-    <div class="col-md-5 col-12 mb-2">
-        <input value="{{$value->libprod}}" disabled autocomplete="off" class="form-control modern-input-base" type="text">
-        <div class="modern-label-base text-center mt-1">Produit</div>
-    </div>
-    <div class="col-md-2 col-6 mb-2">
-        <input value="{{number_format($value->mtprod, 0, ',', '.')}} F" disabled autocomplete="off" class="form-control modern-input-base" type="text">
-        <div class="modern-label-base text-center mt-1">Tarif actuel</div>
-    </div>
-    <div class="col-md-3 col-12 mb-2">
-        <input autocomplete="off" class="form-control champ_positif modern-input-base" type="text" id="nouveau_montant_{{$n_ligne}}" placeholder="Montant à modifier">
-        <div class="modern-label-base text-center mt-1">Nouveau montant</div>
-    </div>
-    @endforeach
-</div>
-<div id="boutons_modifie" class="mt-3">
-    <div class="d-flex justify-content-center">
-        <button onclick="modifier_tarif_base();" type="button" class="btn rounded-pill btn-linkedin px-4 py-2 shadow-sm modern-btn-base">
-            <i class="tf-icons ti ti-edit ti-xs me-1"></i> Modifier les tarifs de base
-        </button>
-    </div>
-</div>
-<div id="div_retour_modifie_tarif"></div>
-<input type="hidden" id="n_ligne" value="{{$n_ligne}}">
-<input type="hidden" id="numcli" value="{{$numcli}}">
-<input type="hidden" id="action_modifier_tarif_base" value="{{('modifier_tarif_base')}}">
 
-<script>
-    $(document).ready(function(){
-        var champ_numerique = $('.champ_positif');
-        champ_numerique.on('input', function() {
-            var valeur = $(this).val();
-            var nombre = parseFloat(valeur);
-            if((nombre < 0) || isNaN(nombre))
-            {
-                $(this).val('');
-            }
-        });
-    });
+    <div class="fs-actions">
+        <span id="fs_nb_tarifs" aria-live="polite">Aucun tarif modifié</span>
+        <button type="button" id="fs_btn_tarifs" class="rg-btn" onclick="modifier_tarif_base();"><i class="ti ti-device-floppy" aria-hidden="true"></i> Enregistrer les tarifs</button>
+    </div>
 
-    function modifier_tarif_base()
-    {
-        var n_ligne = $('#n_ligne').val();
-        const Toast = Swal.mixin({
-            toast: true,
-            position: 'center-center',
-            showConfirmButton: true,
-            timer: 15000,
-            timerProgressBar: true,
-            didOpen: (toast) => {
-                toast.addEventListener('mouseenter', Swal.stopTimer)
-                toast.addEventListener('mouseleave', Swal.resumeTimer)
-            }
-        })
-        var nouveau_tarif_base = [];
-        for(i = 1; i <= n_ligne; i++)
+    <input type="hidden" id="action_modifier_tarif_base" value="{{('modifier_tarif_base')}}">
+
+    <script>
+        function fs_format(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+        function fs_tarifs_modifies()
         {
-            var valeur = $('#codprod_'+i).val()+'|'+$('#nouveau_montant_'+i).val();
-            nouveau_tarif_base.push(valeur);
+            return $('.fs-tarif').filter(function () { return +this.value > 0 && +this.value !== +$(this).attr('data-actuel'); });
         }
-        $('#boutons_modifie').hide(80);
-        $("#div_retour_modifie_tarif").html('<div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);"><center><div class="sk-wave sk-primary"><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div><div class="sk-wave-rect"></div></div></center></div>');
-        $.ajax({
-            url: $("#action_modifier_tarif_base").val(),
-            data: {
-                    'nouveau_tarif_base': nouveau_tarif_base
-                  },
-            type: 'post',
-            success: function(response) {
-                $("#div_retour_modifie_tarif").html(response);
-                $('#boutons_modifie').show(80);
-                Toast.fire({
-                    icon: 'success',
-                    title: '<font style="font-size: 10pt; color: #073460">Opération effectuée avec succès.<br><br><strong>Seules les valeurs supérieures à 0 ont été prises en compte.</strong></font>'
-                })
-                affiche_la_tarification_base($("#numcli").val());
-            },
-            statusCode: {
-                404: function() {
-                    alert('Erreur serveur.');
-                    return;
-                }
-            },
-            error: function(x, xs, xt) {
-                alert('Erreur serveur, veuillez recharger la page svp.');
+
+        $('.fs-tarif').on('input', function () {
+            this.value = this.value.replace(/\D/g, '').replace(/^0+/, '');
+            var ecart = this.value ? +this.value - +$(this).attr('data-actuel') : 0;
+            $(this).closest('tr').toggleClass('rg-choisi', ecart !== 0).find('.fs-ecart').text(ecart ? (ecart > 0 ? '+ ' : '− ') + fs_format(Math.abs(ecart)) : '—');
+            var n = fs_tarifs_modifies().length;
+            $('#fs_nb_tarifs').text(n ? n + (n > 1 ? ' tarifs modifiés' : ' tarif modifié') : 'Aucun tarif modifié');
+        });
+
+        function modifier_tarif_base()
+        {
+            var modifies = fs_tarifs_modifies(), texte = function (t) { return $('<i>').text(t).html(); };
+            if (!modifies.length) {
+                Swal.fire({ icon: 'warning', title: '<font style="font-size: 12pt;">Saisissez au moins un nouveau tarif.</font>', confirmButtonColor: '#d71920' });
                 return;
             }
-        });
-    }
-</script>
+            var nouveau_tarif_base = [], resume = '';
+            modifies.each(function () {
+                nouveau_tarif_base.push($(this).attr('data-code') + '|' + this.value);
+                resume += '<div>' + texte($(this).attr('data-produit')) + ' : ' + fs_format($(this).attr('data-actuel')) + ' → <strong>' + fs_format(this.value) + ' F</strong></div>';
+            });
+            Swal.fire({
+                title: 'Enregistrer ces tarifs ?',
+                html: '<div style="max-height:240px;overflow:auto;">' + resume + '</div>',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#d71920',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Enregistrer',
+                cancelButtonText: 'Annuler'
+            }).then(function (r) {
+                if (!r.isConfirmed) { return; }
+                $('#fs_btn_tarifs').prop('disabled', true);
+                $.ajax({
+                    url: $('#action_modifier_tarif_base').val(),
+                    data: { 'nouveau_tarif_base': nouveau_tarif_base },
+                    type: 'post',
+                    success: function () {
+                        Swal.fire({ icon: 'success', title: '<font style="font-size: 12pt;">Tarifs enregistrés.</font>', timer: 4000, confirmButtonColor: '#d71920' });
+                        affiche_la_tarification_base($('#numcli').val());
+                    },
+                    error: function () {
+                        $('#fs_btn_tarifs').prop('disabled', false);
+                        Swal.fire({ icon: 'error', title: '<font style="font-size: 12pt;">Les tarifs n\'ont pas été enregistrés. Réessayez.</font>', confirmButtonColor: '#d71920' });
+                    }
+                });
+            });
+        }
+    </script>
 @else
-    <strong>Aucun produit trouvé pour ce client.</strong>
+    <div class="rg-vide"><i class="ti ti-tags"></i><strong>Aucun produit</strong><span>Aucun produit n'est enregistré pour cette société.</span></div>
 @endif

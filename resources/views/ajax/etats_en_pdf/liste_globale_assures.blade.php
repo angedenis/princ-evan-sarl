@@ -5,7 +5,7 @@
 
 <div class="wrap">
     <div class="header">
-        <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+        <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
         <div class="header-info">
             <h1>Liste globale des assurés</h1>
             <p>
@@ -64,7 +64,7 @@
 @else
 <div class="wrap">
     <div class="header">
-        <img src="{{config('app.url')}}public/thm/img/logoweb.png" alt="Logo">
+        <img src="{{ asset('thm/img/logoweb.png') }}" alt="Logo">
         <div class="header-info">
             <h1>Liste globale des assurés</h1>
         </div>

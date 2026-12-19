@@ -94,7 +94,7 @@
 <table class="etat-header-table">
     <tr>
         <td align="left">
-            <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+            <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
         </td>
         <td align="right">
             <span style="font-size: 9pt;">{{date_fr(date('Y-m-d'))}}</span>

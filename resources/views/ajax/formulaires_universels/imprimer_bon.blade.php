@@ -1,11 +1,11 @@
 <style>
     .print-bon-page {
-        --print-ink: #303844;
-        --print-muted: #727d89;
-        --print-line: #f0d7d8;
-        --print-primary: #d71920;
-        --print-primary-dark: #a90f16;
-        --print-soft: #fff1f1;
+        --print-ink: #203d50;
+        --print-muted: #668093;
+        --print-line: #dce8ee;
+        --print-primary: #1d78a9;
+        --print-primary-dark: #155d87;
+        --print-soft: #edf6fb;
         color: var(--print-ink);
         padding-bottom: 2rem;
     }
@@ -39,8 +39,8 @@
         margin-bottom: 1.6rem;
         padding: 26px clamp(18px, 3vw, 32px);
         border-radius: 20px;
-        background: linear-gradient(118deg, #242831 0%, #3b292d 62%, #751d23 100%);
-        box-shadow: 0 18px 42px rgba(106, 20, 26, .16);
+        background: linear-gradient(118deg, #124d72 0%, #176b97 62%, #278bb4 100%);
+        box-shadow: 0 18px 42px rgba(21, 93, 135, .16);
     }
 
     .print-bon-hero-icon {
@@ -59,7 +59,7 @@
     .print-bon-eyebrow {
         display: block;
         margin-bottom: .2rem;
-        color: #ffd5d7;
+        color: #bce2f3;
         font-size: .72rem;
         font-weight: 800;
         letter-spacing: .12em;
@@ -105,7 +105,7 @@
         border-top: 3px solid var(--print-primary);
         border-radius: 22px;
         background: #fff;
-        box-shadow: 0 16px 45px rgba(106, 20, 26, .07);
+        box-shadow: 0 16px 45px rgba(21, 93, 135, .07);
     }
 
     .print-bon-step {
@@ -176,7 +176,7 @@
         border-color: var(--print-primary);
         outline: 0;
         background: #fff;
-        box-shadow: 0 0 0 4px rgba(215, 25, 32, .12);
+        box-shadow: 0 0 0 4px rgba(29, 120, 169, .12);
     }
 
     .print-bon-hint {
@@ -204,7 +204,7 @@
         border: 0;
         border-radius: 13px;
         background: linear-gradient(110deg, var(--print-primary), var(--print-primary-dark));
-        box-shadow: 0 10px 22px rgba(169, 15, 22, .2);
+        box-shadow: 0 10px 22px rgba(21, 93, 135, .2);
         color: #fff;
         font-size: .98rem;
         font-weight: 750;
@@ -212,7 +212,7 @@
     }
 
     .print-bon-submit:hover {
-        box-shadow: 0 14px 28px rgba(169, 15, 22, .28);
+        box-shadow: 0 14px 28px rgba(21, 93, 135, .28);
         color: #fff;
         transform: translateY(-1px);
     }
@@ -224,7 +224,7 @@
         min-height: 330px;
         padding: 1.5rem;
         border-radius: 22px;
-        background: linear-gradient(145deg, #242831 0%, #3b292d 58%, #751d23 100%);
+        background: linear-gradient(145deg, #124d72 0%, #176b97 58%, #278bb4 100%);
         color: #fff;
     }
 
@@ -357,80 +357,338 @@
             min-height: 0;
         }
     }
+
+    .print-bon-page {
+        --print-ink: #203d50;
+        --print-muted: #668093;
+        --print-line: #dce8ee;
+        --print-primary: #1d78a9;
+        --print-primary-dark: #155d87;
+        --print-soft: #edf6fb;
+        max-width: 1100px;
+        margin: 0 auto;
+        color: var(--print-ink);
+    }
+
+    .print-bon-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .print-bon-breadcrumb {
+        margin: 0;
+        font-size: .78rem;
+    }
+
+    .print-bon-breadcrumb a {
+        color: var(--print-primary-dark);
+    }
+
+    .print-bon-format {
+        padding: 7px 11px;
+        border: 1px solid #cfe2ed;
+        border-radius: 7px;
+        background: #f3f8fb;
+        color: var(--print-primary-dark);
+        font-size: .72rem;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .print-bon-heading {
+        margin-bottom: 22px;
+    }
+
+    .print-bon-eyebrow {
+        margin-bottom: 6px;
+        color: var(--print-primary-dark);
+        font-size: .68rem;
+        letter-spacing: .12em;
+    }
+
+    .print-bon-heading h1 {
+        margin: 0;
+        color: var(--print-ink);
+        font-size: clamp(1.7rem, 3vw, 2.3rem);
+        font-weight: 780;
+        letter-spacing: -.035em;
+    }
+
+    .print-bon-heading p {
+        max-width: 650px;
+        margin: 8px 0 0;
+        color: var(--print-muted);
+        font-size: .92rem;
+    }
+
+    .print-bon-process {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0 0 18px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .print-bon-process li {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 11px;
+        padding: 13px 15px;
+        border: 1px solid var(--print-line);
+        border-radius: 10px;
+        background: #fff;
+    }
+
+    .print-bon-process-index {
+        display: grid;
+        width: 31px;
+        height: 31px;
+        flex: 0 0 31px;
+        place-items: center;
+        border: 1px solid #cfe2ed;
+        border-radius: 8px;
+        background: #f3f8fb;
+        color: var(--print-primary-dark);
+        font-size: .73rem;
+        font-weight: 800;
+    }
+
+    .print-bon-process li.is-current {
+        border-color: #b7d5e5;
+        background: #f3f8fb;
+    }
+
+    .print-bon-process li.is-current .print-bon-process-index {
+        border-color: var(--print-primary);
+        background: var(--print-primary);
+        color: #fff;
+    }
+
+    .print-bon-process strong,
+    .print-bon-process small {
+        display: block;
+    }
+
+    .print-bon-process strong {
+        color: var(--print-ink);
+        font-size: .79rem;
+        font-weight: 750;
+    }
+
+    .print-bon-process small {
+        margin-top: 2px;
+        color: var(--print-muted);
+        font-size: .69rem;
+    }
+
+    .print-bon-panel {
+        height: auto;
+        padding: clamp(20px, 4vw, 34px);
+        border: 1px solid #d5e7f0;
+        border-radius: 14px;
+        background: #f7fafc;
+        box-shadow: none;
+    }
+
+    .print-bon-panel-heading {
+        margin-bottom: 20px;
+    }
+
+    .print-bon-panel h2 {
+        margin: 0;
+        color: var(--print-ink);
+        font-size: 1.15rem;
+        font-weight: 760;
+    }
+
+    .print-bon-panel-heading p {
+        margin: 5px 0 0;
+        color: var(--print-muted);
+        font-size: .83rem;
+    }
+
+    .print-bon-label {
+        margin-bottom: 8px;
+        color: #405d70;
+        font-size: .82rem;
+    }
+
+    .print-bon-entry {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .print-bon-input-wrap {
+        min-width: 0;
+    }
+
+    .print-bon-input-wrap i {
+        color: var(--print-primary);
+    }
+
+    .print-bon-input {
+        min-height: 54px;
+        border-color: #cbdde8;
+        border-radius: 9px;
+        background: #fff;
+        font-size: 1rem;
+    }
+
+    .print-bon-input:focus {
+        border-color: var(--print-primary);
+        box-shadow: 0 0 0 3px rgba(29, 120, 169, .13);
+    }
+
+    .print-bon-hint {
+        margin: 10px 0 0;
+        color: var(--print-muted);
+        font-size: .77rem;
+    }
+
+    .print-bon-hint i {
+        color: var(--print-primary);
+    }
+
+    .print-bon-submit {
+        width: auto;
+        min-width: 205px;
+        min-height: 54px;
+        align-self: end;
+        padding: 0 20px;
+        border-radius: 9px;
+        background: var(--print-primary-dark);
+        box-shadow: none;
+        font-size: .86rem;
+    }
+
+    .print-bon-submit:hover {
+        background: #104c70;
+        box-shadow: 0 6px 16px rgba(21, 93, 135, .16);
+    }
+
+    @media (max-width: 767.98px) {
+        .print-bon-topline {
+            align-items: flex-start;
+            margin-bottom: 22px;
+        }
+
+        .print-bon-breadcrumb {
+            flex-wrap: wrap;
+        }
+
+        .print-bon-process {
+            gap: 7px;
+        }
+
+        .print-bon-process li {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 8px;
+            padding: 11px;
+        }
+
+        .print-bon-process small {
+            display: none;
+        }
+
+        .print-bon-entry {
+            grid-template-columns: 1fr;
+        }
+
+        .print-bon-submit {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .print-bon-topline {
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .print-bon-process li {
+            padding: 9px;
+        }
+
+        .print-bon-process strong {
+            font-size: .72rem;
+        }
+    }
 </style>
 
 <div class="container-xxl flex-grow-1 container-p-y">
-    <div class="print-bon-page">
+    <main class="print-bon-page">
+        <div class="print-bon-topline">
         <nav class="print-bon-breadcrumb" aria-label="Fil d'Ariane">
             <a href="{{ url('/') }}">Accueil</a>
             <span aria-hidden="true">/</span>
             <span>{{ $bandeau ?? 'Impression d’un bon' }}</span>
         </nav>
-
-        <header class="print-bon-hero">
-            <div class="print-bon-hero-icon" aria-hidden="true">
-                <i class="ti ti-printer"></i>
-            </div>
-            <div class="print-bon-hero-copy">
-                <span class="print-bon-eyebrow">Documents de prise en charge</span>
-                <h1>Impression d’un bon</h1>
-                <p>Retrouvez le document de consultation et préparez son impression.</p>
-            </div>
-            <span class="print-bon-format"><i class="ti ti-file-type-pdf"></i> Document A4</span>
-        </header>
-
-        <div class="row g-4 align-items-stretch">
-            <div class="col-lg-7">
-                <section class="print-bon-panel">
-                    <span class="print-bon-step">
-                        <span class="print-bon-step-number">01</span>
-                        Recherche du document
-                    </span>
-                    <h2>Renseignez le numéro du bon</h2>
-
-                    <form onsubmit="impressionBonConsultation(); return false;">
-                        <label for="numbon" class="print-bon-label">Numéro du bon</label>
-                        <div class="print-bon-input-wrap">
-                            <i class="ti ti-hash" aria-hidden="true"></i>
-                            <input
-                                class="print-bon-input"
-                                type="text"
-                                id="numbon"
-                                placeholder="Saisir le numéro du bon"
-                                autocomplete="off"
-                                aria-describedby="print-bon-hint"
-                                onkeypress="return activate_alphanum(event);">
-                        </div>
-                        <p class="print-bon-hint" id="print-bon-hint">
-                            <i class="ti ti-info-circle" aria-hidden="true"></i>
-                            <span>Utilisez le numéro du bon enregistré lors de la consultation. Il sera vérifié avant l’ouverture du document.</span>
-                        </p>
-                        <button type="submit" class="print-bon-submit">
-                            <i class="ti ti-search" aria-hidden="true"></i>
-                            Vérifier et imprimer
-                        </button>
-                    </form>
-                </section>
-            </div>
-
-            <div class="col-lg-5">
-                <aside class="print-bon-aside">
-                    <div class="print-bon-preview" aria-hidden="true">
-                        <span></span><span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                    <h2>Votre feuille de prise en charge</h2>
-                    <p>Le document imprimable rassemble les informations du patient, l’acte, les montants et les prescriptions disponibles.</p>
-                    <ol class="print-bon-steps">
-                        <li><i class="ti ti-shield-check" aria-hidden="true"></i><span>Vérification du numéro saisi</span></li>
-                        <li><i class="ti ti-file-check" aria-hidden="true"></i><span>Génération de la feuille A4</span></li>
-                        <li><i class="ti ti-printer" aria-hidden="true"></i><span>Impression et signatures</span></li>
-                    </ol>
-                </aside>
-            </div>
+        <span class="print-bon-format"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> Document A4</span>
         </div>
 
+        <header class="print-bon-heading">
+            <span class="print-bon-eyebrow">ÉDITION DOCUMENTAIRE</span>
+            <h1>Retrouver un bon à imprimer</h1>
+            <p>Recherchez le document de consultation à partir de sa référence pour l’ouvrir dans un format prêt à imprimer.</p>
+        </header>
+
+        <ol class="print-bon-process" aria-label="Étapes d’impression">
+            <li class="is-current" aria-current="step">
+                <span class="print-bon-process-index">01</span>
+                <span><strong>Référence</strong><small>Numéro du bon</small></span>
+            </li>
+            <li>
+                <span class="print-bon-process-index">02</span>
+                <span><strong>Vérification</strong><small>Contrôle du dossier</small></span>
+            </li>
+            <li>
+                <span class="print-bon-process-index">03</span>
+                <span><strong>Impression</strong><small>Ouverture du document</small></span>
+            </li>
+        </ol>
+
+        <section class="print-bon-panel" aria-labelledby="printBonPanelTitle">
+            <div class="print-bon-panel-heading">
+                <h2 id="printBonPanelTitle">Saisir la référence du bon</h2>
+                <p>Le numéro est vérifié avant l’ouverture du document.</p>
+            </div>
+
+            <form class="print-bon-form" role="search" onsubmit="impressionBonConsultation(); return false;">
+                <label for="numbon" class="print-bon-label">Numéro du bon</label>
+                <div class="print-bon-entry">
+                    <div class="print-bon-input-wrap">
+                        <i class="ti ti-hash" aria-hidden="true"></i>
+                        <input
+                            class="print-bon-input"
+                            type="text"
+                            id="numbon"
+                            placeholder="Ex. 2026ABC123"
+                            autocomplete="off"
+                            aria-describedby="print-bon-hint"
+                            onkeypress="return activate_alphanum(event);">
+                    </div>
+                    <button type="submit" class="print-bon-submit">
+                        <i class="ti ti-search" aria-hidden="true"></i>
+                        Vérifier et imprimer
+                    </button>
+                </div>
+                <p class="print-bon-hint" id="print-bon-hint">
+                    <i class="ti ti-info-circle" aria-hidden="true"></i>
+                    <span>Utilisez la référence enregistrée lors de la consultation.</span>
+                </p>
+            </form>
+        </section>
+
         <div id="div_retour" class="col-12" aria-live="polite"></div>
-    </div>
+    </main>
 </div>
 
 <script>

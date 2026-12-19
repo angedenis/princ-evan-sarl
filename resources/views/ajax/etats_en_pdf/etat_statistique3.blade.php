@@ -4,7 +4,7 @@
 <table width="100%">
     <tr>
         <td>
-            <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+            <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
         </td>
         <td>
             Période de recherche concernée : Du {{ date_fr($datedebut) }} Au {{ date_fr($datefin) }}
@@ -113,7 +113,7 @@
     <table width="100%">
         <tr>
             <td valign="top">
-                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{config('app.url')}}public/thm/img/logoweb.png">
+                <img style="width: 130px; height: 50px; border-radius: 5px;" src="{{ asset('thm/img/logoweb.png') }}">
                 <font size="+1" color="#0000CC"><center></center></font>
             </td>
         </tr>

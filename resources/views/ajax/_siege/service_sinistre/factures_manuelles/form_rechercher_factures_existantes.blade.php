@@ -1,82 +1,38 @@
 <style>
+    /* Panneau « Retrouver une facture » : design noir et rouge de la réception */
     .search-offcanvas-header {
-        border-bottom: 1px solid #e5e7eb;
-        padding-bottom: 0.75rem;
+        display: flex; align-items: center; gap: 12px; padding: 18px 20px;
+        background: radial-gradient(circle at 100% 0%, rgba(215, 25, 32, .24), transparent 42%), #20232a; color: #fff;
     }
-
-    .search-offcanvas-title {
-        font-size: 11pt;
-        background: #e9f5ff;
-        color: #0f4c81;
-        border: 1px solid #cfe8ff;
-        box-shadow: 0 4px 10px rgba(15, 76, 129, 0.15);
-    }
-
-    .search-close-btn {
-        color: #dc2626;
-    }
-
-    .search-content-wrap {
-        overflow: visible;
-        width: 100%;
-    }
-
-    #div_body_offcanvas {
-        overflow: visible;
-    }
-
-    .search-section-card {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 1rem;
-    }
-
-    .search-label {
-        font-weight: 700;
-        color: #334155;
-    }
-
-    .search-action-panel {
-        background: #eef2f7;
-        border: 1px solid #dbe4ef;
-        border-radius: 10px;
-        width: 100%;
-        padding: 0.9rem;
-    }
-
+    .search-offcanvas-title { color: #fff; font-size: .95rem; font-weight: 800; }
+    .search-offcanvas-title small { display: block; color: #a7acb5; font-size: .66rem; font-weight: 800; letter-spacing: .12em; }
+    .search-close-btn { margin-left: auto; filter: invert(1); opacity: .8; }
+    .search-content-wrap { overflow: visible; width: 100%; }
+    #div_body_offcanvas { overflow: visible; padding: 18px 20px; background: #f3f4f6; }
+    .search-section-card { padding: 16px; border: 1px solid #e5e7eb; border-radius: 13px; background: #fff; box-shadow: 0 5px 16px rgba(25, 28, 34, .045); }
+    .search-label { display: block; margin-bottom: 6px; padding: 0 !important; color: #20232a; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .search-section-card .form-control { min-height: 44px; border-radius: 9px; font-weight: 700; }
+    .search-section-card .form-control:focus { border-color: #d71920; box-shadow: 0 0 0 3px rgba(215, 25, 32, .11); }
+    .search-action-panel { margin-top: 12px; padding: 0; border: 0; background: none; }
+    .search-action-panel br { display: none; }
     .search-action-btn {
-        box-shadow: 0 6px 14px rgba(17, 24, 39, 0.12);
+        width: 100%; min-height: 44px; border: 0 !important; border-radius: 10px !important;
+        background: #d71920 !important; color: #fff !important; font-weight: 750; box-shadow: none !important;
     }
-
-    .search-divider-text {
-        font-size: 13pt;
-        color: #64748b;
-    }
-
-    .search-loading {
-        margin-top: 1.2rem;
-        text-align: center;
-        color: #475569;
-        font-weight: 700;
-    }
-
-    #div_body_offcanvas .select2-container {
-        width: 100% !important;
-    }
-
-    .select2-container--open {
-        z-index: 2500;
-    }
+    .search-action-btn:hover { background: #a90f16 !important; }
+    .search-divider-text { color: #707783; font-size: .78rem; }
+    .search-loading { margin-top: 1.2rem; text-align: center; color: #707783; font-weight: 700; }
+    #div_body_offcanvas .select2-container { width: 100% !important; }
+    .select2-container--open { z-index: 2500; }
 </style>
 
 <div class="offcanvas-header search-offcanvas-header">
-    <span class="badge rounded-pill search-offcanvas-title">Rechercher une facture existante</span>
+    <span class="search-offcanvas-title"><small>FACTURES MANUELLES</small>Retrouver une facture existante</span>
     <button id="btn_ferme_offcanvas" type="button" class="btn-close text-reset search-close-btn" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
 <div id="div_retour_recherche" class="search-content-wrap">
     <div id="div_body_offcanvas" class="offcanvas-body my-auto mx-0 grow-0">
-        <div class="fw-medium col-md-12 search-section-card mb-3">
+        <div class="fw-medium col-md-12 search-section-card">
             <label for="numero_reglement_recherche" class="form-label col-form-label search-label">Par numéro de règlement :</label>
             <input class="form-control" type="text" id="numero_reglement_recherche" value="" placeholder="Numéro de règlement">
             <div id="div_retour_recherche_numregle"></div>
